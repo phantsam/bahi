@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bahi</title>
+<link rel="icon" href="/web/icon.svg">
+<link rel="stylesheet" href="/web/app.css">
+</head>
+<body>
+<div class="spine" aria-hidden="true"></div>
+<header>
+  <h1>Bahi <span lang="hi">बही</span></h1>
+  <nav role="tablist">
+    <button role="tab" data-view="check" data-t="tab_check"></button>
+    <button role="tab" data-view="register" data-t="tab_register"></button>
+    <button role="tab" data-view="credit" data-t="tab_credit"></button>
+  </nav>
+  <p id="reader" role="status"></p>
+  <button id="language" class="quiet"></button>
+  <button id="firm" class="quiet"></button>
+  <label class="main button" for="files"><span data-t="add"></span></label>
+  <input id="files" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.tif,.tiff,.bmp,.pdf">
+</header>
+<p id="message" role="alert" hidden></p>
+<main id="check" hidden>
+  <aside><ol id="list"></ol></aside>
+  <section id="paper" aria-label="Bill"></section>
+  <section id="values"></section>
+</main>
+<main id="register" hidden></main>
+<main id="credit" hidden></main>
+<dialog id="own">
+  <form method="dialog">
+    <h2 data-t="own_title"></h2>
+    <p data-t="own_text"></p>
+    <label><span data-t="own_name"></span><input name="firm" autocomplete="off"></label>
+    <label><span data-t="own_gst"></span><input name="own" autocomplete="off" spellcheck="false" maxlength="15" class="code"></label>
+    <p class="bad" id="own_error" hidden></p>
+    <menu><button value="no" formnovalidate class="quiet" data-t="later"></button><button value="yes" class="main" data-t="save"></button></menu>
+  </form>
+</dialog>
+<script src="/web/words.js"></script>
+<script src="/web/app.js"></script>
+</body>
+</html>

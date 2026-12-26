@@ -4,19 +4,19 @@ import re
 
 GST = re.compile(r"\d{2}[A-Z]{5}\d{4}[A-Z][0-9A-Z]{3}")
 FIND = [
-    re.compile(r"[\w.+-]+\s?@\s?[\w-]+(?:\.[\w-]+)+"),
+    re.compile(r"[\w.+-]+\s?@\s?(?:[A-Za-z][\w.-]*|[\w-]+(?:\.[\w-]+)+)"),
     re.compile(r"\b[A-Z]{4}0[A-Z0-9]{6}\b"),  # IFSC
     re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b"),  # PAN
-    re.compile(r"(?<![\w.,/-])(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?![\d.,])"),  # mobile
-    re.compile(r"(?<![\w.,/-])0\d{2,4}[\s-]\d{6,8}(?![\d.,])"),  # landline
+    re.compile(r"(?<![\w.,/-])(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?![\d.,])|(?<!\d)(?:91)?[6-9]\d{9}(?!\d)"),  # mobile
+    re.compile(r"(?<!\d)0\d{2,4}[\s-]\d{6,8}(?!\d)"),  # landline
     re.compile(r"(?i)(?<=ph)[\w .:]{0,12}[\d ,/-]{7,}|(?i:\b(?:mo|mob|tele|phone|whatsapp|office|contact)\b)[^\n<|]{0,25}?\d[\d ,/-]{6,}"),
     re.compile(r"(?i)\b(?:a\s?/?\s?c|account|bank ac)\b[^\n<|]{0,14}?\d[\d ]{7,}"),
-    re.compile(r"(?<![\w.,/-])\d{11,}(?![\w.,/])"),  # any other very long number
+    re.compile(r"(?<!\d)\d{11,}(?!\d)"),  # any other very long number
 ]
 
 
-def blank(text, spare=(), only=len(FIND)):
-    """spare: the bill numbers, which can look like phone numbers. only: how many of the patterns to use."""
+def blank(text, spare=()):
+    """spare: the bill numbers, which can look like phone numbers."""
     keep = {}
 
     def hide(m):
@@ -30,7 +30,7 @@ def blank(text, spare=(), only=len(FIND)):
     out = FIND[0].sub(lambda m: re.sub(r"\w", "x", m.group(0)), out)
     for f in FIND[1:3]:
         out = f.sub(lambda m: "x" * len(m.group(0)), out)
-    for f in FIND[3:only]:
+    for f in FIND[3:]:
         out = f.sub(lambda m: re.sub(r"\d", "x", m.group(0)), out)
     for k, v in keep.items():
         out = out.replace(k, v)
@@ -41,7 +41,7 @@ def clean(row):
     """A saved reading without private numbers. Lengths do not change, so the marks for unsure places still fit."""
     from .reply import to_dict
     spare = {str(to_dict(v["reply"]).get("invoice_no") or "") for k, v in row["asks"].items() if k.endswith("fields")}
-    row = dict(row, asks={k: dict(v, reply=blank(v["reply"], spare, 3 if k.endswith("fields") else len(FIND))) for k, v in row["asks"].items()})
+    row = dict(row, asks={k: dict(v, reply=blank(v["reply"], spare)) for k, v in row["asks"].items()})
     if "small" in row:
-        row["small"] = {p: [[[blank(t, spare), s] for t, s in r] for r in rows] for p, rows in row["small"].items()}
+        row["small"] = {p: [[[blank(x[0], spare), *x[1:]] for x in r] for r in rows] for p, rows in row["small"].items()}
     return row

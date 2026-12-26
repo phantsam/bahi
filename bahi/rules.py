@@ -67,7 +67,8 @@ def parse_date(s):
     """DD-MM-YYYY, reading numeric dates day first; None when impossible."""
     if not s:
         return None
-    t = re.sub(r"[\s./,-]+", "-", str(s).strip()).strip("-")
+    t = re.sub(r"(?i)[\s,/|t]*\b\d{1,2}:\d\d(:\d\d)?\s*([ap]\.?m\.?)?$", "", str(s).strip())  # a time behind the date
+    t = re.sub(r"[\s./,-]+", "-", t).strip("-")
     for f in ("%d-%m-%Y", "%Y-%m-%d", "%d-%b-%Y", "%d-%B-%Y", "%d-%m-%y", "%d-%b-%y"):
         try:
             return datetime.strptime(t, f).strftime("%d-%m-%Y")

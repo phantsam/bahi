@@ -8,18 +8,20 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import time
 
 from PIL import Image, ImageOps
 
 from .private import clean
-from .views import halves, trim
+from .views import halves, trim, upright
 
 FIELDS = ["supplier_gstin", "buyer_gstin", "invoice_no", "invoice_date", "taxable_value", "cgst", "sgst", "igst", "grand_total"]
 ONE_QUESTION = ("Extract the GSTIN of the supplier, GSTIN of the buyer, invoice number, invoice date, total taxable value before tax, CGST amount, SGST amount, "
                 "IGST amount and grand total as JSON with the keys " + ", ".join(FIELDS) + ". Copy each value exactly as printed. "
                 "Use null for anything that is not printed or cannot be read. Do not calculate or correct anything.")
 COPY = "OCR this page. Plain text only. Keep every table row on one line with its values separated by |."
+AGAIN = "Read all printed text on this picture line by line."  # when the first copy came back nearly empty
 FORM = '```json\n{\n' + ",\n".join(f'    "{f}": "1"' for f in FIELDS) + "\n}\n```"  # what an answer looks like; only used to guess ahead
 
 HOME = pathlib.Path(os.environ.get("BAHI_HOME", "D:/patram"))
@@ -40,7 +42,7 @@ class Reader:
         if helper:
             from .second import Small
             self.small = Small()
-        self.q = {k: self.eyes.question(v) for k, v in (("copy", COPY), ("fields", ONE_QUESTION))}
+        self.q = {k: self.eyes.question(v) for k, v in (("copy", COPY), ("again", AGAIN), ("fields", ONE_QUESTION))}
 
     def ask(self, name, pool, rows=None):
         t, helper = time.time(), None
@@ -56,12 +58,15 @@ class Reader:
             text += raw
         return ids, {"reply": text.decode("utf-8", "replace"), "unsure": unsure, "tokens": len(ids), "steps": steps, "sec": round(time.time() - t, 2), "whole": done}
 
-    def read(self, img, plan=(("page", ("fields",)), ("top", ("copy", "fields")), ("low", ("copy", "fields")))):
-        """plan: which picture gets which questions. The small OCR reads the halves on the processor meanwhile."""
+    def read(self, img, plan=(("page", ("fields",)), ("top", ("copy", "fields")), ("low", ("copy", "fields"))), pictures=None):
+        """plan: which picture gets which questions. The small OCR reads the halves on the processor meanwhile.
+        pictures: a dictionary that receives the page and its two halves as they were read."""
         start = time.time()
-        img = trim(ImageOps.exif_transpose(img).convert("RGB"))
+        img = upright(trim(ImageOps.exif_transpose(img).convert("RGB")), self.small)
         top, low = halves(img)
         pics, row, pool = {"top": top, "low": low, "page": img}, {"asks": {}, "sec": {"cut": round(time.time() - start, 2)}}, [self.form]
+        if pictures is not None:
+            pictures.update(pics)
         second = {k: self.side.submit(self.small, pics[k]) for k in ("top", "low")} if self.small else {}
         for name, questions in plan:
             t = time.time()
@@ -73,6 +78,10 @@ class Reader:
             row["sec"][name + "_wait"] = round(time.time() - t, 2)
             for q in questions:
                 ids, row["asks"][f"{name}_{q}"] = self.ask(q, pool, rows if q == "copy" else None)
+                if q == "copy" and len(re.findall(r"\w", re.sub(r"<[^<>]*>", "", row["asks"][f"{name}_{q}"]["reply"]))) < 60:
+                    ids, more = self.ask("again", pool, rows)
+                    if len(more["reply"]) > 60:
+                        row["asks"][f"{name}_{q}"] = dict(more, again=True)
                 pool.append(ids)
         row["small"] = {k: v.result() for k, v in second.items()}
         row["sec"]["all"] = round(time.time() - start, 2)

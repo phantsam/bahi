@@ -17,19 +17,19 @@ class Small:
         self.ocr = RapidOCR(intra_op_num_threads=threads)
 
     def __call__(self, img):
-        """Rows from top to bottom, each a list of [text, score] from left to right."""
+        """Rows from top to bottom, each a list of [text, score, box] from left to right. The box is in thousandths of the picture."""
         found, _ = self.ocr(np.asarray(img.convert("RGB"))[:, :, ::-1], use_cls=False)
-        boxes = []
+        boxes, size = [], np.array([img.width, img.height]) / 1000
         for quad, text, score in found or []:
             q = np.asarray(quad, float)
-            boxes.append((q[:, 1].mean(), np.ptp(q[:, 1]), q[:, 0].min(), text, round(float(score), 3)))
+            boxes.append((q[:, 1].mean(), np.ptp(q[:, 1]), q[:, 0].min(), text, round(float(score), 3), [int(v) for v in (*(q.min(0) / size), *(q.max(0) / size))]))
         rows = []
         for b in sorted(boxes):
             if rows and b[0] - rows[-1][-1][0] < 0.5 * min(b[1], rows[-1][-1][1]):
                 rows[-1].append(b)
             else:
                 rows.append([b])
-        return [[[b[3], b[4]] for b in sorted(r, key=lambda b: b[2])] for r in rows]
+        return [[list(b[3:]) for b in sorted(r, key=lambda b: b[2])] for r in rows]
 
 
 def bare(s):
@@ -50,7 +50,7 @@ class Guesser:
 
     def __init__(self, rows, words, encode, fallback=(), k=16):
         self.words, self.encode, self.k, self.pool = words, encode, k, list(fallback)
-        self.items = [(re.sub(r"\s", "", t), last == len(r) - 1) for r in rows for last, (t, _) in enumerate(r) if t.strip()]
+        self.items = [(re.sub(r"\s", "", t), last == len(r) - 1) for r in rows for last, (t, *_) in enumerate(r) if t.strip()]
         self.text, self.start, self.item = "", [], []
         for n, (t, _) in enumerate(self.items):
             self.start.append(len(self.text))

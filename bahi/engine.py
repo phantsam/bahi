@@ -150,10 +150,13 @@ def guess(own, pool, k):
     return []
 
 
-def looping(ids, span=96, longest=24):
-    """Length of the short piece that the last tokens only repeat, or 0."""
-    tail = ids[-span:]
-    return next((p for p in range(1, longest + 1) if tail[p:] == tail[:-p]), 0) if len(tail) == span else 0
+def looping(ids, span=96, longest=96):
+    """Length of the piece that the last tokens only repeat, at least three times over, or 0."""
+    for p in range(1, longest + 1):
+        tail = ids[-max(span, 3 * p):]
+        if len(tail) >= max(span, 3 * p) and tail[p:] == tail[:-p]:
+            return p
+    return 0
 
 
 def unstuck(ids):

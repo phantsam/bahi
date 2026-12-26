@@ -6,7 +6,7 @@ that at once. It never makes up a number: a value is printed on the page or the 
 """
 import re
 from bisect import bisect_left, bisect_right
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import ROUND_HALF_UP, Decimal
 from itertools import combinations
 
@@ -72,6 +72,8 @@ class Books:
     @property
     def key(self):
         return self.taxable, self.half, self.igst, self.total
+
+    seen: bool = False  # a direct answer or the amount in words names the same total
 
     def values(self):
         return dict(zip(MONEY, (self.taxable, self.half, self.half, self.igst, self.total)))
@@ -172,11 +174,18 @@ class Bill:
             for t in [v for v in self.sorted if x * D("2.4") <= v <= x * 450 and self.named(v, "taxable_value")]:
                 for g, d, how in self.totals(t + x):
                     self.add(found, [], t, x, g, d, how, igst=True)
+        for b in [b for b in found.values() if b.total != b.total.to_integral_value()]:  # what is paid is the rounded total, if the bill shows both
+            g = b.total.to_integral_value(ROUND_HALF_UP)
+            r = found.get((*b.key[:3], g))
+            if r:
+                r.points = max(r.points, b.points + (2 if r.points >= b.points - 4 else -2))
+            elif g in self.words or any(a.get("grand_total") == g for a in self.answers):
+                found[(*b.key[:3], g)] = replace(b, total=g, points=b.points + 0.5, why=b.why[:-1] + [b.why[-1].replace(" is the printed total", f", rounded to {g}")])
         every = list(found.values())
         for a in every:  # a part of the bill also adds up in itself; the whole bill contains it
             part = set(a.slabs)
-            if any(part < set(b.slabs) and b.total > a.total and b.points >= a.points - 2 for b in every if len(b.slabs) > len(part) > 0):
-                a.points -= 4
+            if any(part < set(b.slabs) and b.total > a.total and b.points >= a.points - 6 for b in every if len(b.slabs) > len(part) > 0):
+                a.points -= 8
         return sorted(every, key=lambda b: (-b.points, -b.total))
 
     def add(self, found, used, t, full, g, d, how, igst=None):
@@ -190,6 +199,8 @@ class Bill:
         say, p = b.why.append, 0.0
         if used:
             p += 3 if all(s[0] in RATES for s in used) else 1
+            if any(s[1] == s[1].to_integral_value() and abs(s[1] * s[0] / 100 - s[3]) > CENT for s in used):
+                p -= 2  # a rounded taxable value: the exact one stands somewhere else
             say("tax fits " + " and ".join(f"{s[0]}% of {s[1]}" for s in used))
         tax = full if igst else half
         if tax in self.at:
@@ -226,6 +237,7 @@ class Bill:
         for a in self.answers:
             p += 1.0 * (a.get("grand_total") == g) + 0.5 * (a.get("taxable_value") == t) + 0.5 * (a.get("igst" if igst else "cgst") == tax)
         b.points = p
+        b.seen = any(a.get("grand_total") is not None and abs(a["grand_total"] - g) <= 1 for a in self.answers) or int(g) in self.words
         if b.key not in found or found[b.key].points < p:
             found[b.key] = b
 
