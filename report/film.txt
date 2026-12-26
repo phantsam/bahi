@@ -7,7 +7,7 @@ A reader that is usually right does not help. Everything would still have to be 
 This is Bahi, on an ordinary laptop with an 8 GB graphics card. No cloud.
 Drop in a photo of a bill, and Patram 1.5 starts to read. You see it in real time.
 It reads the whole page and two enlarged halves, and copies all the text.
-And done.
+And done. Nothing is left to ask.
 
 [proof]
 Now the bill has to prove its own numbers.

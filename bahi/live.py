@@ -42,10 +42,18 @@ def name_of(row, own_name=""):
 class LiveReader:
     def __init__(self, **kw):
         from .reader import Reader
-        self.reader = Reader(**kw)
+        self.reader, self.tell, self.seen = Reader(**kw), lambda step: None, 0
+        see = self.reader.patram.look
+
+        def told(picture):
+            """Every picture that Patram gets is one step for the screen: page, upper half, lower half, then the closer looks."""
+            self.seen += 1
+            self.tell(min(self.seen, 4))
+            return see(picture)
+        self.reader.patram.look = told
 
     def read_file(self, path, own=None, known=(), firm=""):
-        pictures = {}
+        pictures, self.seen = {}, 0
         with Image.open(path) as img:
             img.load()
             row = self.reader.read(img, pictures=pictures)

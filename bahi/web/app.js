@@ -61,15 +61,28 @@ async function refresh(force) {
 async function checkView() {
   $("#list").replaceChildren(...state.bills.map(b => el("li", {}, el("button", { "aria-current": bill?.id === b.id, onclick: () => openBill(b.id) },
     el("b", {}, b.name || b.supplier_gstin || b.file), el("span", { class: "amount" }, rupees(b.grand_total)),
-    el("small", {}, [b.invoice_no, b.invoice_date].filter(Boolean).map((x, i) => el("span", { class: "whole" }, (i ? "· " : "") + x + " "))), stateTag(b)))));
+    el("small", {}, [b.invoice_no, b.invoice_date].filter(Boolean).map((x, i) => el("span", { class: "whole" }, (i ? "· " : "") + x + " "))), stateTag(b)))),
+    state.reader.now ? el("li", { class: "reads" }, el("b", {}, state.reader.now), el("small", {}, t("reads"))) : "");
   if (!bill || !state.bills.some(b => b.id === bill.id)) {
     const first = state.bills.find(b => b.state === "check") || state.bills[0];
     if (first) return openBill(first.id);
     bill = null;
+    if (state.reader.now) return readingView(state.reader);
     $("#paper").replaceChildren(el("div", { class: "empty" }, el("h2", {}, t("empty_title")), el("p", {}, t("empty_text")), el("label", { class: "button main", for: "files" }, t("add"))));
     $("#values").replaceChildren();
   }
 }
+/* The first bill: what Patram is doing right now */
+function readingView(r) {
+  if ($("#sheet_now")?.dataset.file !== r.now + r.began)
+    $("#paper").replaceChildren(el("div", { class: "half now", id: "sheet_now", "data-file": r.now + r.began }, el("img", { src: at("/picture/now?" + r.began), alt: "" }), el("i", { class: "beam" })));
+  $("#sheet_now").dataset.step = r.step;
+  $("#values").replaceChildren(el("header", {}, el("h2", {}, t("reads_title")), el("small", {}, r.now, " · ", el("span", { id: "clock" }))),
+    el("ol", { class: "steps" }, ...t("steps").map((s, i) => el("li", { class: i + 1 < r.step ? "done" : i + 1 === Math.max(1, r.step) ? "now" : "" }, s))));
+  tick();
+}
+const tick = () => { const c = $("#clock"); if (c && state?.reader.now) c.textContent = t("so_far", Math.max(0, Math.round((Date.now() - state.reader.began) / 1000))); };
+setInterval(tick, 500);
 const stateTag = b => el("span", { class: "tag " + (b.open ? "ask" : b.copy_of ? "risk" : "ok") }, b.open ? t("questions", b.open) : b.copy_of ? t("copy_of") : t("ready"));
 async function openBill(id) {
   bill = await api("/api/bill/" + id);

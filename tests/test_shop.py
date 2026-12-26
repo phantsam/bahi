@@ -178,3 +178,34 @@ def test_pdf_becomes_one_bill_per_page(tmp_path):
     assert all(Image.open(path).size == (1200, 1600) for path, _ in waiting)
     with pytest.raises(Problem, match="could not be opened"):
         shop.take("bad.pdf", b"this is no pdf")
+
+
+def test_screen_hears_every_step(monkeypatch, tmp_path):
+    """The live reader tells the screen which picture Patram looks at, and changes nothing else about the reader."""
+    import json
+    import pathlib
+    import sys
+    import types
+
+    from PIL import Image
+
+    from bahi.live import LiveReader
+    row = json.loads((pathlib.Path(__file__).parents[1] / "runs/demo.jsonl").read_text(encoding="utf-8").splitlines()[0])
+    eyes, got = object(), []
+
+    class Reader:
+        def __init__(self):
+            self.eyes, self.patram = eyes, types.SimpleNamespace(look=got.append)
+
+        def read(self, img, pictures):
+            for x in ("page", "top", "low"):
+                self.patram.look(x)
+            return {k: v for k, v in row.items() if k != "small"}
+
+    monkeypatch.setitem(sys.modules, "bahi.reader", types.SimpleNamespace(Reader=Reader))
+    live, steps = LiveReader(), []
+    live.tell = steps.append
+    Image.new("RGB", (60, 80), "white").save(tmp_path / "a.png")
+    for _ in range(2):
+        live.read_file(tmp_path / "a.png")
+    assert steps == [1, 2, 3] * 2 and got == ["page", "top", "low"] * 2 and live.reader.eyes is eyes

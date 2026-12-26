@@ -56,6 +56,16 @@ aside { background: var(--page); border-right: 1px solid var(--line); }
 .half img { width: 100%; }
 .mark { position: absolute; border: 2px solid var(--ask-line); background: #ffd54a3d; border-radius: 3px; box-shadow: 0 0 0 3px #ffffffa0; transition: all .18s; }
 .mark.ok { border-color: var(--ok); background: #3ab27a26; }
+.half.now { overflow: hidden; max-width: 760px; }
+.beam { position: absolute; left: 0; width: 100%; height: 100%; top: 0; border: 3px solid var(--cloth); background: linear-gradient(transparent 80%, #a3201b26) 0 0 / 100% 40% no-repeat; animation: beam 2.4s linear infinite; }
+.now[data-step="2"] .beam { height: 52%; } .now[data-step="3"] .beam { top: 48%; height: 52%; }
+@keyframes beam { from { background-position: 0 -60%; } to { background-position: 0 160%; } }
+@media (prefers-reduced-motion: reduce) { .beam { animation: none; background: none; } }
+.steps { list-style: none; margin: 0; padding: 0; color: var(--soft); }
+.steps li { border-top: 1px solid var(--line); padding: 9px 18px 9px 42px; position: relative; }
+.steps li.now { color: var(--ink); font-weight: 600; background: #f7efe9; box-shadow: inset 4px 0 var(--cloth); }
+.steps li.done::before { content: "✓"; position: absolute; left: 18px; color: var(--ok); }
+#list .reads { display: grid; padding: 10px 14px; border-bottom: 1px solid var(--line); }
 .empty { margin: auto; max-width: 440px; text-align: center; color: var(--soft); }
 .empty h2 { color: var(--ink); margin-bottom: 8px; }
 .empty .button { display: inline-block; margin-top: 16px; }

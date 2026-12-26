@@ -18,7 +18,7 @@ import wave
 
 import imageio_ffmpeg
 
-ROOT = pathlib.Path(__file__).parents[1]
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 from texts import fill  # noqa: E402
 from video import SAY, seconds  # noqa: E402
@@ -69,6 +69,7 @@ def bill(p, name):
 
 def slide(p, n):
     p.goto((ROOT / "report/img/show.html").as_uri() + f"?{n}")
+    p.evaluate("document.getElementById('pointer').hidden = true, document.getElementById('pointer').style.display = 'none'")
 
 
 def drop(p, *names):
@@ -159,12 +160,12 @@ def main():
         p.wait_for_timeout(800)
         cam, starts = Camera(p, tmp), []
         for i, (scene, n, _) in enumerate(script):
+            do = plan[scene][n] if n < len(plan[scene]) else None
+            if do == "wait":  # until Patram has read the bill, in real time; the sentence comes after that
+                p.wait_for_selector("#list button", timeout=90000)
             begin = time.time()
             starts.append(begin)
-            do = plan[scene][n] if n < len(plan[scene]) else None
-            if do == "wait":  # until Patram has read the bill, in real time
-                p.wait_for_selector("#list button", timeout=90000)
-            elif do:
+            if callable(do):
                 do()
             p.wait_for_timeout(max(0, 1000 * (length[i] - (time.time() - begin))))
         end = time.time()

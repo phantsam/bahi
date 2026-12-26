@@ -1,9 +1,11 @@
 """One firm's folder and everything the page can ask of it. No web server here, so the same code also runs inside a browser (docs/)."""
+import io
 import json
 import pathlib
 import queue
 import re
 import threading
+import time
 import traceback
 from decimal import Decimal
 
@@ -29,7 +31,8 @@ class Shop:
         for name in ("files", "pictures"):
             (self.folder / name).mkdir(parents=True, exist_ok=True)
         self.register, self.make_reader, self.demo = Register(self.folder), make_reader, demo
-        self.waiting, self.failed, self.now = queue.Queue(), [], None
+        self.waiting, self.failed, self.now, self.path = queue.Queue(), [], None, None
+        self.step, self.began = 0, 0  # for the screen while Patram reads: 1 whole page, 2 upper half, 3 lower half, 4 closer look
         self.status = "off" if make_reader is None else "loading"
         self.entries, self.problems = None, []
         saved = self.folder / "gstr2b.json"
@@ -43,6 +46,7 @@ class Shop:
     def work(self):
         try:
             reader = self.make_reader()
+            reader.tell = self.tell
             self.status = "demo" if self.demo else "ready"
         except Exception:
             traceback.print_exc()
@@ -51,9 +55,12 @@ class Shop:
         while True:
             self.read_next(reader)
 
+    def tell(self, step):
+        self.step = step
+
     def read_next(self, reader):
         path, name = self.waiting.get()
-        self.now = name
+        self.step, self.began, self.path, self.now = 0, int(time.time() * 1000), path, name
         try:
             bill, pictures = reader.read_file(path, self.register.own, self.register.suppliers(), self.register.firm)
             bill.update(id=None, file=name)
@@ -105,7 +112,7 @@ class Shop:
                       **{k: b["fields"][k]["value"] for k in ("supplier_gstin", "invoice_no", "invoice_date", "grand_total")}} for b in r.bills]
             totals = r.totals()
             totals["total"] = f"{sum(Decimal(b['grand_total'] or 0) for b in bills if b['state'] == 'ready' and not b['copy_of']):.2f}"
-            return {"own": r.own, "firm": r.firm, "reader": {"state": self.status, "queue": self.waiting.qsize(), "now": self.now},
+            return {"own": r.own, "firm": r.firm, "reader": {"state": self.status, "queue": self.waiting.qsize(), "now": self.now, "step": self.step, "began": self.began},
                     "totals": totals, "problems": r.problems(), "months": r.months(), "failed": self.failed[-5:], "bills": bills}
 
     def load_portal(self, name, data):
@@ -136,6 +143,13 @@ def answer(shop, method, path, name, body):
         if m := re.fullmatch(r"/picture/(b\d+)/(page|top|low)", path):
             f = shop.folder / "pictures" / f"{m[1]}-{m[2]}.jpg"
             return (f.read_bytes(), TYPES[".jpg"]) if f.is_file() else None
+        if path == "/picture/now" and shop.path:  # the page that Patram is reading
+            from PIL import Image, ImageOps
+            with Image.open(shop.path) as img:
+                img = ImageOps.exif_transpose(img).convert("RGB")
+            img.thumbnail((1400, 1400))
+            img.save(out := io.BytesIO(), "JPEG", quality=85)
+            return out.getvalue(), TYPES[".jpg"]
         if shop.demo and (m := re.fullmatch(r"/demo/(\d\d-[a-z-]+\.jpg|gstr2b\.json)", path)):  # things to try in the demo
             f = DEMO / ("bills" if m[1].endswith(".jpg") else ".") / m[1]
             return (f.read_bytes(), "application/octet-stream", m[1]) if f.is_file() else None
