@@ -8,7 +8,7 @@ Entry for Track 4, *Built for Bharat*, of the Patram Innovision Hackathon.
 
 ## Results
 
-Locked test sets: the program, the labels and the pass marks were fixed ([PLAN.md](PLAN.md), git tag `frozen`) before Patram read a page of them.
+Locked test sets: the program, the labels and the pass marks were fixed ([PLAN.md](PLAN.md), git tag `frozen`) before Patram read a page of them. The first version missed its most important mark on the real bills. So there is a version 2, frozen (tag `frozen-2`) before any score of the other sets was seen. Both versions are scored everywhere, and `runs/first/` keeps the first output as it was.
 
 <!-- results -->
 <!-- end of results -->
@@ -47,9 +47,11 @@ photo -> straighten, cut into two halves -> Patram 1.5: five answers -> arithmet
                                             small OCR: second witness ->
 ```
 
-- **Patram does the reading.** It copies both halves of the page as text and answers the question for the nine values three times: on the whole page and on each half. Its copies are nearly perfect. Its direct answers often pick the wrong amount: a line total, an old balance, the tax of one rate.
-- **The bill proves itself.** `bahi/books.py` searches all numbers that Patram copied for the one set in which rate × taxable value = tax, the parts add up, and the rounded total is right. A value counts as proven only if no other set fits nearly as well.
-- **Names and numbers have no arithmetic.** GST numbers carry a check digit. Bill numbers and dates must be read the same way several times, and a small classic OCR (15 MB, on the processor) must see the same characters. It is a witness only and never supplies a value.
+- **Patram does the reading.** It copies both halves of the page as text and answers the question for the nine values three times: on the whole page and on each half. <!-- why -->
+<!-- end of why -->
+  A direct answer often picks the wrong amount: a line total, an old balance, the tax of one rate.
+- **The bill proves itself.** `bahi/books.py` searches all numbers that Patram copied for the one set in which rate × taxable value = tax, the parts add up, and the rounded total is right. A value counts as proven only if no other set fits nearly as well, if the total is named for the whole page, and if the second witness sees no other digit where the arithmetic cannot tell.
+- **Names and numbers have no arithmetic.** GST numbers carry a check digit. Bill numbers and dates must be read the same way several times, and a small classic OCR (15 MB, on the processor) must see the same characters. A number behind "phone" or "licence" is no bill number, and a supplier's GST number on the buyer's side of the bill is asked. The second witness never fills in a value. Where it sees another digit, its reading is offered as a choice.
 - **Everything else becomes a question.**
 
 | File | Job |

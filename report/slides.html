@@ -17,22 +17,22 @@ ul.marks{font-size:22px;columns:1}</style>
 <li>Two dozen suppliers, each with its own printed form</li><li>The tax office gives credit only if the supplier reported the same bill</li>
 <li>A reader that is right nine times out of ten saves no work: nobody knows which value is the tenth</li></ul><p class="small">India has about 1.65 crore firms with a GST number (Press Information Bureau, 2026).</p></div><div>BILL(04-ashwini)</div></div></section>
 
-<section><h1>Patram copies a bill almost perfectly, but asked directly it often gives the wrong value</h1><div class="two even"><div><p><b>GST number on the bill of Ashwini Surgicals</b></p>
-<div class="pair"><span>Printed</span><b>27ZZAFA1357D1ZW</b><span>Patram's answer</span><b class="no">27ZZFAA1357D1ZW</b><span>Bahi</span><b class="ok">27ZZAFA1357D1ZW</b></div>
-<p class="small" style="margin-top:14px">The check digit refuses the first answer. The copy of the page has the right one.</p></div>
+<section><h1>Patram's copy of a bill is better than its answers, so the copy decides</h1><div class="two even"><div><p><b>Printed values of the 101 real bills</b></p>
+<table><tr><th></th><th>in Patram's copy</th><th>in its direct answer</th></tr><tr><td>All values</td><td>{{real.copies.copied_pct|0}}%</td><td>{{real.copies.named_pct|0}}%</td></tr><tr><td>Taxable value</td><td>{{real.copies.by.taxable_value.copied_pct|0}}%</td><td>{{real.copies.by.taxable_value.named_pct|0}}%</td></tr><tr><td>Supplier's GST number</td><td>{{real.copies.by.supplier_gstin.copied_pct|0}}%</td><td>{{real.copies.by.supplier_gstin.named_pct|0}}%</td></tr></table>
+<p class="small" style="margin-top:14px">The model that reads is the same. Only the question differs.</p></div>
 <div><p><b>Taxable value on the bill of Rewa Health Care</b></p><div class="pair"><span>Printed</span><b>5858.80</b><span>Patram, upper half</span><b class="no">1680.04</b><span>Bahi</span><b class="ok">5858.80</b></div>
 <p class="small" style="margin-top:14px">1680.04 is one line of the bill. Only 5858.80 fits the taxes and the total.</p></div></div></section>
 
 <section><h1>So Patram reads five times, and the bill proves its own numbers</h1><div class="flow"><div><b>1. Read</b><p>Whole page and two enlarged halves: three answers, two full copies.</p></div>
 <div><b>2. Prove</b><p>Rate × value = tax. Parts add up. The rounded total is right.</p></div><div><b>3. Compare</b><p>GST numbers, bill number, date: check digit, same reading several times, second witness.</p></div>
 <div><b>4. Take or ask</b><p>Does another set of numbers fit nearly as well? Then a person decides.</p></div></div>
-<ul><li>No template for any supplier</li><li>Every value comes from Patram. A small classic OCR is only a witness</li><li>Bahi never changes a value because the tax portal says something else</li></ul></section>
+<ul><li>No template for any supplier</li><li>Only values that Patram read are taken. A small classic OCR is the second witness</li><li>Bahi never changes a value because the tax portal says something else</li></ul></section>
 
 <section><h1>Only the doubtful value is asked, with the reason and the likely answer</h1><div style="flex:1;min-height:0;display:flex;justify-content:center">IMG(question)</div></section>
 
 <section><h1>Then Bahi compares with the tax portal and shows which credit is at risk</h1><div style="flex:1;min-height:0;display:flex;justify-content:center">IMG(credit)</div></section>
 
-<section><h1>TITLE</h1>RESULTS<p class="small" style="margin-top:16px">Program, labels and pass marks were fixed in the git history before Patram read these pages. <code style="font-size:18px">python evaluate.py</code> prints every number without a graphics card.</p></section>
+<section><h1>TITLE</h1>RESULTS<p class="small" style="margin-top:16px">Program, labels and pass marks were fixed before Patram read these pages; version 2 before any score of the other sets was seen. * Learned from these bills, no test. <code style="font-size:18px">python evaluate.py</code> prints every number without a graphics card.</p></section>
 
 <section><h1>SPEEDTITLE</h1>SPEED</section>
 

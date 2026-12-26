@@ -17,15 +17,15 @@ from bench.score import public_labels, readings, right, score, summary, table_la
 
 HERE = pathlib.Path(__file__).parent
 VERSIONS = {"first version": first.check, "version 2": check}
-SETS = {"real": "Real bills", "gst": "GST benchmark", "scripts": "Indian scripts", "attacks": "Attacks"}
-MARKS = {"real": (85, 0.5, 50), "gst": (90, 0.5, 70)}
+SETS = {"new": "New real bills", "real": "Real bills", "gst": "GST benchmark", "scripts": "Indian scripts", "attacks": "Attacks"}
+MARKS = {"new": (85, 0.5, 50), "real": (85, 0.5, 50), "gst": (90, 0.5, 70)}
 OWN = "24AACFH2247J1ZL"  # printed on some of the pharmacy's bills
 LEARNED = {"real": " (learned from these bills, no test)"}
 AIM = {"totals.grand_total": ["grand_total"], "supplier.gstin": ["supplier_gstin"], "totals.cgst": ["cgst"], "supply_type": ["cgst", "sgst", "igst"]}
 
 
 def labels_of(name):
-    return table_labels(HERE / "bench/real/labels.tsv") if name == "real" else public_labels(HERE / f"bench/public/{name}.jsonl")
+    return table_labels(HERE / f"bench/{name}/labels.tsv") if name in ("new", "real") else public_labels(HERE / f"bench/public/{name}.jsonl")
 
 
 def share(a, b):
@@ -73,9 +73,9 @@ def main():
         before[name], scored[name] = (score(rows[name], labels, check=c) for c in VERSIONS.values())
         print(line(title + ", first version", summary(before[name])))
         print(line(title + ", version 2" + LEARNED.get(name, ""), summary(scored[name])))
-    if "real" in rows:
-        for version, c in VERSIONS.items():
-            print(line(f"Real bills, as a shop, {version}" + (LEARNED["real"] if c is check else ""), summary(as_a_shop(rows["real"], labels_of("real"), c))).replace("| 0.0% |", "| |", 1))
+    for name in ("new", "real"):
+        for version, c in VERSIONS.items() if name in rows else ():
+            print(line(f"{SETS[name]}, as a shop, {version}" + (LEARNED.get(name, "") if c is check else ""), summary(as_a_shop(rows[name], labels_of(name), c))).replace("| 0.0% |", "| |", 1))
     print("\nThe first version was frozen before Patram read any of these pages. Version 2 was changed after the first scores of the 101 real bills, so on them it is no test.\nOn the other sets both versions are tests: version 2 was frozen before any of their scores was seen.")
     print("\nThe tables below are for version 2.")
     if "gst" in scored:

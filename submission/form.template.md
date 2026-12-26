@@ -16,7 +16,7 @@ Track 4: Built for Bharat
 
 **What Bahi does.** Patram 1.5 reads photos, scans and PDF files of the bills on the shop's own laptop. Bahi writes a value into the purchase register only if the bill itself proves it, and asks about the others, with the spot on the bill, the reason and the likely answer. Then it compares the register with the GSTR-2B file of the tax portal and shows which credit is at risk. The result is an Excel file. The screen is in English and Hindi. Nothing leaves the computer.
 
-**Why it works.** Patram copies a bill nearly perfectly, but asked directly for a value it often picks the wrong one. So Patram reads five times, and Bahi searches the copied numbers for the one set in which rate × value = tax, the parts add up and the rounded total is right. GST numbers have a check digit; bill numbers and dates must be read the same way several times. There is no template for any supplier.
+**Why it works.** Patram's copy of a bill is better than its answers: on the real bills the copy holds COPIED% of the printed values, the direct answer names NAMED%. So Patram reads five times, and Bahi searches the copied numbers for the one set in which rate × value = tax, the parts add up and the rounded total is right. GST numbers have a check digit; bill numbers and dates must be read the same way several times. There is no template for any supplier.
 
 **Results on locked test sets**, fixed before Patram read a page of them:
 
@@ -26,7 +26,7 @@ RESULTLINES
 
 **Limits.** LIMITLINE
 
-**Check it yourself.** Every reply of Patram is saved in the repository. `python evaluate.py` prints every number in about ten seconds, without a graphics card. The demo runs in the browser.
+**Check it yourself.** Every reply of Patram is saved in the repository. `python evaluate.py` prints every number in under a minute, without a graphics card. The demo runs in the browser.
 
 ## Instructions to run
 

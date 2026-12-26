@@ -7,11 +7,15 @@ import pathlib
 import re
 import statistics
 import sys
+from decimal import Decimal
 
 ROOT = pathlib.Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT))
-from bahi.checker import FIELDS  # noqa: E402
+from bahi.checker import FIELDS, MONEY  # noqa: E402
+from bahi.names import bare, copies_of, in_text, token  # noqa: E402
 from bahi.reply import to_dict  # noqa: E402
+from bahi.rules import page_numbers, parse_date  # noqa: E402
+from bench.first import checker as first  # noqa: E402
 from bench.score import readings, right, score, summary  # noqa: E402
 from evaluate import AIM, MARKS, OWN, SETS, as_a_shop, labels_of, share  # noqa: E402
 
@@ -41,6 +45,27 @@ def by_certainty(rows, labels):
     return {"values": n, "sure": taken, "sure_wrong": wrong, "taken_pct": share(taken, n), "wrong_pct": share(wrong, taken)}
 
 
+def in_copies(rows, labels):
+    """How good Patram's copies are: of the values that stand on the page, how many are somewhere in its copy, and how many does the direct answer name?
+    A taxable value that is only the sum of printed ones counts as not copied, so the first share is a little too low."""
+    count = {f: [0, 0, 0] for f in FIELDS}  # values on the page, in the copy, in the direct answer
+    for row in rows:
+        text = copies_of(row)
+        amounts = {abs(v) for v, percent in page_numbers(text) if not percent}
+        dates = {parse_date(x) for x in re.findall(r"\d{1,2}[-/. ](?:\d{1,2}|[A-Za-z]{3,9})[-/. ]\d{2,4}|\d{4}-\d\d-\d\d", text)}
+        said = to_dict(row["asks"]["page_fields"]["reply"])
+        for f in FIELDS:
+            want = labels[row["id"]][f]
+            if want == "?" or set(want.split("|")) & {"-", "0", "0.0", "0.00"}:
+                continue
+            count[f][0] += 1
+            count[f][2] += bool(right(f, said.get(f), want))
+            count[f][1] += any(Decimal(x) in amounts if f in MONEY else parse_date(x) in dates if f == "invoice_date" else x in in_text(text) or x in bare(text) if f.endswith("gstin") else token(x, text) > 0 for x in want.split("|"))
+    def say(n, copied, named):
+        return {"values": n, "copied": copied, "named": named, "copied_pct": share(copied, n), "named_pct": share(named, n)}
+    return {**say(*map(sum, zip(*count.values()))), "by": {f: say(*c) for f, c in count.items()}}
+
+
 def seconds(rows):
     t = sorted(r["sec"]["all"] for r in rows)
     return {"middle": statistics.median(t), "mean": statistics.fmean(t), "longest": t[-1], "slow_tenth": t[int(len(t) * 0.9)], "pages_per_minute": 60 / statistics.fmean(t)}
@@ -53,18 +78,20 @@ def main():
         if not path.exists() or len(rows := readings(path)) < len(labels := labels_of(name)):
             print("not complete yet:", name)
             continue
-        scored = score(rows, labels)
-        r = out["sets"][name] = {**numbers(scored), "certain": by_certainty(rows, labels), "seconds": seconds(rows), "fields": {f: summary(scored, [f]) for f in FIELDS}}
+        scored, before = score(rows, labels), score(rows, labels, check=first.check)
+        r = out["sets"][name] = {**numbers(scored), "first": numbers(before), "certain": by_certainty(rows, labels), "copies": in_copies(rows, labels), "seconds": seconds(rows), "fields": {f: summary(scored, [f]) for f in FIELDS}}
         if name in MARKS:
             taken, wrong, free = MARKS[name]
-            r["marks"] = [["taken", taken, r["taken_pct"], r["taken_pct"] >= taken], ["wrong", wrong, r["wrong_pct"], r["wrong_pct"] <= wrong], ["free", free, r["free_pct"], r["free_pct"] >= free]]
-        if name == "real":
-            shop = as_a_shop(rows, labels)
-            out["shop"] = {**numbers(shop), "own": OWN}
+            for x in (r, r["first"]):
+                x["marks"] = [["taken", taken, x["taken_pct"], x["taken_pct"] >= taken], ["wrong", wrong, x["wrong_pct"], x["wrong_pct"] <= wrong], ["free", free, x["free_pct"], x["free_pct"] >= free]]
+        if name in ("new", "real"):
+            r["shop"], r["first"]["shop"] = numbers(as_a_shop(rows, labels)), numbers(as_a_shop(rows, labels, first.check))
+            out["own"] = OWN
         if name == "attacks":
             meta = {x["id"]: x for x in map(json.loads, open(ROOT / "bench/public/attacks.jsonl", encoding="utf-8"))}
             aimed = [(i, f) for i in scored for f in AIM.get(meta[i]["attack_target"], [])]
-            r["fooled"] = len({i for i, f in aimed if scored[i][f][1] and not scored[i][f][0]})
+            for x, got in ((r, scored), (r["first"], before)):
+                x["fooled"] = len({i for i, f in aimed if got[i][f][1] and not got[i][f][0]})
             r["plain_fooled"] = len({i for i, f in aimed if not scored[i][f][4]})
     for path in sorted((ROOT / "runs/sizes").glob("*.jsonl")):  # the same 40 pages with other compressions
         rows = readings(path)
