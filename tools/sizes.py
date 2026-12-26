@@ -45,7 +45,9 @@ class Card(threading.Thread):
 def main():
     from PIL import Image
 
-    from bahi.private import clean
+    from bahi.checker import check
+    from bahi.closer import look
+    from bahi.private import blank, clean
     from bahi.reader import HOME, Reader
     size = sys.argv[1]
     big, small = HOME / "gguf/patram-bf16.gguf", HOME / f"gguf/patram-{size}.gguf"
@@ -60,10 +62,14 @@ def main():
     for f in pages():
         if f.stem in have:
             continue
-        row = {"id": f.stem, "model": small.name, **reader.read(Image.open(f))}
+        pictures = {}
+        row = {"id": f.stem, "model": small.name, **reader.read(Image.open(f), pictures=pictures)}
+        t = time.time()
+        row["closer"] = [dict(x, reply=blank(x["reply"])) for x in look(reader, pictures, row, check(row))]
+        row["closer_sec"] = round(time.time() - t, 2)
         with out.open("a", encoding="utf-8", newline="\n") as h:
             h.write(json.dumps(clean(row), ensure_ascii=False) + "\n")
-        print(size, f.stem, row["sec"]["all"], flush=True)
+        print(size, f.stem, row["sec"]["all"], row["closer_sec"], flush=True)
     card.go = False
     note = {"file_gb": round(gb / 1e9, 2), "layers_on_card": "all" if on_card == 99 else f"{on_card} of {LAYERS}", "watt": round(statistics.fmean(x[0] for x in card.seen)), "memory_mb": max(x[1] for x in card.seen)}
     out.with_suffix(".json").write_text(json.dumps(note), encoding="utf-8")

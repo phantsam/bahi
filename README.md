@@ -11,6 +11,21 @@ Entry for Track 4, *Built for Bharat*, of the Patram Innovision Hackathon.
 Locked test sets: the program, the labels and the pass marks were fixed ([PLAN.md](PLAN.md), git tag `frozen`) before Patram read a page of them. The first version missed its most important mark on the real bills. So there is a version 2, frozen (tag `frozen-2`) before any score of the other sets was seen. Both versions are scored everywhere, and `runs/first/` keeps the first output as it was.
 
 <!-- results -->
+|  | Real bills (101): taken | wrong among the taken |
+|---|---|---|
+| Patram asked once, everything believed | 100.0% | 153 of 906 (16.89%) |
+| Patram asked once, believed where it is at least 95% certain | 51.8% | 4 of 469 (0.85%) |
+| Bahi, first version | 91.4% | 17 of 828 (2.05%) |
+| **Bahi, version 2** | 91.7%\* | 3 of 831 (0.36%)\* |
+| Bahi, version 2, in one shop: knows its own number and earlier suppliers | 93.2%\* | 1 of 844 (0.12%)\* |
+| Bills where version 2 asks nothing | 69%\* |  |
+
+\* Version 2 was changed after the first test on these 101 bills, so its numbers there are no test.
+
+Pass marks, written down before the first page was read:
+
+- Real bills, first version. Passed: values taken, at least 85%: 91.4%. MISSED: wrong among the taken, at most 0.5%: 2.05%. Passed: bills without a question, at least 50%: 67.3%
+- Passed: half of the real bills in 35 seconds or less: 30 seconds
 <!-- end of results -->
 
 *Taken* means that Bahi writes the value into the register without asking. *Plain Patram* is the same model, asked once for all nine values, everything believed.
@@ -49,6 +64,7 @@ photo -> straighten, cut into two halves -> Patram 1.5: five answers -> arithmet
 ```
 
 - **Patram does the reading.** It copies both halves of the page as text and answers the question for the nine values three times: on the whole page and on each half. <!-- why -->
+  On the real bills its copy holds 93% of the printed values, its direct answer names 84%. For the taxable value it is 83% against 52%.
 <!-- end of why -->
   A direct answer often picks the wrong amount: a line total, an old balance, the tax of one rate.
 - **The bill proves itself.** `bahi/books.py` searches all numbers that Patram copied for the one set in which rate × taxable value = tax, the parts add up, and the rounded total is right. A value counts as proven only if no other set fits nearly as well, if the total is named for the whole page, and if the second witness sees no other digit where the arithmetic cannot tell.
@@ -70,11 +86,16 @@ photo -> straighten, cut into two halves -> Patram 1.5: five answers -> arithmet
 The language part of Patram runs in the official llama.cpp build, which does not know Patram's vision part. So Bahi computes the picture in PyTorch and hands the result over. While Patram copies the page, the small OCR's text is offered as a guess of what comes next. Patram accepts or refuses every piece of it, so one step can write many pieces at once.
 
 <!-- speed -->
+**Placeholder**
 <!-- end of speed -->
 
 ## Limits
 
-- The real test bills come from one pharmacy and about 25 suppliers, many of them also among the bills we learned from. For new kinds of forms, expect more questions.
+- <!-- newbills -->
+  Version 2 has no clean test on real bills yet: it learned from the 101 that we have. Its tests are the public benchmark, the Indian scripts and the attacks.
+<!-- end of newbills -->
+- The real bills come from one pharmacy and about 25 suppliers. For new kinds of forms, expect more questions.
+- If Patram and the small OCR misread a digit in the same way in a bill number, nothing catches it. This happened once in 101 bills.
 - The labels of the real bills were made by a model that looked at each picture, with a script checking the sums. No person has checked them a second time (`bench/real/README.md`).
 - Real handwriting was not tested. The benchmark has a bill book layout, but in a handwriting font.
 - The GSTR-2B comparison was built from the published file format and tested with made-up files, not with a real file of the portal.

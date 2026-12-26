@@ -64,7 +64,7 @@ def sizes(res):
     rows = [["Patram's language part", "Right", "Taken", "Wrong", "Seconds a page", "File"]]
     for n, title in SIZES.items():
         if s := res["sizes"].get(n):
-            rows.append([title, f"{s['right_pct']:.1f}%", f"{s['taken_pct']:.1f}%", str(s["sure_wrong"]), f"{s['seconds']['mean']:.0f}", s.get("file", "")])
+            rows.append([title, f"{s['right_pct']:.1f}%", f"{s['taken_pct']:.1f}%", str(s["sure_wrong"]), f"{s['seconds']['mean']:.0f}", f"{s['file_gb']:.1f} GB"])
     return rows if len(rows) > 1 else []
 
 
@@ -91,6 +91,24 @@ def between(text, name, new):
     return text[:a] + "\n" + new + "\n" + text[b:]
 
 
+def new_bills(res):
+    """The one sentence about real bills that every text has to say, depending on whether new ones were read."""
+    if s := res["sets"].get("new"):
+        return f"Version 2 has one clean test on real bills: {s['bills']} new ones from the same public collection, chosen by chance and labelled before Patram read them."
+    return "Version 2 has no clean test on real bills yet: it learned from the 101 that we have. Its tests are the public benchmark, the Indian scripts and the attacks."
+
+
+def lines(res):
+    out = []
+    for n in ("new", "real", "gst", "scripts"):
+        if s := res["sets"].get(n):
+            v, name = (s["first"], "first version") if n == "real" else (s, "version 2")
+            out.append(f"- {SETS[n]} ({s['bills']}), {name}: {v['taken_pct']:.1f}% of the values taken without a question, {v['sure_wrong']} of {v['sure']} wrong ({v['wrong_pct']:.2f}%). Plain Patram, asked once: {100 - s['plain_pct']:.1f}% wrong.")
+    if s := res["sets"].get("attacks"):
+        out.append(f"- {s['bills']} bills that try to trick the reader: {s['fooled']} got a wrong value past Bahi, {s['plain_fooled']} past plain Patram.")
+    return "\n".join(out)
+
+
 def main():
     res = json.loads((ROOT / "runs/results.json").read_text(encoding="utf-8"))
     speed = ROOT / "report/speed.md"
@@ -101,9 +119,11 @@ def main():
     text = between(text, "why", f"  On the real bills its copy holds {c['copied_pct']:.0f}% of the printed values, its direct answer names {c['named_pct']:.0f}%. For the taxable value it is {c['by']['taxable_value']['copied_pct']:.0f}% against {c['by']['taxable_value']['named_pct']:.0f}%.")
     if speed.exists():
         text = between(text, "speed", fill(speed.read_text(encoding="utf-8").strip(), res).replace("SIZES", as_markdown(sizes(res))))
-    path.write_text(text, encoding="utf-8", newline="\n")
+    path.write_text(between(text, "newbills", "  " + new_bills(res)), encoding="utf-8", newline="\n")
+    form = (ROOT / "submission/form.template.md").read_text(encoding="utf-8").replace("RESULTLINES", lines(res)).replace("NEWBILLS", new_bills(res))
+    (ROOT / "submission/form.md").write_text(fill(form, res), encoding="utf-8", newline="\n")
     page = (ROOT / "report/writeup.html").read_text(encoding="utf-8")
-    page = page.replace("RESULTS", as_html(results(res)) + f"<p class=sub>{STAR}</p>").replace("SIZES", as_html(sizes(res))).replace("MARKS", "<ul>" + "".join(f"<li>{m}</li>" for m in marks(res)) + "</ul>")
+    page = page.replace("NEWBILLS", new_bills(res)).replace("RESULTS", as_html(results(res)) + f"<p class=sub>{STAR}</p>").replace("SIZES", as_html(sizes(res))).replace("MARKS", "<ul>" + "".join(f"<li>{m}</li>" for m in marks(res)) + "</ul>")
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         b = pw.chromium.launch(channel="msedge")

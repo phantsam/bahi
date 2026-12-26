@@ -96,7 +96,7 @@ def main():
     for path in sorted((ROOT / "runs/sizes").glob("*.jsonl")):  # the same 40 pages with other compressions
         rows = readings(path)
         labels = {**labels_of("real"), **labels_of("gst")}
-        out["sizes"][path.stem] = {**numbers(score(rows, labels)), "pages": len(rows), "seconds": seconds(rows)}
+        out["sizes"][path.stem] = {**numbers(score(rows, labels)), "pages": len(rows), "seconds": seconds(rows), **json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))}
     (ROOT / "runs/results.json").write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
     for n, r in out["sets"].items():
         print(n, {k: round(v, 2) if isinstance(v, float) else v for k, v in r.items() if k not in ("fields", "seconds")})
