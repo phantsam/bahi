@@ -10,7 +10,7 @@ import sys
 ROOT = pathlib.Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT))
 from bahi.live import SavedReader  # noqa: E402
-from bahi.server import Shop  # noqa: E402
+from bahi.shop import Shop  # noqa: E402
 
 folder = ROOT / "demo" / "shop"
 shutil.rmtree(folder, ignore_errors=True)

@@ -57,7 +57,7 @@ class SavedReader:
         self.rows = {r["sha"]: r for r in map(json.loads, open(readings, encoding="utf-8"))}
 
     def read_file(self, path, own=None, known=(), firm=""):
-        from .server import Problem
+        from .shop import Problem
         from .views import halves, trim
         data = pathlib.Path(path).read_bytes()
         row = self.rows.get(hashlib.sha256(data).hexdigest()[:16])

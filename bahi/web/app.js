@@ -29,6 +29,7 @@ async function api(path, options = {}) {
   if (!r.ok) throw new Error(data.error || r.statusText);
   return data;
 }
+const at = path => window.bahiUrl ? bahiUrl(path) : path; // the online demo has no server: the pictures come from the program in the page
 const post = (path, body) => api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
 /* ---- frame ---- */
@@ -43,6 +44,7 @@ function frame() {
   $("#firm").textContent = state.firm || state.own || t("firm_none");
   const r = state.reader;
   $("#reader").textContent = [r.now ? t("reader_now", r.now) : t("reader_" + r.state), r.queue ? t("queue", r.queue) : ""].filter(Boolean).join(" · ");
+  tryBar();
   if (state.failed?.length) say(state.failed.map(f => `${f.file}: ${f.text}`).join(" "));
 }
 
@@ -76,7 +78,7 @@ async function openBill(id) {
   await checkView();
 }
 function drawBill() {
-  $("#paper").replaceChildren(...["top", "low"].map(p => el("div", { class: "half", "data-part": p }, el("img", { src: `/picture/${bill.id}/${p}`, alt: "" }))));
+  $("#paper").replaceChildren(...["top", "low"].map(p => el("div", { class: "half", "data-part": p }, el("img", { src: at(`/picture/${bill.id}/${p}`), alt: "" }))));
   drawValues();
 }
 function drawValues() {
@@ -145,6 +147,7 @@ function nextBill() { const i = state.bills.findIndex(b => b.id === bill.id), l 
 async function removeBill() { if (!confirm(t("remove_sure"))) return; await api("/api/bill/" + bill.id, { method: "DELETE" }); bill = null; await refresh(true); }
 
 /* ---- register ---- */
+const download = (kind, word, look) => el("a", { class: "button " + look, href: `/export/${kind}`, download: `purchase_register.${kind}`, onclick: e => { e.currentTarget.href = at(`/export/${kind}`); } }, t(word));
 function grid(head, rows, foot) {
   const cell = (tag, c) => Array.isArray(c) ? el(tag, { class: c[1] }, c[0]) : el(tag, {}, c ?? "");
   return el("div", { class: "wide" }, el("table", {}, el("thead", {}, el("tr", {}, ...head.map(h => cell("th", h)))),
@@ -155,7 +158,7 @@ const supplier = b => el("span", {}, b.name || "", el("small", { class: "code un
 const num = v => [rupees(v), "n"];
 function registerView() {
   const s = state.totals, box = el("div", { class: "sheet" });
-  box.append(el("div", { class: "bar" }, el("h2", {}, t("tab_register")), el("a", { class: "button main", href: "/export/xlsx" }, t("excel")), el("a", { class: "button", href: "/export/csv" }, t("csv"))));
+  box.append(el("div", { class: "bar" }, el("h2", {}, t("tab_register")), download("xlsx", "excel", "main"), download("csv", "csv", "")));
   if (!state.bills.length) { $("#register").replaceChildren(el("div", { class: "sheet" }, el("p", { class: "empty" }, t("no_bills")))); return; }
   if (state.problems?.length) box.append(el("div", { class: "block" }, el("header", {}, el("h3", {}, t("twice")), ...state.problems.map(p => el("p", {}, t(p.kind), " ", ...p.ids.flatMap((i, n) => { const x = state.bills.find(y => y.id === i); return [n ? ", " : "", el("a", { href: "#check", onclick: e => { e.preventDefault(); go("check", i); } }, x ? x.file : i)]; }))))));
   box.append(grid([t("date"), t("supplier"), t("number"), [t("tax"), "n"], [t("total"), "n"], t("state")],
@@ -193,6 +196,19 @@ async function creditView() {
   $("#credit").replaceChildren(box);
 }
 async function sendPortal(f) { if (!f) return; try { await api("/api/gstr2b?name=" + encodeURIComponent(f.name), { method: "POST", body: f }); say(""); } catch (e) { say(e.message); } await creditView(); }
+
+/* ---- the demo: things to try ---- */
+const TRY = [["try_one", "09-navjeevan.jpg"], ["try_two", "10-rewa.jpg"], ["try_portal", "gstr2b.json"]];
+const tried = new Set();
+function tryBar() {
+  const left = state.reader.state === "demo" ? TRY.filter(([, f]) => !tried.has(f) && !state.bills.some(b => b.file === f)) : [];
+  $("#try").hidden = !left.length;
+  $("#try").replaceChildren(t("try"), ...left.map(([word, f]) => el("button", { onclick: async () => {
+    tried.add(f);
+    const file = new File([await (await fetch("/demo/" + f)).blob()], f);
+    if (f.endsWith(".json")) { await sendPortal(file); await go("credit"); } else { await upload([file]); await go("check"); }
+  } }, t(word))));
+}
 
 /* ---- actions ---- */
 async function go(v, id) { view = v; history.replaceState(null, "", "#" + v); if (id) { bill = await api("/api/bill/" + id); now = null; } frame(); if (v === "check") { if (bill) drawBill(); await checkView(); } else if (v === "register") registerView(); else await creditView(); }
