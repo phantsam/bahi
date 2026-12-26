@@ -5,9 +5,11 @@ import json
 import os
 import tempfile
 import threading
+from collections import Counter
 from decimal import Decimal
 
 from bahi.checker import renote
+from bahi.match import plain
 from bahi.rules import clean_id, gstin_problem, parse_date, parse_money
 from bahi.sheet_out import write_csv, write_xlsx
 
@@ -124,6 +126,7 @@ class Register:
             "firm": data.get("firm", ""),
             "bills": data.get("bills", []),
             "removed": data.get("removed", []),
+            "names": data.get("names", {}),
         }
 
     own = property(lambda self: self.data["own"])
@@ -139,6 +142,38 @@ class Register:
             self.data["own"], self.data["firm"] = own, str(firm or "").strip()[:80]
             for bill in self.bills:
                 bill["notes"] = renote(bill, own)
+            self._save()
+
+    def copies(self):
+        """{id: id of the first one} for bills that are in the register a second time. They are shown, but never counted."""
+        with self.lock:
+            first, out = {}, {}
+            for b in self.bills:
+                key = _value(b, "supplier_gstin"), plain(_value(b, "invoice_no")), _value(b, "invoice_date")
+                if all(key):
+                    if key in first:
+                        out[b["id"]] = first[key]
+                    first.setdefault(key, b["id"])
+            return out
+
+    def counted(self):
+        """The bills that make up the register: every value is settled, and each bill once."""
+        with self.lock:
+            twice = self.copies()
+            return [b for b in self.bills if b["id"] not in twice and self.state(b) == "ready"]
+
+    def names(self):
+        """{GST number: supplier's name}, as the portal writes it, else as printed on most of the bills."""
+        with self.lock:
+            seen = {}
+            for b in self.bills:
+                if b.get("name") and _value(b, "supplier_gstin"):
+                    seen.setdefault(_value(b, "supplier_gstin"), Counter())[b["name"].upper()] += 1
+            return {g: c.most_common(1)[0][0] for g, c in seen.items()} | self.data["names"]
+
+    def learn_names(self, names):
+        with self.lock:
+            self.data["names"].update({g: n for g, n in names.items() if n})
             self._save()
 
     def suppliers(self):
@@ -165,6 +200,11 @@ class Register:
         with self.lock:
             if not bill.get("id"):
                 bill["id"] = self._next_id()
+            supplier = bill["fields"]["supplier_gstin"]
+            if not supplier["sure"]:  # somebody has to say it: offer the usual suppliers
+                same = [g for g, n in self.names().items() if n == (bill.get("name") or "").upper() and g in self.suppliers()]
+                supplier["why"] += [f"earlier bills of {bill['name']} carry {g}" for g in same[:1]]
+                supplier["choices"] = [g for g in dict.fromkeys(same + supplier["choices"] + self.suppliers()) if g != supplier["value"]][:4]
             self.data["bills"].append(bill)
             self._save()
             return bill
@@ -234,6 +274,11 @@ class Register:
                     return "check"
             return "ready"
 
+    def word(self, bill):
+        """The state in the words of the Excel file."""
+        first = self.copies().get(bill["id"])
+        return f"same bill as {first}, not counted" if first else "ready" if self.state(bill) == "ready" else "not checked yet"
+
     def problems(self):
         with self.lock:
             bills = self.data.get("bills", [])
@@ -272,7 +317,7 @@ class Register:
     def totals(self):
         with self.lock:
             bills = self.data.get("bills", [])
-            ready = [b for b in bills if self.state(b) == "ready"]
+            ready, twice = self.counted(), self.copies()
             taxable = Decimal("0")
             cgst = Decimal("0")
             sgst = Decimal("0")
@@ -295,7 +340,8 @@ class Register:
             return {
                 "bills": len(bills),
                 "ready": len(ready),
-                "check": len(bills) - len(ready),
+                "check": sum(self.state(b) != "ready" for b in bills),
+                "twice": len(twice),
                 "taxable": _fmt(taxable),
                 "tax": _fmt(tax),
                 "credit_safe": _fmt(tax - at_risk),
@@ -305,9 +351,7 @@ class Register:
     def months(self):
         with self.lock:
             groups = {}
-            for bill in self.data.get("bills", []):
-                if self.state(bill) != "ready":
-                    continue
+            for bill in self.counted():
                 month = _month(_value(bill, "invoice_date"))
                 group = groups.setdefault(month, {
                     "bills": 0, "taxable": Decimal("0"), "cgst": Decimal("0"),
@@ -335,19 +379,20 @@ class Register:
 
     def table(self):
         with self.lock:
-            head = ["Date", "Supplier GST number", "Bill number", "Taxable value",
+            head = ["Date", "Supplier", "Supplier GST number", "Bill number", "Taxable value",
                     "CGST", "SGST", "IGST", "Total", "Rates", "State",
                     "To look at", "File", "Id"]
-            rows = []
+            rows, names = [], self.names()
             for bill in self.data.get("bills", []):
                 rates = " + ".join(
                     str(s.get("rate", "")) + "%"
                     for s in bill.get("slabs", [])
                     if s.get("rate") not in (None, "")
                 )
-                state = "ready" if self.state(bill) == "ready" else "not checked yet"
+                state = self.word(bill)
                 rows.append([
                     _cell(bill, "invoice_date"),
+                    names.get(_value(bill, "supplier_gstin"), ""),
                     _cell(bill, "supplier_gstin"),
                     _cell(bill, "invoice_no"),
                     _cell(bill, "taxable_value"),
@@ -369,7 +414,7 @@ class Register:
                     "Taxable value", "Tax", "State", "File", "Id"]
             rows = []
             for bill in self.data.get("bills", []):
-                state = "ready" if self.state(bill) == "ready" else "not checked yet"
+                state = self.word(bill)
                 slabs = bill.get("slabs", [])
                 if not slabs:
                     slabs = [{"rate": "", "taxable": "", "tax": ""}]
@@ -394,7 +439,7 @@ class Register:
                 lhead = ["Id", "File", "State", "To look at"]
                 lrows = []
                 for bill in self.data.get("bills", []):
-                    state = "ready" if self.state(bill) == "ready" else "not checked yet"
+                    state = self.word(bill)
                     text = _notes_text(bill)
                     if state != "ready" and not text:
                         text = "Some values are not checked yet."
@@ -402,7 +447,7 @@ class Register:
                         lrows.append([bill.get("id", ""), bill.get("file", ""), state, text])
                 sheets = [
                     {"name": "Purchase register", "head": head, "rows": rows,
-                     "widths": [12, 20, 12, 14, 10, 10, 10, 12, 14, 16, 32, 16, 8]},
+                     "widths": [12, 30, 20, 16, 14, 11, 11, 11, 13, 14, 30, 50, 20, 8]},
                     {"name": "By rate", "head": rhead, "rows": rrows,
                      "widths": [12, 20, 12, 8, 14, 12, 16, 16, 8]},
                     {"name": "To look at", "head": lhead, "rows": lrows,

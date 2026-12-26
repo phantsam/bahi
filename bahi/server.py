@@ -25,7 +25,6 @@ TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
 PICTURES = {".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff", ".bmp"}
 BIGGEST = 40 * 1024 * 1024
 POLICY = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; form-action 'self'"
-NO_READER = "This is the demo without a graphics card, so it cannot read new bills. Start Bahi without --demo to read your own."
 
 
 class Problem(Exception):
@@ -35,11 +34,11 @@ class Problem(Exception):
 class Shop:
     """One firm's folder: the register, the pictures and the files that wait to be read."""
 
-    def __init__(self, folder, make_reader=None):
+    def __init__(self, folder, make_reader=None, demo=False):
         self.folder = pathlib.Path(folder)
         for name in ("files", "pictures"):
             (self.folder / name).mkdir(parents=True, exist_ok=True)
-        self.register, self.make_reader = Register(self.folder), make_reader
+        self.register, self.make_reader, self.demo = Register(self.folder), make_reader, demo
         self.waiting, self.failed, self.now = queue.Queue(), [], None
         self.status = "off" if make_reader is None else "loading"
         self.entries, self.problems = None, []
@@ -54,7 +53,7 @@ class Shop:
     def work(self):
         try:
             reader = self.make_reader()
-            self.status = "ready"
+            self.status = "demo" if self.demo else "ready"
         except Exception:
             traceback.print_exc()
             self.status = "failed"
@@ -63,10 +62,12 @@ class Shop:
             path, name = self.waiting.get()
             self.now = name
             try:
-                bill, pictures = reader.read_file(path, self.register.own, self.register.suppliers())
+                bill, pictures = reader.read_file(path, self.register.own, self.register.suppliers(), self.register.firm)
                 bill.update(id=None, file=name)
                 bill = self.register.add(bill)
                 self.keep_pictures(bill["id"], pictures)
+            except Problem as e:
+                self.failed.append({"file": name, "text": str(e)})
             except Exception:
                 traceback.print_exc()
                 self.failed.append({"file": name, "text": "This file could not be read. Is it a picture of a bill?"})
@@ -80,8 +81,6 @@ class Shop:
 
     def take(self, name, data):
         """Puts an uploaded file into the queue. A PDF becomes one bill per page."""
-        if self.make_reader is None:
-            raise Problem(NO_READER)
         name = re.sub(r"[^\w .()-]", "_", pathlib.PurePath(name.replace("\\", "/")).name)[-80:] or "bill"
         kind = pathlib.PurePath(name).suffix.lower()
         if kind not in PICTURES | {".pdf"}:
@@ -107,11 +106,12 @@ class Shop:
     def state(self):
         r = self.register
         with r.lock:
-            bills = [{"id": b["id"], "file": b["file"], "state": r.state(b), "open": sum(not f["sure"] for f in b["fields"].values()), "tax": f"{tax_of(b):.2f}",
+            names, twice = r.names(), r.copies()
+            bills = [{"id": b["id"], "file": b["file"], "state": r.state(b), "copy_of": twice.get(b["id"]), "name": names.get(b["fields"]["supplier_gstin"]["value"]) or b.get("name") or "", "open": sum(not f["sure"] for f in b["fields"].values()), "tax": f"{tax_of(b):.2f}",
                       "risk": next((n["kind"] for n in b["notes"] if n["rupees"]), None),
                       **{k: b["fields"][k]["value"] for k in ("supplier_gstin", "invoice_no", "invoice_date", "grand_total")}} for b in r.bills]
             totals = r.totals()
-            totals["total"] = f"{sum(Decimal(b['grand_total'] or 0) for b in bills if b['state'] == 'ready'):.2f}"
+            totals["total"] = f"{sum(Decimal(b['grand_total'] or 0) for b in bills if b['state'] == 'ready' and not b['copy_of']):.2f}"
             return {"own": r.own, "firm": r.firm, "reader": {"state": self.status, "queue": self.waiting.qsize(), "now": self.now},
                     "totals": totals, "problems": r.problems(), "months": r.months(), "failed": self.failed[-5:], "bills": bills}
 
@@ -120,6 +120,7 @@ class Shop:
         if not entries:
             raise Problem("No bills were found in this file. " + " ".join(problems[:2]))
         self.entries, self.problems = entries, problems
+        self.register.learn_names({e["gstin"]: e["name"].upper() for e in entries})
         (self.folder / "gstr2b.json").write_text(json.dumps({"entries": entries, "problems": problems}, default=str, ensure_ascii=False), encoding="utf-8")
 
     def compare(self):
@@ -127,7 +128,7 @@ class Shop:
             return {"loaded": False, "problems": [], "result": None}
         r = self.register
         with r.lock:
-            return {"loaded": True, "problems": self.problems[:20], "result": match([b for b in r.bills if r.state(b) == "ready"], self.entries, r.own)}
+            return {"loaded": True, "problems": self.problems[:20], "result": match(r.counted(), self.entries, r.own)}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -234,6 +235,11 @@ def live():
     return LiveReader()
 
 
+def saved():
+    from .live import SavedReader
+    return SavedReader()
+
+
 def main():
     a = argparse.ArgumentParser(description="Bahi reads purchase bills and keeps the purchase register.")
     a.add_argument("--folder", default="my-bills", help="where the register and the pictures are kept")
@@ -245,7 +251,7 @@ def main():
     if a.demo:  # a fresh copy each time, so that everybody starts with the same bills
         folder = pathlib.Path(tempfile.mkdtemp(prefix="bahi-demo-")) / "shop"
         shutil.copytree(pathlib.Path(__file__).parents[1] / "demo" / "shop", folder)
-    server = serve(Shop(folder, None if a.demo else live), a.port)
+    server = serve(Shop(folder, saved if a.demo else live, a.demo), a.port)
     address = f"http://127.0.0.1:{server.server_address[1]}"
     print(f"Bahi is open at {address}  (stop it with Ctrl+C)", flush=True)
     if not a.quiet:

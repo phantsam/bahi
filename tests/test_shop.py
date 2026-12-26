@@ -47,6 +47,8 @@ def test_same_bill_twice(tmp_path):
     r = Register(tmp_path)
     r.add(bill()), r.add(bill()), r.add(bill("TPD/413"))
     assert [p["kind"] for p in r.problems()] == ["duplicate_bill", "same_supplier_date_total"]
+    assert r.copies() == {"b0002": "b0001"} and r.totals()["ready"] == 2 and r.months()[0]["bills"] == 2
+    assert [row[-4] for row in r.table()[1]] == ["ready", "same bill as b0001, not counted", "ready"]
 
 
 def test_unchecked_bills_are_not_counted(tmp_path):
@@ -57,6 +59,15 @@ def test_unchecked_bills_are_not_counted(tmp_path):
     assert r.totals()["ready"] == 0 and r.totals()["tax"] == "0.00"
     r.confirm(b["id"])
     assert r.totals()["ready"] == 1
+
+
+def test_usual_suppliers_are_offered(tmp_path):
+    r = Register(tmp_path)
+    r.add({**bill(), "name": "Tulsi Pharma"})
+    b = check(reading(top="TULSI PHARMA\nInvoice No. : 9", supplier_gstin=None, invoice_no="9"), BUY)
+    b = r.add({**b, "id": None, "file": "x.jpg", "name": "TULSI PHARMA"})
+    assert b["fields"]["supplier_gstin"]["why"][-1] == f"earlier bills of TULSI PHARMA carry {SUP}"
+    assert not b["fields"]["supplier_gstin"]["sure"] and b["fields"]["supplier_gstin"]["choices"] == [SUP]
 
 
 def test_excel_and_csv(tmp_path):
@@ -99,7 +110,7 @@ def test_portal_files():
 
 
 class Pretend:
-    def read_file(self, path, own=None, known=()):
+    def read_file(self, path, own=None, known=(), firm=""):
         with Image.open(path) as img:
             pics = {k: img.convert("RGB") for k in ("page", "top", "low")}
         return check(reading(taxable_value="1"), own, known), pics

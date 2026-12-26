@@ -58,8 +58,8 @@ async function refresh(force) {
 /* ---- checking ---- */
 async function checkView() {
   $("#list").replaceChildren(...state.bills.map(b => el("li", {}, el("button", { "aria-current": bill?.id === b.id, onclick: () => openBill(b.id) },
-    el("b", {}, b.invoice_no || b.file), el("span", { class: "amount" }, rupees(b.grand_total)),
-    el("small", {}, b.invoice_date || ""), el("span", { class: "tag " + (b.open ? "ask" : "ok") }, b.open ? t("questions", b.open) : t("ready"))))));
+    el("b", {}, b.name || b.supplier_gstin || b.file), el("span", { class: "amount" }, rupees(b.grand_total)),
+    el("small", {}, [b.invoice_no, b.invoice_date].filter(Boolean).join(" · ")), stateTag(b)))));
   if (!bill || !state.bills.some(b => b.id === bill.id)) {
     const first = state.bills.find(b => b.state === "check") || state.bills[0];
     if (first) return openBill(first.id);
@@ -68,6 +68,7 @@ async function checkView() {
     $("#values").replaceChildren();
   }
 }
+const stateTag = b => el("span", { class: "tag " + (b.open ? "ask" : b.copy_of ? "risk" : "ok") }, b.open ? t("questions", b.open) : b.copy_of ? t("copy_of") : t("ready"));
 async function openBill(id) {
   bill = await api("/api/bill/" + id);
   now = FIELDS.find(f => !bill.fields[f].sure) || null;
@@ -82,11 +83,15 @@ function drawValues() {
   const open = FIELDS.filter(f => !bill.fields[f].sure);
   $("#values").replaceChildren(
     el("header", {}, el("h2", {}, open.length ? t("ask", open.length) : t("all_ready")), el("small", {}, bill.file, bill.read_sec ? ` · ${t("secs", Math.round(bill.read_sec))}` : "")),
-    ...bill.notes.map(noteBox), ...FIELDS.map(fieldBox),
+    ...copyNote(), ...bill.notes.map(noteBox), ...FIELDS.map(fieldBox),
     el("footer", {}, el("button", { class: "quiet", onclick: removeBill }, t("remove")),
       open.length ? el("button", { onclick: confirmAll }, t("confirm_all")) : state.bills.some(b => b.state === "check" && b.id !== bill.id) ? el("button", { class: "main", onclick: nextBill }, t("next")) : null));
   drawMark();
   $("#values .answer input")?.select();
+}
+function copyNote() {
+  const b = state.bills.find(x => x.id === bill.id), first = b?.copy_of && state.bills.find(x => x.id === b.copy_of);
+  return first ? [el("p", { class: "note" }, t("copy_note", first.file), el("div", {}, el("button", { onclick: () => openBill(first.id) }, t("copy_show"))))] : [];
 }
 function noteBox(n) {
   const values = Object.fromEntries(FIELDS.map(f => [f, bill.fields[f].value ?? ""]));
@@ -100,7 +105,7 @@ function fieldBox(f) {
   const x = bill.fields[f], here = f === now;
   const box = el("div", { class: `field${x.sure ? "" : " open"}${here ? " now" : ""}` },
     el("button", { "aria-expanded": here, onclick: () => { now = here ? null : f; drawValues(); } },
-      el("span", { class: "name" }, t(f)), el("span", { class: "value" + (f.endsWith("gstin") || f === "invoice_no" ? " code" : "") }, show(f, x.value)),
+      el("span", { class: "name" }, t(f)), el("span", { class: "value" + (f.endsWith("gstin") || f === "invoice_no" ? " code" : "") }, x.value == null && !x.sure ? t("unread") : show(f, x.value)),
       el("span", { class: "state" }, x.sure ? "✓" : "?")));
   if (!here) return box;
   const input = el("input", { value: x.value ?? "", "aria-label": t(f), spellcheck: "false", autocomplete: "off", inputmode: MONEY.has(f) ? "decimal" : "text", class: f.endsWith("gstin") ? "code" : "" });
@@ -146,14 +151,15 @@ function grid(head, rows, foot) {
     el("tbody", {}, ...rows.map(r => el("tr", r.id ? { "data-id": r.id, onclick: () => go("check", r.id) } : {}, ...r.cells.map(c => cell("td", c))))),
     foot ? el("tfoot", {}, el("tr", {}, ...foot.map(c => cell("td", c)))) : null));
 }
+const supplier = b => el("span", {}, b.name || "", el("small", { class: "code under" }, b.supplier_gstin || ""));
 const num = v => [rupees(v), "n"];
 function registerView() {
   const s = state.totals, box = el("div", { class: "sheet" });
   box.append(el("div", { class: "bar" }, el("h2", {}, t("tab_register")), el("a", { class: "button main", href: "/export/xlsx" }, t("excel")), el("a", { class: "button", href: "/export/csv" }, t("csv"))));
   if (!state.bills.length) { $("#register").replaceChildren(el("div", { class: "sheet" }, el("p", { class: "empty" }, t("no_bills")))); return; }
-  if (state.problems?.length) box.append(el("div", { class: "block" }, el("header", {}, el("h3", {}, t("twice")), ...state.problems.map(p => el("p", {}, p.text ?? p)))));
+  if (state.problems?.length) box.append(el("div", { class: "block" }, el("header", {}, el("h3", {}, t("twice")), ...state.problems.map(p => el("p", {}, t(p.kind), " ", ...p.ids.flatMap((i, n) => { const x = state.bills.find(y => y.id === i); return [n ? ", " : "", el("a", { href: "#check", onclick: e => { e.preventDefault(); go("check", i); } }, x ? x.file : i)]; }))))));
   box.append(grid([t("date"), t("supplier"), t("number"), [t("tax"), "n"], [t("total"), "n"], t("state")],
-    state.bills.map(b => ({ id: b.id, cells: [[b.invoice_date || "", "day"], [b.supplier_gstin || "", "code"], b.invoice_no, num(b.tax), num(b.grand_total), b.open ? [t("questions", b.open), "ask"] : t("ready")] })),
+    state.bills.map(b => ({ id: b.id, cells: [[b.invoice_date || "", "day"], supplier(b), b.invoice_no, num(b.tax), num(b.grand_total), b.open ? [stateTag(b), "ask"] : stateTag(b)] })),
     [t("ready") + ": " + s.ready, "", "", num(s.tax), num(s.total), ""]));
   if (state.months?.length) box.append(el("h3", {}, t("by_month")), grid([t("month"), [t("bills"), "n"], [t("taxable_value"), "n"], ["CGST", "n"], ["SGST", "n"], ["IGST", "n"], [t("total"), "n"]],
     state.months.map(m => ({ cells: [m.month, [String(m.bills), "n"], num(m.taxable), num(m.cgst), num(m.sgst), num(m.igst), num(m.total)] }))));
@@ -171,15 +177,15 @@ async function creditView() {
   const b = id => state.bills.find(x => x.id === id) || {};
   if (r) {
     box.append(el("p", {}, t("portal_good", r.good.length) + " " + t("hidden")));
-    block(t("missing"), t("missing_text"), [t("date"), t("supplier"), t("number"), [t("rupees"), "n"], ""], r.missing.map(m => ({ id: m.bill, cells: [[b(m.bill).invoice_date, "day"], [b(m.bill).supplier_gstin || "", "code"],
+    block(t("missing"), t("missing_text"), [t("date"), t("supplier"), t("number"), [t("rupees"), "n"], ""], r.missing.map(m => ({ id: m.bill, cells: [[b(m.bill).invoice_date, "day"], supplier(b(m.bill)),
       el("span", {}, b(m.bill).invoice_no || "", m.near ? el("small", {}, ` ${t("near")} ${m.near.number}`) : ""), num(m.tax), copyButton(t("ask_missing", b(m.bill), state))] })));
-    block(t("differs"), "", [t("date"), t("supplier"), t("number"), t("what")], r.differs.map(m => ({ id: m.bill, cells: [[b(m.bill).invoice_date, "day"], [b(m.bill).supplier_gstin, "code"], b(m.bill).invoice_no, m.what.join(" · ")] })));
-    block(t("blocked"), "", [t("date"), t("supplier"), t("number"), t("what"), [t("rupees"), "n"]], r.blocked.map(m => ({ id: m.bill, cells: [[b(m.bill).invoice_date, "day"], [b(m.bill).supplier_gstin, "code"], b(m.bill).invoice_no, m.reason, num(b(m.bill).tax)] })));
+    block(t("differs"), "", [t("date"), t("supplier"), t("number"), t("what")], r.differs.map(m => ({ id: m.bill, cells: [[b(m.bill).invoice_date, "day"], supplier(b(m.bill)), b(m.bill).invoice_no, m.what.join(" · ")] })));
+    block(t("blocked"), "", [t("date"), t("supplier"), t("number"), t("what"), [t("rupees"), "n"]], r.blocked.map(m => ({ id: m.bill, cells: [[b(m.bill).invoice_date, "day"], supplier(b(m.bill)), b(m.bill).invoice_no, m.reason, num(b(m.bill).tax)] })));
     block(t("no_bill"), t("no_bill_text"), [t("date"), t("supplier"), t("number"), [t("rupees"), "n"]], r.no_bill.map(e => ({ cells: [[e.date, "day"], e.name || e.gstin, e.number, num(+e.cgst + +e.sgst + +e.igst)] })));
   }
-  const risky = state.bills.filter(x => x.state === "ready" && x.risk);
+  const risky = state.bills.filter(x => x.state === "ready" && x.risk && !x.copy_of);
   block(t("risk_title"), t("risk_text"), [t("date"), t("supplier"), t("number"), t("what"), [t("rupees"), "n"], ""],
-    risky.map(x => ({ id: x.id, cells: [[x.invoice_date, "day"], [x.supplier_gstin || "", "code"], x.invoice_no, t("risk_" + x.risk), num(x.tax), copyButton(t("ask_gstin", x, state))] })));
+    risky.map(x => ({ id: x.id, cells: [[x.invoice_date, "day"], supplier(x), x.invoice_no, t("risk_" + x.risk), num(x.tax), copyButton(t("ask_gstin", x, state))] })));
   if (!risky.length && !r) box.append(el("p", {}, t("risk_none")));
   box.append(el("div", { class: "block" }, el("header", {}, el("h3", {}, t("portal_title")), el("p", {}, t("portal_text"))),
     el("label", { class: "drop" }, t("portal_drop"), el("input", { type: "file", accept: ".json,.xlsx", hidden: true, onchange: e => sendPortal(e.target.files[0]) }))));

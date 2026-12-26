@@ -1,0 +1,1656 @@
+{
+ "own": "27ZZSPS4321K1Z2",
+ "firm": "Sanjivani Medical Stores",
+ "bills": [
+  {
+   "id": "b0001",
+   "read_sec": 15.8,
+   "fields": {
+    "supplier_gstin": {
+     "value": "27ZZTFT1234A1Z8",
+     "sure": true,
+     "why": [
+      "the check digit is right",
+      "read the same way 4 times",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       61,
+       208,
+       214,
+       256
+      ]
+     },
+     "by": "program"
+    },
+    "buyer_gstin": {
+     "value": "27ZZSPS4321K1Z2",
+     "sure": true,
+     "why": [
+      "the check digit is right",
+      "read the same way 3 times",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       837,
+       314,
+       991,
+       362
+      ]
+     },
+     "by": "program"
+    },
+    "invoice_no": {
+     "value": "TPD/2511/0412",
+     "sure": true,
+     "why": [
+      "4 readings agree",
+      "it stands in the copied text",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       874,
+       105,
+       992,
+       159
+      ]
+     },
+     "by": "program"
+    },
+    "invoice_date": {
+     "value": "04-11-2025",
+     "sure": true,
+     "why": [
+      "4 readings agree",
+      "it stands in the copied text",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       904,
+       178,
+       991,
+       227
+      ]
+     },
+     "by": "program"
+    },
+    "taxable_value": {
+     "value": "3040.46",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 2478.83 and 18% of 561.63",
+      "112.52 is printed as CGST and SGST",
+      "3040.46 + 225.04 = 3265.50, rounded to 3266.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       931,
+       381,
+       992,
+       437
+      ]
+     },
+     "by": "program"
+    },
+    "cgst": {
+     "value": "112.52",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 2478.83 and 18% of 561.63",
+      "112.52 is printed as CGST and SGST",
+      "3040.46 + 225.04 = 3265.50, rounded to 3266.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       941,
+       531,
+       992,
+       586
+      ]
+     },
+     "by": "program"
+    },
+    "sgst": {
+     "value": "112.52",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 2478.83 and 18% of 561.63",
+      "112.52 is printed as CGST and SGST",
+      "3040.46 + 225.04 = 3265.50, rounded to 3266.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       941,
+       531,
+       992,
+       586
+      ]
+     },
+     "by": "program"
+    },
+    "igst": {
+     "value": "0.00",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 2478.83 and 18% of 561.63",
+      "112.52 is printed as CGST and SGST",
+      "3040.46 + 225.04 = 3265.50, rounded to 3266.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       477,
+       536,
+       511,
+       590
+      ]
+     },
+     "by": "program"
+    },
+    "grand_total": {
+     "value": "3266.00",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 2478.83 and 18% of 561.63",
+      "112.52 is printed as CGST and SGST",
+      "3040.46 + 225.04 = 3265.50, rounded to 3266.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       918,
+       706,
+       991,
+       765
+      ]
+     },
+     "by": "program"
+    }
+   },
+   "slabs": [
+    {
+     "rate": "5",
+     "taxable": "2478.83",
+     "tax": "123.94"
+    },
+    {
+     "rate": "18",
+     "taxable": "561.63",
+     "tax": "101.10"
+    }
+   ],
+   "notes": [],
+   "points": 21.5,
+   "name": "TULSI PHARMA DISTRIBUTORS",
+   "file": "01-tulsi.jpg"
+  },
+  {
+   "id": "b0002",
+   "read_sec": 17.11,
+   "fields": {
+    "supplier_gstin": {
+     "value": "27ZZNPN5678B1Z9",
+     "sure": true,
+     "why": [
+      "the check digit is right",
+      "read the same way 4 times",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       438,
+       146,
+       625,
+       178
+      ]
+     },
+     "by": "program"
+    },
+    "buyer_gstin": {
+     "value": null,
+     "sure": true,
+     "why": [
+      "no GST number of the buyer on the bill"
+     ],
+     "choices": [],
+     "spot": null,
+     "by": "program"
+    },
+    "invoice_no": {
+     "value": "NA-7731",
+     "sure": true,
+     "why": [
+      "4 readings agree",
+      "it stands in the copied text",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       912,
+       296,
+       988,
+       333
+      ]
+     },
+     "by": "program"
+    },
+    "invoice_date": {
+     "value": "06-11-2025",
+     "sure": true,
+     "why": [
+      "4 readings agree",
+      "it stands in the copied text",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       896,
+       345,
+       989,
+       382
+      ]
+     },
+     "by": "program"
+    },
+    "taxable_value": {
+     "value": "3806.67",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 3806.67",
+      "95.17 is printed as CGST and SGST",
+      "3806.67 + 190.34 = 3997.01, rounded to 3997.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       105,
+       629,
+       179,
+       667
+      ]
+     },
+     "by": "program"
+    },
+    "cgst": {
+     "value": "95.17",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 3806.67",
+      "95.17 is printed as CGST and SGST",
+      "3806.67 + 190.34 = 3997.01, rounded to 3997.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       937,
+       678,
+       990,
+       719
+      ]
+     },
+     "by": "program"
+    },
+    "sgst": {
+     "value": "95.17",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 3806.67",
+      "95.17 is printed as CGST and SGST",
+      "3806.67 + 190.34 = 3997.01, rounded to 3997.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       937,
+       678,
+       990,
+       719
+      ]
+     },
+     "by": "program"
+    },
+    "igst": {
+     "value": "0.00",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 3806.67",
+      "95.17 is printed as CGST and SGST",
+      "3806.67 + 190.34 = 3997.01, rounded to 3997.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       485,
+       627,
+       528,
+       667
+      ]
+     },
+     "by": "program"
+    },
+    "grand_total": {
+     "value": "3997.00",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 3806.67",
+      "95.17 is printed as CGST and SGST",
+      "3806.67 + 190.34 = 3997.01, rounded to 3997.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [
+      "3997.01"
+     ],
+     "spot": {
+      "part": "low",
+      "box": [
+       899,
+       796,
+       989,
+       841
+      ]
+     },
+     "by": "program"
+    }
+   },
+   "slabs": [
+    {
+     "rate": "5",
+     "taxable": "3806.67",
+     "tax": "190.34"
+    }
+   ],
+   "notes": [
+    {
+     "kind": "no_buyer_gstin",
+     "text": "The bill does not carry your GST number. The supplier will report it as a sale to an unregistered buyer, and the tax credit is lost. Ask for a corrected bill.",
+     "rupees": "190.34"
+    }
+   ],
+   "points": 20.0,
+   "name": "NAVJEEVAN AGENCIES",
+   "file": "02-navjeevan.jpg"
+  },
+  {
+   "id": "b0003",
+   "read_sec": 17.6,
+   "fields": {
+    "supplier_gstin": {
+     "value": "24ZZRCR2468C1Z6",
+     "sure": true,
+     "why": [
+      "the check digit is right",
+      "read the same way 2 times",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       447,
+       154,
+       604,
+       185
+      ]
+     },
+     "by": "program"
+    },
+    "buyer_gstin": {
+     "value": "27ZZSPS4321K1Z2",
+     "sure": true,
+     "why": [
+      "the check digit is right",
+      "read the same way 4 times",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       62,
+       459,
+       219,
+       495
+      ]
+     },
+     "by": "program"
+    },
+    "invoice_no": {
+     "value": "RHC/25-26/1187",
+     "sure": true,
+     "why": [
+      "4 readings agree",
+      "it stands in the copied text",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       858,
+       309,
+       988,
+       343
+      ]
+     },
+     "by": "program"
+    },
+    "invoice_date": {
+     "value": "08-11-2025",
+     "sure": true,
+     "why": [
+      "4 readings agree",
+      "it stands in the copied text",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       904,
+       356,
+       988,
+       395
+      ]
+     },
+     "by": "program"
+    },
+    "taxable_value": {
+     "value": "5858.80",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 4555.12 and 18% of 1303.68",
+      "462.42 is printed as IGST",
+      "5858.80 + 462.42 = 6321.22, rounded to 6321.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       921,
+       623,
+       990,
+       658
+      ]
+     },
+     "by": "program"
+    },
+    "cgst": {
+     "value": "0.00",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 4555.12 and 18% of 1303.68",
+      "462.42 is printed as IGST",
+      "5858.80 + 462.42 = 6321.22, rounded to 6321.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       257,
+       731,
+       295,
+       766
+      ]
+     },
+     "by": "program"
+    },
+    "sgst": {
+     "value": "0.00",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 4555.12 and 18% of 1303.68",
+      "462.42 is printed as IGST",
+      "5858.80 + 462.42 = 6321.22, rounded to 6321.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       257,
+       731,
+       295,
+       766
+      ]
+     },
+     "by": "program"
+    },
+    "igst": {
+     "value": "462.42",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 4555.12 and 18% of 1303.68",
+      "462.42 is printed as IGST",
+      "5858.80 + 462.42 = 6321.22, rounded to 6321.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       931,
+       673,
+       990,
+       713
+      ]
+     },
+     "by": "program"
+    },
+    "grand_total": {
+     "value": "6321.00",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 4555.12 and 18% of 1303.68",
+      "462.42 is printed as IGST",
+      "5858.80 + 462.42 = 6321.22, rounded to 6321.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       911,
+       795,
+       989,
+       834
+      ]
+     },
+     "by": "program"
+    }
+   },
+   "slabs": [
+    {
+     "rate": "5",
+     "taxable": "4555.12",
+     "tax": "227.76"
+    },
+    {
+     "rate": "18",
+     "taxable": "1303.68",
+     "tax": "234.66"
+    }
+   ],
+   "notes": [],
+   "points": 20.5,
+   "name": "REWA HEALTH CARE",
+   "file": "03-rewa.jpg"
+  },
+  {
+   "id": "b0004",
+   "read_sec": 14.34,
+   "fields": {
+    "supplier_gstin": {
+     "value": "27ZZAFA1357D1ZW",
+     "sure": true,
+     "why": [
+      "the check digit is right",
+      "read the same way 3 times",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       63,
+       204,
+       226,
+       258
+      ]
+     },
+     "by": "program"
+    },
+    "buyer_gstin": {
+     "value": "27ZZSPS4321K1Z2",
+     "sure": true,
+     "why": [
+      "the check digit is right",
+      "read the same way 4 times",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       837,
+       314,
+       991,
+       362
+      ]
+     },
+     "by": "program"
+    },
+    "invoice_no": {
+     "value": "3356",
+     "sure": true,
+     "why": [
+      "4 readings agree",
+      "it stands in the copied text",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       949,
+       107,
+       991,
+       157
+      ]
+     },
+     "by": "program"
+    },
+    "invoice_date": {
+     "value": "11-11-2025",
+     "sure": true,
+     "why": [
+      "4 readings agree",
+      "it stands in the copied text",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       904,
+       178,
+       991,
+       227
+      ]
+     },
+     "by": "program"
+    },
+    "taxable_value": {
+     "value": "4116.68",
+     "sure": true,
+     "why": [
+      "tax fits 12% of 4116.68",
+      "247.00 is printed as CGST and SGST",
+      "4116.68 + 494.00 = 4610.68, rounded to 4611.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       106,
+       458,
+       167,
+       517
+      ]
+     },
+     "by": "program"
+    },
+    "cgst": {
+     "value": "247.00",
+     "sure": true,
+     "why": [
+      "tax fits 12% of 4116.68",
+      "247.00 is printed as CGST and SGST",
+      "4116.68 + 494.00 = 4610.68, rounded to 4611.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       940,
+       531,
+       992,
+       586
+      ]
+     },
+     "by": "program"
+    },
+    "sgst": {
+     "value": "247.00",
+     "sure": true,
+     "why": [
+      "tax fits 12% of 4116.68",
+      "247.00 is printed as CGST and SGST",
+      "4116.68 + 494.00 = 4610.68, rounded to 4611.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       940,
+       531,
+       992,
+       586
+      ]
+     },
+     "by": "program"
+    },
+    "igst": {
+     "value": "0.00",
+     "sure": true,
+     "why": [
+      "tax fits 12% of 4116.68",
+      "247.00 is printed as CGST and SGST",
+      "4116.68 + 494.00 = 4610.68, rounded to 4611.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       477,
+       456,
+       511,
+       515
+      ]
+     },
+     "by": "program"
+    },
+    "grand_total": {
+     "value": "4611.00",
+     "sure": true,
+     "why": [
+      "tax fits 12% of 4116.68",
+      "247.00 is printed as CGST and SGST",
+      "4116.68 + 494.00 = 4610.68, rounded to 4611.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       918,
+       706,
+       991,
+       765
+      ]
+     },
+     "by": "program"
+    }
+   },
+   "slabs": [
+    {
+     "rate": "12",
+     "taxable": "4116.68",
+     "tax": "494.00"
+    }
+   ],
+   "notes": [
+    {
+     "kind": "old_rate",
+     "text": "The bill uses a 12% or 28% rate. These rates ended on 22 September 2025 for almost all goods.",
+     "rupees": null
+    }
+   ],
+   "points": 23.0,
+   "name": "ASHWINI SURGICALS",
+   "file": "04-ashwini.jpg"
+  },
+  {
+   "id": "b0005",
+   "read_sec": 13.93,
+   "fields": {
+    "supplier_gstin": {
+     "value": null,
+     "sure": false,
+     "why": [
+      "no GST number of the supplier was found",
+      "earlier bills of TULSI PHARMA DISTRIBUTORS carry 27ZZTFT1234A1Z8"
+     ],
+     "choices": [
+      "27ZZTFT1234A1Z8",
+      "24ZZRCR2468C1Z6",
+      "27ZZAFA1357D1ZW",
+      "27ZZNPN5678B1Z9"
+     ],
+     "spot": null,
+     "by": "program"
+    },
+    "buyer_gstin": {
+     "value": "27ZZSPS4321K1Z2",
+     "sure": true,
+     "why": [
+      "the check digit is right",
+      "read the same way 4 times",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       837,
+       314,
+       991,
+       362
+      ]
+     },
+     "by": "program"
+    },
+    "invoice_no": {
+     "value": "TPD/2511/0498",
+     "sure": true,
+     "why": [
+      "4 readings agree",
+      "it stands in the copied text",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       874,
+       105,
+       991,
+       159
+      ]
+     },
+     "by": "program"
+    },
+    "invoice_date": {
+     "value": "13-11-2025",
+     "sure": true,
+     "why": [
+      "4 readings agree",
+      "it stands in the copied text",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       903,
+       175,
+       991,
+       232
+      ]
+     },
+     "by": "program"
+    },
+    "taxable_value": {
+     "value": "2836.47",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 1750.07 and 18% of 1086.40",
+      "141.53 is printed as CGST and SGST",
+      "2836.47 + 283.06 = 3119.53, rounded to 3120.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       931,
+       380,
+       992,
+       435
+      ]
+     },
+     "by": "program"
+    },
+    "cgst": {
+     "value": "141.53",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 1750.07 and 18% of 1086.40",
+      "141.53 is printed as CGST and SGST",
+      "2836.47 + 283.06 = 3119.53, rounded to 3120.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       941,
+       531,
+       992,
+       586
+      ]
+     },
+     "by": "program"
+    },
+    "sgst": {
+     "value": "141.53",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 1750.07 and 18% of 1086.40",
+      "141.53 is printed as CGST and SGST",
+      "2836.47 + 283.06 = 3119.53, rounded to 3120.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       941,
+       531,
+       992,
+       586
+      ]
+     },
+     "by": "program"
+    },
+    "igst": {
+     "value": "0.00",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 1750.07 and 18% of 1086.40",
+      "141.53 is printed as CGST and SGST",
+      "2836.47 + 283.06 = 3119.53, rounded to 3120.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       477,
+       536,
+       511,
+       590
+      ]
+     },
+     "by": "program"
+    },
+    "grand_total": {
+     "value": "3120.00",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 1750.07 and 18% of 1086.40",
+      "141.53 is printed as CGST and SGST",
+      "2836.47 + 283.06 = 3119.53, rounded to 3120.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       918,
+       706,
+       991,
+       765
+      ]
+     },
+     "by": "program"
+    }
+   },
+   "slabs": [
+    {
+     "rate": "5",
+     "taxable": "1750.07",
+     "tax": "87.50"
+    },
+    {
+     "rate": "18",
+     "taxable": "1086.40",
+     "tax": "195.56"
+    }
+   ],
+   "notes": [
+    {
+     "kind": "no_supplier_gstin",
+     "text": "No GST number of the supplier was found. Without it there is no tax credit.",
+     "rupees": "283.06"
+    }
+   ],
+   "points": 21.5,
+   "name": "TULSI PHARMA DISTRIBUTORS",
+   "file": "05-tulsi.jpg"
+  },
+  {
+   "id": "b0006",
+   "read_sec": 19.8,
+   "fields": {
+    "supplier_gstin": {
+     "value": "27ZZTFT1234A1Z8",
+     "sure": true,
+     "why": [
+      "the check digit is right",
+      "read the same way 4 times",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       120,
+       313,
+       254,
+       353
+      ]
+     },
+     "by": "program"
+    },
+    "buyer_gstin": {
+     "value": "27ZZSPS4321K1Z2",
+     "sure": true,
+     "why": [
+      "the check digit is right",
+      "read the same way 4 times",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       790,
+       397,
+       921,
+       438
+      ]
+     },
+     "by": "program"
+    },
+    "invoice_no": {
+     "value": "TPD/2511/0412",
+     "sure": true,
+     "why": [
+      "4 readings agree",
+      "it stands in the copied text",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       821,
+       236,
+       922,
+       284
+      ]
+     },
+     "by": "program"
+    },
+    "invoice_date": {
+     "value": "04-11-2025",
+     "sure": true,
+     "why": [
+      "4 readings agree",
+      "it stands in the copied text",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       846,
+       292,
+       921,
+       337
+      ]
+     },
+     "by": "program"
+    },
+    "taxable_value": {
+     "value": "3040.46",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 2478.83 and 18% of 561.63",
+      "112.52 is printed as CGST and SGST",
+      "3040.46 + 225.04 = 3265.50, rounded to 3266.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       869,
+       209,
+       921,
+       256
+      ]
+     },
+     "by": "program"
+    },
+    "cgst": {
+     "value": "112.52",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 2478.83 and 18% of 561.63",
+      "112.52 is printed as CGST and SGST",
+      "3040.46 + 225.04 = 3265.50, rounded to 3266.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       876,
+       320,
+       921,
+       367
+      ]
+     },
+     "by": "program"
+    },
+    "sgst": {
+     "value": "112.52",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 2478.83 and 18% of 561.63",
+      "112.52 is printed as CGST and SGST",
+      "3040.46 + 225.04 = 3265.50, rounded to 3266.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       876,
+       320,
+       921,
+       367
+      ]
+     },
+     "by": "program"
+    },
+    "igst": {
+     "value": "0.00",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 2478.83 and 18% of 561.63",
+      "112.52 is printed as CGST and SGST",
+      "3040.46 + 225.04 = 3265.50, rounded to 3266.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       482,
+       326,
+       513,
+       375
+      ]
+     },
+     "by": "program"
+    },
+    "grand_total": {
+     "value": "3266.00",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 2478.83 and 18% of 561.63",
+      "112.52 is printed as CGST and SGST",
+      "3040.46 + 225.04 = 3265.50, rounded to 3266.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       857,
+       451,
+       920,
+       498
+      ]
+     },
+     "by": "program"
+    }
+   },
+   "slabs": [
+    {
+     "rate": "5",
+     "taxable": "2478.83",
+     "tax": "123.94"
+    },
+    {
+     "rate": "18",
+     "taxable": "561.63",
+     "tax": "101.10"
+    }
+   ],
+   "notes": [],
+   "points": 21.5,
+   "name": "TULSI PHARMA DISTRIBUTORS",
+   "file": "06-tulsi-again.jpg"
+  },
+  {
+   "id": "b0007",
+   "read_sec": 16.89,
+   "fields": {
+    "supplier_gstin": {
+     "value": "27ZZNPN5678B1Z9",
+     "sure": true,
+     "why": [
+      "the check digit is right",
+      "read the same way 3 times",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       438,
+       146,
+       625,
+       178
+      ]
+     },
+     "by": "program"
+    },
+    "buyer_gstin": {
+     "value": "27ZZOPM8765L1ZM",
+     "sure": false,
+     "why": [
+      "the check digit is right",
+      "read only once",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       74,
+       445,
+       265,
+       479
+      ]
+     },
+     "by": "program"
+    },
+    "invoice_no": {
+     "value": "NA-7815",
+     "sure": true,
+     "why": [
+      "4 readings agree",
+      "it stands in the copied text",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       912,
+       296,
+       989,
+       333
+      ]
+     },
+     "by": "program"
+    },
+    "invoice_date": {
+     "value": "17-11-2025",
+     "sure": true,
+     "why": [
+      "4 readings agree",
+      "it stands in the copied text",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       896,
+       346,
+       988,
+       380
+      ]
+     },
+     "by": "program"
+    },
+    "taxable_value": {
+     "value": "1490.64",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 1490.64",
+      "37.27 is printed as CGST and SGST",
+      "1490.64 + 74.54 = 1565.18, rounded to 1565.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       105,
+       629,
+       179,
+       667
+      ]
+     },
+     "by": "program"
+    },
+    "cgst": {
+     "value": "37.27",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 1490.64",
+      "37.27 is printed as CGST and SGST",
+      "1490.64 + 74.54 = 1565.18, rounded to 1565.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       937,
+       678,
+       990,
+       719
+      ]
+     },
+     "by": "program"
+    },
+    "sgst": {
+     "value": "37.27",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 1490.64",
+      "37.27 is printed as CGST and SGST",
+      "1490.64 + 74.54 = 1565.18, rounded to 1565.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       937,
+       678,
+       990,
+       719
+      ]
+     },
+     "by": "program"
+    },
+    "igst": {
+     "value": "0.00",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 1490.64",
+      "37.27 is printed as CGST and SGST",
+      "1490.64 + 74.54 = 1565.18, rounded to 1565.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       485,
+       628,
+       528,
+       668
+      ]
+     },
+     "by": "program"
+    },
+    "grand_total": {
+     "value": "1565.00",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 1490.64",
+      "37.27 is printed as CGST and SGST",
+      "1490.64 + 74.54 = 1565.18, rounded to 1565.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       900,
+       798,
+       989,
+       840
+      ]
+     },
+     "by": "program"
+    }
+   },
+   "slabs": [
+    {
+     "rate": "5",
+     "taxable": "1490.64",
+     "tax": "74.54"
+    }
+   ],
+   "notes": [
+    {
+     "kind": "other_buyer",
+     "text": "The bill carries another firm's GST number, 27ZZOPM8765L1ZM. Your firm gets no tax credit for it. Ask the supplier for a corrected bill.",
+     "rupees": "74.54"
+    }
+   ],
+   "points": 23.5,
+   "name": "NAVJEEVAN AGENCIES",
+   "file": "07-navjeevan.jpg"
+  },
+  {
+   "id": "b0008",
+   "read_sec": 18.46,
+   "fields": {
+    "supplier_gstin": {
+     "value": "27ZZAFA1357D1ZW",
+     "sure": true,
+     "why": [
+      "the check digit is right",
+      "read the same way 4 times",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       124,
+       372,
+       263,
+       413
+      ]
+     },
+     "by": "program"
+    },
+    "buyer_gstin": {
+     "value": "27ZZSPS4321K1Z2",
+     "sure": true,
+     "why": [
+      "the check digit is right",
+      "read the same way 2 times",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       792,
+       451,
+       925,
+       490
+      ]
+     },
+     "by": "program"
+    },
+    "invoice_no": {
+     "value": "3402",
+     "sure": true,
+     "why": [
+      "4 readings agree",
+      "it stands in the copied text",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       888,
+       295,
+       925,
+       334
+      ]
+     },
+     "by": "program"
+    },
+    "invoice_date": {
+     "value": "20-11-2025",
+     "sure": true,
+     "why": [
+      "4 readings agree",
+      "it stands in the copied text",
+      "the second reader sees the same"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "top",
+      "box": [
+       849,
+       348,
+       925,
+       389
+      ]
+     },
+     "by": "program"
+    },
+    "taxable_value": {
+     "value": "3293.15",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 3293.15",
+      "82.33 is printed as CGST and SGST",
+      "3293.15 + 164.66 = 3457.81, rounded to 3458.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       164,
+       309,
+       218,
+       354
+      ]
+     },
+     "by": "program"
+    },
+    "cgst": {
+     "value": "82.33",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 3293.15",
+      "82.33 is printed as CGST and SGST",
+      "3293.15 + 164.66 = 3457.81, rounded to 3458.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       892,
+       365,
+       929,
+       409
+      ]
+     },
+     "by": "program"
+    },
+    "sgst": {
+     "value": "82.33",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 3293.15",
+      "82.33 is printed as CGST and SGST",
+      "3293.15 + 164.66 = 3457.81, rounded to 3458.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       892,
+       365,
+       929,
+       409
+      ]
+     },
+     "by": "program"
+    },
+    "igst": {
+     "value": "0.00",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 3293.15",
+      "82.33 is printed as CGST and SGST",
+      "3293.15 + 164.66 = 3457.81, rounded to 3458.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       484,
+       309,
+       515,
+       357
+      ]
+     },
+     "by": "program"
+    },
+    "grand_total": {
+     "value": "3458.00",
+     "sure": true,
+     "why": [
+      "tax fits 5% of 3293.15",
+      "82.33 is printed as CGST and SGST",
+      "3293.15 + 164.66 = 3457.81, rounded to 3458.00",
+      "the total agrees with the amount in words"
+     ],
+     "choices": [],
+     "spot": {
+      "part": "low",
+      "box": [
+       864,
+       493,
+       929,
+       545
+      ]
+     },
+     "by": "program"
+    }
+   },
+   "slabs": [
+    {
+     "rate": "5",
+     "taxable": "3293.15",
+     "tax": "164.66"
+    }
+   ],
+   "notes": [],
+   "points": 23.0,
+   "name": "ASHWINI SURGICALS",
+   "file": "08-ashwini.jpg"
+  }
+ ],
+ "removed": [],
+ "names": {}
+}
