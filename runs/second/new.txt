@@ -1,0 +1,115 @@
+| Set | Bills | Values | Plain Patram right | Bahi right | Taken by itself | Wrong among the taken | Bills without a question |
+|---|---|---|---|---|---|---|---|
+| New real bills, first version | 60 | 536 | 76.5% | 93.1% | 471 (87.9%) | 5 (1.06%) | 35 (58%) |
+| New real bills, version 2 | 60 | 536 | 76.5% | 94.2% | 466 (86.9%) | 7 (1.50%) | 33 (55%) |
+| New real bills, as a shop, first version | 60 | 536 | | 93.3% | 472 (88.1%) | 5 (1.06%) | 35 (58%) |
+| New real bills, as a shop, version 2 | 60 | 536 | | 94.4% | 483 (90.1%) | 7 (1.45%) | 41 (68%) |
+
+The first version was frozen before Patram read any of these pages. Version 2 was changed after the first scores of the 101 real bills, so on them it is no test.
+On the other sets both versions are tests: version 2 was frozen before any of their scores was seen.
+
+The tables below are for version 2.
+
+By value
+
+| Value | New real bills |
+|---|---|
+| supplier_gstin | 71% taken, 0 wrong; plain 54% right |
+| buyer_gstin | 80% taken, 0 wrong; plain 58% right |
+| invoice_no | 87% taken, 3 wrong; plain 87% right |
+| invoice_date | 95% taken, 0 wrong; plain 95% right |
+| taxable_value | 85% taken, 1 wrong; plain 53% right |
+| cgst | 90% taken, 1 wrong; plain 81% right |
+| sgst | 90% taken, 1 wrong; plain 81% right |
+| igst | 92% taken, 0 wrong; plain 90% right |
+| grand_total | 93% taken, 1 wrong; plain 88% right |
+
+Pass marks
+  New real bills, first version: values taken 87.87%  pass
+  New real bills, first version: wrong among the taken 1.06%  MISSED
+  New real bills, first version: bills without a question 58.33%  pass
+  New real bills, version 2: values taken 86.94%  pass
+  New real bills, version 2: wrong among the taken 1.50%  MISSED
+  New real bills, version 2: bills without a question 55.00%  pass
+  New real bills: seconds per page with version 2, middle 38.4, longest 97.3
+asked new new-001 taxable_value got 3528.78 label 3528.78
+asked new new-001 cgst got 211.73 label 211.73
+asked new new-001 sgst got 211.73 label 211.73
+asked new new-002 supplier_gstin got 24ABXFS0030N1ZU label 24ABXFS0030N1ZU
+asked new new-002 buyer_gstin got None label -
+WRONG new new-002 invoice_no got 31866 label SA-31866
+asked new new-004 invoice_no got 60000 00001 label 22255
+asked new new-005 supplier_gstin got 24AAKEB0421C1ZA label 24AAKFB0421C1ZA
+asked new new-006 invoice_no got 112666 label 112666
+asked new new-010 taxable_value got 810.75 label 741.72
+asked new new-010 cgst got 89.02 label 44.51|-
+asked new new-010 sgst got 89.03 label 44.51|-
+asked new new-010 igst got 89.03 label -
+asked new new-010 grand_total got 831.00 label 831.00
+WRONG new new-013 invoice_no got 5761 label 57619
+asked new new-015 supplier_gstin got 24AACFV1083C1ZM label 24AACFV1083C1ZM
+asked new new-015 buyer_gstin got None label -
+asked new new-017 supplier_gstin got 24ARIPC8226F1Z2 label 24ARIPC8226F1Z2
+asked new new-017 buyer_gstin got None label -
+asked new new-020 supplier_gstin got 24ABHPG3634L1ZP label 24ABHPG3634L1ZP
+asked new new-020 buyer_gstin got None label -
+asked new new-020 invoice_no got 105/47605 label 105/47605
+asked new new-021 supplier_gstin got 24AKHPP8515C1ZA label 24AKHPP8515C1ZA
+asked new new-021 buyer_gstin got None label -
+asked new new-021 invoice_no got GTI/50418 label GTI/50418
+asked new new-021 cgst got 145.30 label 145.30
+asked new new-021 sgst got 145.30 label 145.30
+asked new new-022 invoice_no got 1252 label T-12665
+asked new new-022 invoice_date got 19-11-2023 label 19/11/2022
+asked new new-023 invoice_date got 26-09-2027 label 26/09/2022
+asked new new-025 supplier_gstin got 24ABFFS3850C1ZH label 24ABFFS3850C1ZH
+asked new new-025 invoice_no got 24297 label 24297
+asked new new-025 taxable_value got 1444.37 label 14044.37
+asked new new-025 cgst got 12.00 label ?
+asked new new-025 sgst got 12.00 label ?
+asked new new-025 igst got 12.00 label -
+asked new new-025 grand_total got 1444.37 label ?
+asked new new-027 supplier_gstin got 24AADCU2789G1Z5 label 24AADCU2789G1Z5
+asked new new-027 buyer_gstin got None label -
+asked new new-029 taxable_value got 1257.96 label 1257.96
+asked new new-029 cgst got 80.84 label 80.84
+asked new new-029 sgst got 80.84 label 80.84
+asked new new-029 igst got 0.00 label -
+asked new new-029 grand_total got 1420.00 label 1420.00
+WRONG new new-035 invoice_no got GEL/99201 label GTI/99201
+asked new new-038 supplier_gstin got 24ALZPM9361J1Z8 label 24ALZPM9361J1Z8
+asked new new-038 buyer_gstin got None label -
+asked new new-040 supplier_gstin got 22AAWFS9661K1ZC label 24AAWFK9681K1ZC
+asked new new-042 supplier_gstin got 24ABFFS3850C1ZH label 24ABFFS3850C1ZH
+asked new new-042 invoice_no got 12/0028364 label 12/0028364
+asked new new-042 invoice_date got 11-02-2023 label 11/02/2023
+asked new new-042 taxable_value got 2572.47 label 2572.47
+asked new new-045 supplier_gstin got 24AWCCM6998C1Z2 label 24AAWCA6598C1Z7
+asked new new-045 buyer_gstin got None label -
+asked new new-047 taxable_value got 8.00 label 1333.09|1333.08
+asked new new-047 cgst got 1.00 label 87.22|-
+asked new new-047 sgst got 1.00 label 87.22|-
+asked new new-047 igst got 0.00 label -
+asked new new-047 grand_total got 9.00 label 1508.00
+asked new new-048 supplier_gstin got 24AAECB9101G1Z3 label 24AAECB9101G1Z3
+asked new new-048 buyer_gstin got None label -
+asked new new-049 supplier_gstin got XXXXXXXXXXXXXX label ?
+asked new new-052 supplier_gstin got 24AACFK9335N1ZZ label 24AACFK9335N1ZZ
+asked new new-052 invoice_no got T-13825/CRD label T-13825
+asked new new-052 taxable_value got 1333.91 label 1328.20
+asked new new-052 cgst got 33.20 label 33.20
+asked new new-052 sgst got 33.20 label 33.20
+asked new new-052 igst got 0.00 label -
+asked new new-052 grand_total got 1375.00 label 1395.00
+asked new new-053 supplier_gstin got 24ABHFA8201B1 label 24ABHFA8201B1Z4
+WRONG new new-053 taxable_value got 667.09 label 1162.42
+WRONG new new-053 cgst got 40.03 label 69.76
+WRONG new new-053 sgst got 40.03 label 69.76
+WRONG new new-053 grand_total got 747.15 label 1302.00
+asked new new-054 supplier_gstin got 24AACCS0101G1723 label 24AAECB9101G1Z3
+asked new new-054 buyer_gstin got None label -
+asked new new-057 supplier_gstin got 24AAECB9101G1Z3 label 24AAECB9101G1Z3
+asked new new-057 buyer_gstin got None label -
+asked new new-059 taxable_value got 5425.15 label 5425.15
+asked new new-060 buyer_gstin got 13STIOO1357I1Z8 label -
+asked new new-060 taxable_value got 386.74 label 386.77
