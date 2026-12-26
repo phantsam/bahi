@@ -81,6 +81,13 @@ photo -> straighten, cut into two halves -> Patram 1.5: five answers -> arithmet
 | `bahi/register.py`, `match.py`, `portal.py` | register, comparison with GSTR-2B |
 | `bahi/shop.py`, `server.py`, `web/` | the program on the screen, English and Hindi |
 
+### What each part adds
+
+The same checker, with the same saved replies, but one reader taken away (`python tools/parts.py`). It was built for all parts together, so this shows what Bahi loses, not how good another program could be.
+
+<!-- parts -->
+<!-- end of parts -->
+
 ## Speed
 
 The language part of Patram runs in the official llama.cpp build, which does not know Patram's vision part. So Bahi computes the picture in PyTorch and hands the result over. While Patram copies the page, the small OCR's text is offered as a guess of what comes next. Patram accepts or refuses every piece of it, so one step can write many pieces at once.

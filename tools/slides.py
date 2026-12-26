@@ -32,7 +32,7 @@ def html():
     text = (ROOT / "report/slides.html").read_text(encoding="utf-8")
     for key, name in (("SPEEDTITLE", "speed_title"), ("SPEED", "speed"), ("LIMITS", "limits"), ("TITLE", "title")):
         text = text.replace(key, part(name))
-    text = fill(text.replace("NEWBILLS", new_bills(res)).replace("RESULTS", as_html(results(res))).replace("SIZES", as_html(sizes(res)) if sizes(res) else "NOT YET"), res)
+    text = fill(text.replace("NEWBILLS", new_bills(res)).replace("RESULTS", as_html(results(res, ("new", "gst", "scripts")))).replace("SIZES", as_html(sizes(res)) if sizes(res) else "NOT YET"), res)
     text = re.sub(r"IMG\((\w+)\)", lambda m: picture(ROOT / "report/img" / f"{m[1]}.png"), text)
     return re.sub(r"BILL\(([\w-]+)\)", lambda m: picture(ROOT / "demo/bills" / f"{m[1]}.jpg"), text)
 

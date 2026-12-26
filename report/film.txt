@@ -36,16 +36,16 @@ And it writes the message to the supplier.
 The whole screen also works in Hindi.
 
 [results]
-RESULTS1
-RESULTS2
+We fixed the bills, the right values and the pass marks before Patram read a page.
+On 101 real bills, the first version got {{real.first.wrong_pct|1}} percent of its values wrong. That missed our mark of half a percent.
 RESULTS3
 
 [speed]
-SPEED1
-SPEED2
+One page takes {{sizes.Q4_K_M.seconds.middle|0}} seconds in the middle, on this laptop.
+A thousand pages cost about {{sizes.Q4_K_M.rupees_1000|0}} rupees of electricity.
 
 [limits]
-LIMITS1
+The real bills come from one pharmacy, and real handwriting was not tested. We say so.
 
 [end]
 Every reply of Patram is saved, so one command prints every number without a graphics card.

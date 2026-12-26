@@ -10,7 +10,7 @@ import sys
 from decimal import Decimal
 
 ROOT = pathlib.Path(__file__).parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 from bahi.checker import FIELDS, MONEY, check  # noqa: E402
 from bahi.names import bare, copies_of, in_text, token  # noqa: E402
 from bahi.reply import to_dict  # noqa: E402
@@ -18,6 +18,7 @@ from bahi.rules import page_numbers, parse_date  # noqa: E402
 from bench.first import checker as first  # noqa: E402
 from bench.score import readings, right, score, score_all, side_by_side, summary  # noqa: E402
 from evaluate import AIM, MARKS, OWN, SETS, as_a_shop, labels_of, share  # noqa: E402
+from parts import measure  # noqa: E402
 
 
 def numbers(scored):
@@ -106,6 +107,7 @@ def main():
         labels = {**labels_of("real"), **labels_of("gst")}
         note, sec = json.loads(path.with_suffix(".json").read_text(encoding="utf-8")), seconds(rows)
         out["sizes"][path.stem] = {**numbers(score(rows, labels)), "pages": len(rows), "seconds": sec, **note, **cost(note, sec)}
+    out["parts"] = measure([n for n in ("new", "gst") if n in out["sets"]])
     (ROOT / "runs/results.json").write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
     for n, r in out["sets"].items():
         print(n, {k: round(v, 2) if isinstance(v, float) else v for k, v in r.items() if k not in ("fields", "seconds")})

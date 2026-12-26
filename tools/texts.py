@@ -17,9 +17,9 @@ def tidy(x, digits=0):
     return f"{x:.{digits}f}" if isinstance(x, float) else f"{x:,}"
 
 
-def results(res):
+def results(res, only=("new", "real", "gst", "scripts")):
     """Four ways to decide, side by side: how many values need no person, and how many of those are wrong."""
-    sets = [n for n in ("new", "real", "gst", "scripts") if n in res["sets"]]
+    sets = [n for n in only if n in res["sets"]]
     head = [""] + [x for n in sets for x in (f"{SETS[n]} ({res['sets'][n]['bills']}): taken", "wrong among the taken")]
 
     def row(title, get):
@@ -66,6 +66,13 @@ def sizes(res):
         if s := res["sizes"].get(n):
             rows.append([title, f"{s['right_pct']:.1f}%", f"{s['taken_pct']:.1f}%", f"{s['sure_wrong']} of {s['sure']}", f"{s['seconds']['mean']:.0f}", f"{s['file_gb']:.1f} GB", str(s["layers_on_card"])])
     return rows if len(rows) > 1 else []
+
+
+def parts(res):
+    """What is lost when one part is taken away."""
+    names = [n for n in ("new", "gst") if n in res["sets"]]
+    rows = [[""] + [x for n in names for x in (f"{SETS[n]}: taken", "wrong among the taken")]]
+    return rows + [[way] + [x for n in names for x in (f"{got[n]['taken_pct']:.1f}%", f"{got[n]['sure_wrong']} of {got[n]['sure']} ({got[n]['wrong_pct']:.2f}%)")] for way, got in res["parts"].items()]
 
 
 def as_markdown(rows):
@@ -117,13 +124,14 @@ def main():
     text = between(text, "results", as_markdown(results(res)).replace("%*", "%\\*").replace(")*", ")\\*") + "\n\n\\" + STAR + "\n\nPass marks, written down before the first page was read:\n\n" + "\n".join("- " + m for m in marks(res)))
     c = res["sets"]["real"]["copies"]
     text = between(text, "why", f"  On the real bills its copy holds {c['copied_pct']:.0f}% of the printed values, its direct answer names {c['named_pct']:.0f}%. For the taxable value it is {c['by']['taxable_value']['copied_pct']:.0f}% against {c['by']['taxable_value']['named_pct']:.0f}%.")
+    text = between(text, "parts", as_markdown(parts(res)))
     if speed.exists():
         text = between(text, "speed", fill(speed.read_text(encoding="utf-8").strip(), res).replace("SIZES", as_markdown(sizes(res))))
     path.write_text(between(text, "newbills", "  " + new_bills(res)), encoding="utf-8", newline="\n")
     form = (ROOT / "submission/form.template.md").read_text(encoding="utf-8").replace("RESULTLINES", lines(res)).replace("NEWBILLS", new_bills(res))
     (ROOT / "submission/form.md").write_text(fill(form, res), encoding="utf-8", newline="\n")
     page = (ROOT / "report/writeup.html").read_text(encoding="utf-8")
-    page = page.replace("NEWBILLS", new_bills(res)).replace("RESULTS", as_html(results(res)) + f"<p class=sub>{STAR}</p>").replace("SIZES", as_html(sizes(res))).replace("MARKS", "<ul>" + "".join(f"<li>{m}</li>" for m in marks(res)) + "</ul>")
+    page = page.replace("NEWBILLS", new_bills(res)).replace("RESULTS", as_html(results(res)) + f"<p class=sub>{STAR}</p>").replace("SIZES", as_html(sizes(res))).replace("PARTS", as_html(parts(res))).replace("MARKS", "<ul>" + "".join(f"<li>{m}</li>" for m in marks(res)) + "</ul>")
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         b = pw.chromium.launch(channel="msedge")
