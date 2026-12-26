@@ -73,3 +73,35 @@ This step was added about an hour after the rules above. Both were finished befo
 - New real bills: up to 60 bills of the same public collection that are in neither of our parts, labelled from the pictures before Patram reads them, same pass marks. This needs one more download. If it does not happen, there is no clean test of version 2 on real bills, and every text says so.
 
 The first version and its scores stay in every table.
+
+---
+
+# Version 3
+
+Written on 26 Dec 2026, after both versions had been scored on the 60 new real bills, and before any picture of the last test was looked at. The commit with the tag `frozen-3` holds version 3. The texts above are unchanged.
+
+## Why there is a version 3
+
+Version 2 passed every mark on the benchmark, the Indian scripts and the attacks, but missed the mark for wrong values on the new real bills: 7 of the 466 values that it took were wrong (1.50%, allowed 0.5%). Every wrong value was compared with the picture again, and all labels are right. The first version got 5 of 471 wrong there. The causes:
+
+| Cause | Values | What version 3 does |
+|---|---|---|
+| 15 of the 60 photos were read the wrong way round: 14 lay on their side, one on its head. On one of them a single line passed for the whole bill | 4 | Every page is turned upright first. The shape of the text boxes tells whether it lies on its side; eight lines, read both ways round, tell which side is up. All 60 bills in all four positions: 240 of 240 right |
+| A bill number was cut short, by a line break or by other print over its last digit, although another reading had it whole | 2 | If one reading of a bill number is longer than another, the person is asked |
+| A bill number is printed over other text, and Patram read GEL for GTI. The second reader saw something else | 1 | A bill number is taken only if the second reader sees the same characters |
+
+Five more changes, found on the learning bills:
+
+- If Patram names a larger printed total for the whole page than the one that fits, the amounts are asked.
+- If the answers disagree about which GST number belongs to whom, both are asked, unless the firm has entered its own.
+- Sums that fit only with one extra amount and without a tax rate or a printed taxable value are asked. They can fit by chance.
+- In the closer look, the small OCR also reads the enlarged spot. So both witnesses see it better, not only Patram.
+- If a bill number was not found by its characters, the closer look goes to the words "invoice no.".
+
+## What counts as a test now
+
+- The 101 real bills (A) and the 60 new ones (B) are learning bills for version 3. Its scores on them are shown and marked as no test.
+- Benchmark, Indian scripts and attacks had been read and scored with the versions before. No rule of version 3 comes from them, but they are no longer unseen, so its scores there are marked as a repeat.
+- The last real bills (C, `bench/last`), 160 more pictures of the same collection, are the clean test: rules committed first, then version 3 frozen, then the labels, then the reading, one score for each version, the same pass marks.
+
+All versions and all their scores stay in every table.

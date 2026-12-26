@@ -76,6 +76,7 @@ class Books:
     seen: bool = False  # a direct answer or the amount in words names the same total
     whole: bool = True  # set by the checker
     rough: bool = False  # the taxable value looks like a rounded one
+    loose: bool = False  # one more amount between sum and total, and no tax rate or printed taxable value either: that also happens by chance
 
     def values(self):
         return dict(zip(MONEY, (self.taxable, self.half, self.half, self.igst, self.total)))
@@ -204,6 +205,7 @@ class Bill:
             igst = any(self.named(v, "igst") and not self.named(v, "cgst") for v in printed) and not (half in self.at and (self.named(half, "cgst") or self.named(half, "sgst")))
         b = Books(t, D(0) if igst else half, full if igst else D(0), g, [(s[0], s[1], s[3]) for s in used])
         say, p = b.why.append, 0.0
+        b.loose = how.startswith(("plus", "less")) and (not used or t in self.net and t not in self.at)
         if used:
             p += 3 if all(s[0] in RATES for s in used) else 1
             if any(s[1] == s[1].to_integral_value() and abs(s[1] * s[0] / 100 - s[3]) > CENT for s in used):

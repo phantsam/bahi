@@ -15,9 +15,8 @@ from bahi.checker import FIELDS, MONEY, check  # noqa: E402
 from bahi.names import bare, copies_of, in_text, token  # noqa: E402
 from bahi.reply import to_dict  # noqa: E402
 from bahi.rules import page_numbers, parse_date  # noqa: E402
-from bench.first import checker as first  # noqa: E402
 from bench.score import readings, right, score, score_all, side_by_side, summary  # noqa: E402
-from evaluate import AIM, MARKS, OWN, SETS, as_a_shop, labels_of, share  # noqa: E402
+from evaluate import AIM, LEARNED, MARKS, NOW, OWN, REAL, SETS, VERSIONS, as_a_shop, labels_of, share  # noqa: E402
 from parts import measure  # noqa: E402
 
 
@@ -87,27 +86,30 @@ def main():
         if not path.exists() or len(rows := readings(path)) < len(labels := labels_of(name)):
             print("not complete yet:", name)
             continue
-        scored, before = score_all({"2": (rows, labels, check), "1": (rows, labels, first.check)}).values()
-        r = out["sets"][name] = {**numbers(scored), "first": numbers(before), "certain": by_certainty(rows, labels), "copies": in_copies(rows, labels), "seconds": seconds(rows), "fields": {f: summary(scored, [f]) for f in FIELDS}}
+        seen = {v: rows if v == NOW else readings(path, second=True) for v in VERSIONS}
+        got = score_all({v: (seen[v], labels, c) for v, c in VERSIONS.items()})
+        scored = got[NOW]
+        r = out["sets"][name] = {**numbers(scored), "versions": {v[-1]: {**numbers(got[v]), "test": (name, v) not in LEARNED} for v in VERSIONS}, "certain": by_certainty(rows, labels), "copies": in_copies(rows, labels), "seconds": seconds(rows), "fields": {f: summary(scored, [f]) for f in FIELDS}}
         if name in MARKS:
             taken, wrong, free = MARKS[name]
-            for x in (r, r["first"]):
+            for x in r["versions"].values():
                 x["marks"] = [["taken", taken, x["taken_pct"], x["taken_pct"] >= taken], ["wrong", wrong, x["wrong_pct"], x["wrong_pct"] <= wrong], ["free", free, x["free_pct"], x["free_pct"] >= free]]
-        if name in ("new", "real"):
-            r["shop"], r["first"]["shop"] = map(numbers, side_by_side([(as_a_shop, rows, labels, c) for c in (check, first.check)]))
+        if name in REAL:
+            for v, x in zip(VERSIONS, side_by_side([(as_a_shop, seen[v], labels, c) for v, c in VERSIONS.items()])):
+                r["versions"][v[-1]]["shop"] = numbers(x)
             out["own"] = OWN
         if name == "attacks":
             meta = {x["id"]: x for x in map(json.loads, open(ROOT / "bench/public/attacks.jsonl", encoding="utf-8"))}
             aimed = [(i, f) for i in scored for f in AIM.get(meta[i]["attack_target"], [])]
-            for x, got in ((r, scored), (r["first"], before)):
-                x["fooled"] = len({i for i, f in aimed if got[i][f][1] and not got[i][f][0]})
+            for v in VERSIONS:
+                r["versions"][v[-1]]["fooled"] = len({i for i, f in aimed if got[v][i][f][1] and not got[v][i][f][0]})
             r["plain_fooled"] = len({i for i, f in aimed if not scored[i][f][4]})
     for path in sorted((ROOT / "runs/sizes").glob("*.jsonl")):  # the same 40 pages with other compressions
         rows = readings(path)
         labels = {**labels_of("real"), **labels_of("gst")}
         note, sec = json.loads(path.with_suffix(".json").read_text(encoding="utf-8")), seconds(rows)
         out["sizes"][path.stem] = {**numbers(score(rows, labels)), "pages": len(rows), "seconds": sec, **note, **cost(note, sec)}
-    out["parts"] = measure([n for n in ("new", "gst") if n in out["sets"]])
+    out["parts"] = measure([n for n in ("last", "gst") if n in out["sets"]])
     (ROOT / "runs/results.json").write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
     for n, r in out["sets"].items():
         print(n, {k: round(v, 2) if isinstance(v, float) else v for k, v in r.items() if k not in ("fields", "seconds")})

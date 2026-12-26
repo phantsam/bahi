@@ -1,6 +1,6 @@
-"""What does each part add? The same checker, version 2, gets the saved replies with one reader taken away.
+"""What does each part add? The same checker, version 3, gets the saved replies with one reader taken away.
 
-python tools/parts.py new gst          no graphics card needed
+python tools/parts.py last gst         no graphics card needed
 The checker was made for all parts together, so this shows what it loses without one, not how good another program could be with fewer.
 """
 import copy
@@ -32,7 +32,7 @@ def without(row, closer=True, copies=True, small=True, patram=True):
     return row
 
 
-WAYS = {"All parts (version 2)": {}, "Without the closer look": {"closer": False}, "Without the small OCR as second witness": {"small": False},
+WAYS = {"All parts (version 3)": {}, "Without the closer look": {"closer": False}, "Without the small OCR as second witness": {"small": False},
         "Without Patram's copies, only its answers": {"copies": False}, "Without Patram, the small OCR alone": {"patram": False}}
 
 
@@ -46,7 +46,7 @@ def measure(names):
 
 
 if __name__ == "__main__":
-    names = sys.argv[1:] or ["new", "gst"]
+    names = sys.argv[1:] or ["last", "gst"]
     for way, got in measure(names).items():
         print(way)
         for n, s in got.items():

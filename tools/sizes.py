@@ -49,10 +49,11 @@ def main():
     from bahi.closer import look
     from bahi.private import blank, clean
     from bahi.reader import HOME, Reader
+    from setup_model import QUANTIZE
     size = sys.argv[1]
     big, small = HOME / "gguf/patram-bf16.gguf", HOME / f"gguf/patram-{size}.gguf"
     if not small.exists():
-        subprocess.run([str(next((HOME / "llama/cuda").glob("llama-quantize*"))), str(big), str(small), size], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run([str(HOME / "llama/cuda" / QUANTIZE), str(big), str(small), size], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     gb = small.stat().st_size
     on_card = 99 if gb <= ROOM else int(LAYERS * ROOM / gb)
     out = ROOT / "runs/sizes" / f"{size}.jsonl"
@@ -65,7 +66,7 @@ def main():
         pictures = {}
         row = {"id": f.stem, "model": small.name, **reader.read(Image.open(f), pictures=pictures)}
         t = time.time()
-        row["closer"] = [dict(x, reply=blank(x["reply"])) for x in look(reader, pictures, row, check(row))]
+        row["closer"] = [dict(x, reply=blank(x["reply"]), small=blank(x["small"])) for x in look(reader, pictures, row, check(row))]
         row["closer_sec"] = round(time.time() - t, 2)
         with out.open("a", encoding="utf-8", newline="\n") as h:
             h.write(json.dumps(clean(row), ensure_ascii=False) + "\n")

@@ -33,6 +33,17 @@ class Small:
                 rows.append([b])
         return [[list(b[3:]) for b in sorted(r, key=lambda b: b[2])] for r in rows]
 
+    def boxes(self, img, size=800):
+        """Where text stands, without reading it: boxes in pixels."""
+        k = min(1.0, size / max(img.size))
+        found, _ = self.ocr(np.asarray(img.convert("RGB").resize((max(1, round(img.width * k)), max(1, round(img.height * k)))))[:, :, ::-1], use_cls=False, use_rec=False)
+        return [tuple(int(v / k) for v in (*np.min(q, 0), *np.max(q, 0))) for q in (np.asarray(q, float) for q in found or [])]
+
+    def line(self, img):
+        """How well one cut-out line can be read: number of characters x certainty, 0 when the reader is unsure."""
+        found, _ = self.ocr(np.asarray(img.convert("RGB"))[:, :, ::-1], use_det=False, use_cls=False)
+        return sum(len(text) * score for text, score in ((x[-2], float(x[-1])) for x in found or []) if score > 0.8)
+
 
 def bare(s):
     """Letters and digits only, without tags, spaces and column marks."""

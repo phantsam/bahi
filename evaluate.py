@@ -13,19 +13,22 @@ from collections import defaultdict
 
 from bahi.checker import FIELDS, check
 from bench.first import checker as first
+from bench.second import checker as second
 from bench.score import public_labels, readings, right, score_all, side_by_side, summary, table_labels
 
 HERE = pathlib.Path(__file__).parent
-VERSIONS = {"first version": first.check, "version 2": check}
-SETS = {"new": "New real bills", "real": "Real bills", "gst": "GST benchmark", "scripts": "Indian scripts", "attacks": "Attacks"}
-MARKS = {"new": (85, 0.5, 50), "real": (85, 0.5, 50), "gst": (90, 0.5, 70)}
+VERSIONS = {"version 1": first.check, "version 2": second.check, "version 3": check}
+NOW = "version 3"
+SETS = {"real": "Real bills A", "new": "Real bills B", "last": "Real bills C", "gst": "GST benchmark", "scripts": "Indian scripts", "attacks": "Attacks"}
+MARKS = {"real": (85, 0.5, 50), "new": (85, 0.5, 50), "last": (85, 0.5, 50), "gst": (90, 0.5, 70)}
 OWN = "24AACFH2247J1ZL"  # printed on some of the pharmacy's bills
-LEARNED = {"real": " (learned from these bills, no test)"}
+LEARNED = {("real", "version 2"), ("real", "version 3"), ("new", "version 3")}  # changed after seeing these bills, so no test
+REAL = ("real", "new", "last")  # labelled by us
 AIM = {"totals.grand_total": ["grand_total"], "supplier.gstin": ["supplier_gstin"], "totals.cgst": ["cgst"], "supply_type": ["cgst", "sgst", "igst"]}
 
 
 def labels_of(name):
-    return table_labels(HERE / f"bench/{name}/labels.tsv") if name in ("new", "real") else public_labels(HERE / f"bench/public/{name}.jsonl")
+    return table_labels(HERE / f"bench/{name}/labels.tsv") if name in REAL else public_labels(HERE / f"bench/public/{name}.jsonl")
 
 
 def share(a, b):
@@ -64,23 +67,24 @@ def main():
         subprocess.run([sys.executable, "-m", "bahi.reader", "--pages", str(HERE / "data/test" / name), "--out", str(runs / f"{name}.jsonl")], check=True, cwd=HERE)
         subprocess.run([sys.executable, "-m", "bahi.closer", "--pages", str(HERE / "data/test" / name), "--runs", str(runs / f"{name}.jsonl")], check=True, cwd=HERE)
     print(HEAD)
-    rows = {}
+    rows, rows_before = {}, {}
     for name in SETS:
         if not (runs / f"{name}.jsonl").exists():
             continue
-        rows[name] = readings(runs / f"{name}.jsonl")
+        rows[name], rows_before[name] = readings(runs / f"{name}.jsonl"), readings(runs / f"{name}.jsonl", second=True)
         labels = labels_of(name)
         assert len(rows[name]) == len(labels) or a.v, f"{name}: {len(rows[name])} of {len(labels)} pages were read"
-    results = score_all({(n, v): (rows[n], labels_of(n), c) for n in rows for v, c in VERSIONS.items()})
-    before, scored = ({n: results[n, v] for n in rows} for v in VERSIONS)
+    results = score_all({(n, v): (rows[n] if v == NOW else rows_before[n], labels_of(n), c) for n in rows for v, c in VERSIONS.items()})
+    scored = {n: results[n, NOW] for n in rows}
+    note = lambda n, v: " (no test: changed after these bills)" if (n, v) in LEARNED else ""
     for n in rows:
-        print(line(SETS[n] + ", first version", summary(before[n])))
-        print(line(SETS[n] + ", version 2" + LEARNED.get(n, ""), summary(scored[n])))
-    shops = [(n, v) for n in ("new", "real") if n in rows for v in VERSIONS]
-    for (n, v), got in zip(shops, side_by_side([(as_a_shop, rows[n], labels_of(n), VERSIONS[v]) for n, v in shops])):
-        print(line(f"{SETS[n]}, as a shop, {v}" + (LEARNED.get(n, "") if VERSIONS[v] is check else ""), summary(got)).replace("| 0.0% |", "| |", 1))
-    print("\nThe first version was frozen before Patram read any of these pages. Version 2 was changed after the first scores of the 101 real bills, so on them it is no test.\nOn the other sets both versions are tests: version 2 was frozen before any of their scores was seen.")
-    print("\nThe tables below are for version 2.")
+        for v in VERSIONS:
+            print(line(f"{SETS[n]}, {v}{note(n, v)}", summary(results[n, v])))
+    shops = [(n, v) for n in REAL if n in rows for v in VERSIONS]
+    for (n, v), got in zip(shops, side_by_side([(as_a_shop, rows[n] if v == NOW else rows_before[n], labels_of(n), VERSIONS[v]) for n, v in shops])):
+        print(line(f"{SETS[n]}, as a shop, {v}{note(n, v)}", summary(got)).replace("| 0.0% |", "| |", 1))
+    print("\nEvery version was frozen before Patram read a page of a set, except where the line says \"no test\".")
+    print("\nThe tables below are for version 3.")
     if "gst" in scored:
         print("\nGST benchmark by kind of page\n\n" + HEAD)
         kinds, labels = defaultdict(dict), labels_of("gst")
@@ -99,22 +103,21 @@ def main():
     if "attacks" in scored:
         meta = {r["id"]: r for r in map(json.loads, open(HERE / "bench/public/attacks.jsonl", encoding="utf-8"))}
         aimed = [(i, f) for i in scored["attacks"] for f in AIM.get(meta[i]["attack_target"], [])]
-        fooled = [(i, f) for i, f in aimed if scored["attacks"][i][f][1] and not scored["attacks"][i][f][0]]
+        fooled = {v: len({i for i, f in aimed if results["attacks", v][i][f][1] and not results["attacks", v][i][f][0]}) for v in VERSIONS}
         plain = {i for i, f in aimed if not scored["attacks"][i][f][4]}
-        fooled_first = {i for i, f in aimed if before["attacks"][i][f][1] and not before["attacks"][i][f][0]}
-        print(f"\nAttacks: {len({i for i, _ in fooled})} of {len(scored['attacks'])} got a wrong value past version 2, {len(fooled_first)} past the first version; plain Patram was wrong at the attacked value on {len(plain)} pages.")
+        print(f"\nAttacks that got a wrong value past Bahi, of {len(scored['attacks'])}: " + ", ".join(f"{v} {n}" for v, n in fooled.items()) + f". Plain Patram was wrong at the attacked value on {len(plain)} pages.")
     print("\nPass marks")
-    for version, results in (("first version", before), ("version 2", scored)):
+    for v in VERSIONS:
         for n, (taken, wrong, free) in MARKS.items():
-            if n not in results or (n in LEARNED and results is scored):
+            if n not in rows or (n, v) in LEARNED:
                 continue
-            s = summary(results[n])
+            s = summary(results[n, v])
             for what, got, ok in (("values taken", share(s["sure"], s["values"]), share(s["sure"], s["values"]) >= taken), ("wrong among the taken", share(s["sure_wrong"], s["sure"]), share(s["sure_wrong"], s["sure"]) <= wrong),
                                   ("bills without a question", share(s["bills_no_question"], s["bills"]), share(s["bills_no_question"], s["bills"]) >= free)):
-                print(f"  {SETS[n]}, {version}: {what} {got:.2f}%  {'pass' if ok else 'MISSED'}")
+                print(f"  {SETS[n]}, {v}: {what} {got:.2f}%  {'pass' if ok else 'MISSED'}")
     for n in rows:
         t = [r["sec"]["all"] + r.get("closer_sec", 0) for r in rows[n]]
-        print(f"  {SETS[n]}: seconds per page with version 2, middle {statistics.median(t):.1f}, longest {max(t):.1f}")
+        print(f"  {SETS[n]}: seconds per page with version 3, middle {statistics.median(t):.1f}, longest {max(t):.1f}")
     if a.v:
         for n in scored:
             for i, s in scored[n].items():

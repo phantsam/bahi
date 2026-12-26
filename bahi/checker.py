@@ -96,9 +96,12 @@ def check(row, own=None, known=()):
     bill = Bill(texts, direct, [x["reply"] for x in row.get("closer") or () if x["kind"] == "sums"])
     ways = bill.solutions()
     paid = {a["grand_total"] for n, a in zip(answers, direct) if n != "top" and a["grand_total"] is not None}
+    page = next((a["grand_total"] for n, a in zip(answers, direct) if n == "page"), None)
     for w in ways:  # the total must be named for the whole page: the upper half alone may name the sum of one line
         w.whole = any(abs(x - w.total) <= 1 for x in paid) or int(w.total) in bill.words
         w.points -= 0 if w.whole else 3
+        if page in bill.at and page > w.total + 1:  # the whole page names a larger printed total: w may be one line, or the larger one an old balance
+            w.whole = False
     ways.sort(key=lambda w: (-w.points, -w.total))
     best = ways[0] if ways else None
     if best and best.points >= NEED["books"] / 2:
@@ -107,8 +110,8 @@ def check(row, own=None, known=()):
         for k, v in best.values().items():
             other = [w for w in ways[1:] if w.values()[k] != v]
             margin = best.points - other[0].points if other else 99
-            put(k, money(v), best.points >= NEED["books"] and margin >= NEED["margin"] and rates_known and best.whole and not (best.rough and k == "taxable_value") and not (odd and k not in ("igst", "grand_total") or money(v) in odd),
-                best.why + [f"the second reader sees {b} instead of {a}" for a, b in odd.items()], [odd.get(money(v))] + ([money(w.values()[k]) for w in other[:3]] if margin < 4 or odd or not best.whole else []))
+            put(k, money(v), best.points >= NEED["books"] and margin >= NEED["margin"] and rates_known and best.whole and not best.loose and not (best.rough and k == "taxable_value") and not (odd and k not in ("igst", "grand_total") or money(v) in odd),
+                best.why + ([f"for the whole page Patram names another total: {page}"] if not best.whole and page in bill.at and page > best.total + 1 else []) + [f"the second reader sees {b} instead of {a}" for a, b in odd.items()], [odd.get(money(v))] + ([money(page)] if k == "grand_total" and not best.whole and page in bill.at else []) + ([money(w.values()[k]) for w in other[:3]] if margin < 4 or odd or not best.whole else []))
         out["slabs"] = [{"rate": str(r), "taxable": money(t), "tax": money(x)} for r, t, x in best.slabs]
         out["points"] = best.points
     else:

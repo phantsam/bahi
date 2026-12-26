@@ -50,33 +50,20 @@ def trim(img):
     return img.crop((max(0, x0 - m) * 4, max(0, y0 - m) * 4, min(img.width, (x1 + m) * 4), min(img.height, (y1 + m) * 4)))
 
 
-def lines_in(img):
-    """How strongly inked and empty rows take turns, compared with columns: well above 1 for upright text, below 1 for text on its side."""
-    small = img.convert("L")
-    k = 900 / max(small.size)
-    small = small.resize((max(1, round(small.width * k)), max(1, round(small.height * k))), Image.BILINEAR)
-    around = np.asarray(small.filter(ImageFilter.GaussianBlur(9)), float)
-    ink = (np.asarray(small, float) < around - 28).astype(float)
-    m = 25
-    ink = ink[m:-m, m:-m]
-    # strips, so that a slanted photo does not wash the lines out
-    rows = np.mean([np.var(s.mean(1)) for s in np.array_split(ink, 8, 1)])
-    cols = np.mean([np.var(s.mean(0)) for s in np.array_split(ink, 8, 0)])
-    return float(rows / max(cols, 1e-9))
-
-
 def upright(img, small=None):
-    """Turns a page that lies on its side. Which side is up is decided by the small OCR: it reads far more on the right one."""
-    if small is None or lines_in(img) > 0.6:
+    """Turns a page that lies on its side or on its head. The small OCR also reads words that stand upright like towers, so the shape
+    of the text boxes tells whether the page lies on its side; a few long lines, read both ways round, tell which side is up."""
+    if small is None:
         return img
-    best = []
-    for a in (0, 90, 270):
-        t = img.rotate(a, expand=True)
-        k = min(1.0, 1400 / t.width)
-        rows = small(t.resize((round(t.width * k), round(t.height * k)), Image.LANCZOS))
-        best.append((sum(len(x[0]) * x[1] for r in rows for x in r if x[1] > 0.8 and len(x[0]) > 2), a))
-    score, a = max(best)
-    return img.rotate(a, expand=True, resample=Image.BICUBIC) if a and score > 1.5 * best[0][0] else img
+    boxes = small.boxes(img)
+    if len(boxes) < 4:
+        return img
+    side = sum(y1 - y0 > x1 - x0 for x0, y0, x1, y1 in boxes) > len(boxes) / 2
+    lines = [img.crop(b) for b in sorted(boxes, key=lambda b: -max(b[2] - b[0], b[3] - b[1]))[1:9]]
+    first, second = (90, 270) if side else (0, 180)
+    a, b = (sum(small.line(x.rotate(turn, expand=True)) for x in lines) for turn in (first, second))
+    turn = second if b > 1.5 * a else first
+    return img.rotate(turn, expand=True) if turn else img
 
 
 def tilt(img, most=8.0):

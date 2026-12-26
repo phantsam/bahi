@@ -93,7 +93,7 @@ def main():
     a.add_argument("--pages", required=True)
     a.add_argument("--out", required=True)
     a.add_argument("--gguf")
-    a.add_argument("--plain", action="store_true", help="without the small OCR: same text, more steps")
+    a.add_argument("--plain", action="store_true", help="without the small OCR: slower, and no second reader")
     a.add_argument("--limit", type=int)
     a.add_argument("--minutes", type=float, default=1e9)
     a = a.parse_args()

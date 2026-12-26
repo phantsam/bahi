@@ -51,12 +51,19 @@ def public_labels(path, ids=None):
     return out
 
 
-def readings(path):
-    """The saved replies of Patram. The closer looks stand in a file of their own; only version 2 uses them."""
+def readings(path, second=False):
+    """The saved replies of Patram, with the closer looks from their own file.
+    second: as the first two versions saw the pages. Version 3 turns sideways photos upright first; those few pages were read again (turned/),
+    and it takes its own closer looks. Version 2's looks are kept in second/."""
     path = pathlib.Path(path)
-    more = path.parent / "closer" / path.name
-    closer = {r["id"]: r for r in map(json.loads, open(more, encoding="utf-8"))} if more.exists() else {}
-    return [r | ({"closer": closer[r["id"]]["closer"], "closer_sec": closer[r["id"]]["sec"]} if r["id"] in closer else {}) for r in map(json.loads, open(path, encoding="utf-8"))]
+
+    def rows(p):
+        return {r["id"]: r for r in map(json.loads, open(p, encoding="utf-8"))} if p.exists() else {}
+
+    old = path.parent / "second/closer" / path.name
+    closer = rows(old if second and old.exists() else path.parent / "closer" / path.name)
+    turned = {} if second else rows(path.parent / "turned" / path.name)
+    return [r | ({"closer": closer[i]["closer"], "closer_sec": closer[i]["sec"]} if i in closer else {}) for i, r in (rows(path) | turned).items()]
 
 
 def score(rows, labels, own=None, check=check):

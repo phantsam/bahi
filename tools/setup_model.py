@@ -24,10 +24,11 @@ FILES = {  # system: archives with the start of their SHA-256, as GitHub shows t
     "Linux": {f"llama-{BUILD}-bin-ubuntu-cuda-12.8-x64.tar.gz": "6b957dfd60403", f"cudart-llama-{BUILD}-bin-ubuntu-cuda-12.8-x64.tar.gz": "b6ed884abfb3e"},
 }
 HERE = pathlib.Path(__file__).parent
+QUANTIZE = "llama-quantize.exe" if platform.system() == "Windows" else "llama-quantize"
 
 
 def fetch_llama(folder):
-    if any(folder.glob("*llama-quantize*")):
+    if (folder / QUANTIZE).exists():
         return
     folder.mkdir(parents=True, exist_ok=True)
     for name, begin in FILES[platform.system()].items():
@@ -66,7 +67,7 @@ def main():
     if not small.exists():
         if not big.exists():
             subprocess.run([sys.executable, str(HERE / "convert.py"), str(model), str(gguf)], check=True)
-        tool = next(llama.glob("llama-quantize*"))
+        tool = llama / QUANTIZE
         tool.chmod(0o755)
         subprocess.run([str(tool), str(big), str(small), a.size], check=True, env={**os.environ, "LD_LIBRARY_PATH": str(llama)})
     if a.tidy:

@@ -11,6 +11,10 @@ SHAPE = "99AAAAA9999A*Z*"
 ALIKE = ["0ODQ", "1I", "2Z", "5S", "6G", "8B", "MNHW", "EF", "PFR", "UVY", "CG", "38", "17T", "4A", "KX"]  # often taken for each other
 GST_WORD = r"g\s*\.?\s*s\s*\.?\s*t\s*\.?\s*(?:t?in|no|number|#)?"
 NUMBER_WORD = r"(?:inv(?:oice)?|bill|memo|doc(?:ument)?|receipt)\s*\.?\s*(?:no|num(?:ber)?|#)"
+DATE_WORD = r"(?:inv(?:oice)?|bill)?\s*\.?\s*(?<!due )(?<!exp )(?:date|dt)"
+DAY = r"(\d{1,2}[-/. ](?:\d{1,2}|[A-Za-z]{3,9})[-/. ]\d{2,4}|\d{4}-\d\d-\d\d)"
+AFTER_DATE_WORD, AFTER_NUMBER_WORD = (re.compile(r"(?i)(?<![A-Za-z])" + word + r"\s*\.?\s*[:|\-.\s]{0,4}\s*" + what)
+                                      for word, what in ((DATE_WORD, DAY), (NUMBER_WORD, r"([0-9A-Z][0-9A-Z/\-]*(?: ?[/\-] ?[0-9A-Z]+)*)")))
 
 
 def bare(s):
@@ -103,7 +107,8 @@ def copies_of(row):
 
 
 def small_text(row, parts=("top", "low")):
-    return "\n".join(" ".join(x[0] for x in r) for p in parts for r in (row.get("small") or {}).get(p, []))
+    """What the small OCR saw, on the halves and on the enlarged spots of a closer look."""
+    return "\n".join([" ".join(x[0] for x in r) for p in parts for r in (row.get("small") or {}).get(p, [])] + [x["small"] for x in row.get("closer") or () if x.get("small")])
 
 
 def gst_numbers(row, answers, own=None, known=()):
@@ -188,6 +193,9 @@ def gst_numbers(row, answers, own=None, known=()):
         hint = [s for s in hint if sum(c.isalpha() for c in s) in range(5, 10) and DIGIT.get(s[0], s[0]).isdigit() and gap(s, first or "") > 5]
         found["buyer_gstin"] = (None, 0 if hint else 2.5, ["something like a GST number of the buyer stands there, but it cannot be read"] if hint else ["no GST number of the buyer on the bill"],
                                 list(dict.fromkeys(x for s in hint for x in one_off(s)))[:4])
+    if sup and buy and own is None and not turned and (role["supplier_gstin"][buy] or role["buyer_gstin"][sup]):
+        turned = True
+        found["supplier_gstin"] = (sup, 0.5, say(sup) + ["the readings disagree about which number is the supplier's"], [buy])
     if turned:
         v, _, why, choices = found["buyer_gstin"]
         found["buyer_gstin"] = (v, 0.5, why + ["the two GST numbers of this bill may be the other way round"], [sup, *choices])
@@ -235,6 +243,30 @@ def no_bill_number(v, text):
     return bool(body) and re.search(r"(?i)" + kinds + body, text) is not None
 
 
+def longer(v, row, answers):
+    """Other readings of a bill number that hold v and more: one of the two is cut short, by a line break, a stamp or the edge."""
+    copies, small, k, out = copies_of(row), small_text(row), bare(v), []
+    texts = [copies, small] + [x["reply"] for x in row.get("closer") or () if x["kind"] == "invoice_no"]
+    said = [a.get("invoice_no") for a in answers.values()] + [m.group(1) for t in texts for m in list(AFTER_NUMBER_WORD.finditer(t))[:1]]
+    for s in (number(s) for s in said if s):
+        w = bare(s)
+        if w.startswith(k) and len(w) > len(k) + 3 and gap(w[len(k):], "CREDIT") <= 3:  # the word "Credit" behind the number, badly read
+            continue
+        if len(w) == len(k) + 1 and s[0].islower():  # a dot or colon before the number, read as a letter
+            continue
+        if w != k and len(k) > 2 and (w.startswith(k) or w.endswith(k)) and not no_bill_number(s, copies + "\n" + small):
+            out.append(s)
+    return list(dict.fromkeys(out))
+
+
+def same_seen(v, small):
+    """The second reader sees the same bill number, in one piece or broken over two lines at a dash or slash."""
+    if bare(v) in bare(small):
+        return True
+    head, _, tail = re.sub(r"[^0-9A-Z]+", "-", v.upper()).strip("-").rpartition("-")
+    return bool(head and len(tail) > 2 and token(tail, small) == 2 and re.search(r"(?i)" + NUMBER_WORD + r"[\W_]*" + re.escape(head).replace("\\-", r"\W*") + r"[ ]?[/\-]", small))
+
+
 def agreed(row, answers, field):
     """Bill number or date: (value, points, reasons, choices)."""
     copies, small = copies_of(row), small_text(row)
@@ -252,10 +284,8 @@ def agreed(row, answers, field):
 
     for name, a in answers.items():
         vote(a.get(field), {"page": 1.2, "top": 1.1}.get(name, 0.6), "answer")
-    word = r"(?:inv(?:oice)?|bill)?\s*\.?\s*(?<!due )(?<!exp )(?:date|dt)" if day else NUMBER_WORD
-    what = r"(\d{1,2}[-/. ](?:\d{1,2}|[A-Za-z]{3,9})[-/. ]\d{2,4}|\d{4}-\d\d-\d\d)" if day else r"([0-9A-Z][0-9A-Z/\-]*(?: ?[/\-] ?[0-9A-Z]+)*)"
     for text, weight in ((copies, 1.0), (small, 0.8)):
-        for m in list(re.finditer(r"(?i)(?<![A-Za-z])" + word + r"\s*\.?\s*[:|\-.\s]{0,4}\s*" + what, text))[:1]:
+        for m in list((AFTER_DATE_WORD if day else AFTER_NUMBER_WORD).finditer(text))[:1]:
             vote(m.group(1), weight, "label")
     if not votes:
         return None, 0, ["not found on the bill"], []
@@ -271,7 +301,7 @@ def agreed(row, answers, field):
         if seen[1] == 2 and len(bare(v)) >= 2:
             n += 1.5
             why.append("the second reader sees the same")
-        if any(token(v, x["reply"]) == 2 or day and form(v) in map(parse_date, re.findall(what, x["reply"])) for x in row.get("closer") or () if x["kind"] == field):
+        if any(token(v, x["reply"]) == 2 or day and form(v) in map(parse_date, re.findall(DAY, x["reply"])) for x in row.get("closer") or () if x["kind"] == field):
             n += 1.5
             why.append("a closer look says the same")
         best[k] = (n, v, why)
@@ -282,5 +312,12 @@ def agreed(row, answers, field):
         n -= 2
         why.append("the second reader sees a similar character instead")
     others = sorted((b for q, b in best.items() if q != k), key=lambda b: -b[0])
-    rival = others[0][0] if others else 0
-    return (k if day else v), n - 0.5 * rival, why, [parse_date(b[1]) if day else b[1] for b in others[:3]] + twins[:2]
+    n -= 0.5 * others[0][0] if others else 0
+    more = [] if day else longer(v, row, answers)
+    if more:
+        n = min(n, 2)
+        why.append(f"another reading is longer: {more[0]}")
+    if not day and not same_seen(v, small):  # a bill number has no arithmetic and no check digit: two different readers must see the same
+        n = min(n, 2)
+        why.append("the second reader does not see the same characters")
+    return (k if day else v), n, why, more[:2] + [parse_date(b[1]) if day else b[1] for b in others[:3]] + twins[:2]

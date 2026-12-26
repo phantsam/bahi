@@ -152,3 +152,76 @@ def test_total_of_the_whole_page_beats_one_line():
     low = "Tax Type | Amount | CGST | SGST | Net Amt.\nGST 12% | 581.03 | 34.86 | 34.86 | 650.75\nGST 18% | 882.91 | 79.46 | 79.46 | 1041.83\nGrand Total | 1693.00"
     b = check(reading(low=low, taxable_value="1463.94", cgst="114.32", sgst="114.32", grand_total="1693.00"))
     assert b["fields"]["grand_total"]["value"] == "1693.00" and b["fields"]["taxable_value"]["value"] == "1463.94"
+
+
+def number_of(top, small_top=None, **answer):
+    r = reading(top=top, **answer)
+    if small_top is not None:
+        r["small"]["top"] = [[[x, 0.99, [10, 10 + 30 * i, 500, 30 + 30 * i]]] for i, x in enumerate(small_top.splitlines())]
+    return check(r)["fields"]["invoice_no"]
+
+
+def test_a_shorter_reading_of_a_bill_number_is_asked():
+    long = TOP.replace("TPD/412", "SA-31866")
+    x = number_of(long, invoice_no="31866")
+    assert not (x["sure"] and x["value"] == "31866")
+
+
+def test_both_readers_must_see_the_same_bill_number():
+    top = TOP.replace("TPD/412", "GEL/99201")
+    x = number_of(top, TOP.replace("TPD/412", "GT1/99201"), invoice_no="GEL/99201")
+    assert not x["sure"] and "the second reader does not see the same characters" in x["why"]
+
+
+def test_a_bill_number_broken_over_two_lines_is_taken():
+    broken = TOP.replace("Invoice No. : TPD/412", "Invoice No.:CRT- Date\n31813 /Credit")
+    assert number_of(TOP.replace("TPD/412", "CRT-31813"), broken, invoice_no="CRT-31813 /Credit")["sure"]
+
+
+def test_a_larger_total_for_the_whole_page_is_asked():
+    r = reading(low="Taxable | GST% | GST Amt | Net Amt\n667.09 | 12 | 40.03 | 747.15\nCGST | 40.03\nSGST | 40.03\nTotal 747.15\n1302.00", taxable_value="667.09", cgst="40.03", sgst="40.03", grand_total="747.15")
+    r["asks"]["page_fields"] = {"reply": json.dumps({"grand_total": "1302.00", "invoice_no": "TPD/412", "supplier_gstin": SUP, "buyer_gstin": BUY, "invoice_date": "04-11-2025"})}
+    b = check(r)["fields"]
+    assert not any(b[k]["sure"] for k in ("taxable_value", "cgst", "sgst", "grand_total")) and "1302.00" in b["grand_total"]["choices"]
+
+
+def test_readings_that_disagree_whose_number_is_whose_are_asked():
+    r = reading()
+    r["asks"]["low_fields"] = {"reply": json.dumps({"supplier_gstin": BUY, "buyer_gstin": None})}
+    b = check(r)["fields"]
+    assert not b["supplier_gstin"]["sure"] and not b["buyer_gstin"]["sure"]
+    assert check(r, own=BUY)["fields"]["supplier_gstin"]["sure"]  # the firm's own number settles it
+
+
+class Reads:
+    """A small OCR that finds 20 lines, as wide as the picture's text, and reads them only when they are the right way up."""
+
+    def __init__(self, up):
+        self.up, self.turned = up, {}
+
+    def boxes(self, img):
+        w, h = img.size
+        side = self.up in (90, 270)
+        return [(20 + 30 * i, 20, 40 + 30 * i, h - 20) if side else (20, 20 + 30 * i, w - 20, 40 + 30 * i) for i in range(20)]
+
+    def line(self, img):
+        from PIL import Image
+        lit = lambda box: sum(img.convert("L").crop(box).histogram()[:128])
+        w, h = img.size
+        return 20.0 if w > h and lit((0, 0, w // 4, h)) > lit((w - w // 4, 0, w, h)) else 0.0  # the ink stands at the start of every line
+
+
+@pytest.mark.parametrize("turn", [0, 90, 180, 270])
+def test_a_page_is_turned_upright(turn):
+    from PIL import Image, ImageDraw
+
+    from bahi.views import upright
+    page = Image.new("RGB", (700, 700), "white")
+    for i in range(20):
+        ImageDraw.Draw(page).rectangle((22, 24 + 30 * i, 120, 36 + 30 * i), fill="black")
+    lies = page.rotate(-turn, expand=True)
+    reads = Reads(turn)
+    if turn in (90, 180, 270):  # where the lines are after the turn
+        old = reads.boxes(page)
+        reads.boxes = lambda img: old if turn != 180 else [(20, 700 - 40 - 30 * i, 680, 700 - 20 - 30 * i) for i in range(20)]
+    assert upright(lies, reads).tobytes() == page.tobytes()

@@ -1,0 +1,1 @@
+Version 3 turns photos upright that lie on their side or on their head. The earlier versions read these pages as they lay; those readings stay in `runs/new.jsonl` and `runs/learn_real.jsonl` and are used to score them. The files here hold the second reading of the 16 pages that version 3 turns differently.
