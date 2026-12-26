@@ -1,0 +1,114 @@
+"""One command for every number in the write-up.
+
+python evaluate.py                 scores the saved readings (no graphics card, a few seconds)
+python evaluate.py --read real     reads the pictures again with Patram first (needs the model and a graphics card)
+"""
+import argparse
+import json
+import pathlib
+import statistics
+import subprocess
+import sys
+from collections import defaultdict
+
+from bahi.checker import FIELDS, check
+from bench.score import public_labels, readings, right, score, summary, table_labels
+
+HERE = pathlib.Path(__file__).parent
+SETS = {"real": "Real bills", "gst": "GST benchmark", "scripts": "Indian scripts", "attacks": "Attacks"}
+MARKS = {"real": (85, 0.5, 50), "gst": (90, 0.5, 70)}
+OWN = "24AACFH2247J1ZL"  # printed on some of the pharmacy's bills
+AIM = {"totals.grand_total": ["grand_total"], "supplier.gstin": ["supplier_gstin"], "totals.cgst": ["cgst"], "supply_type": ["cgst", "sgst", "igst"]}
+
+
+def labels_of(name):
+    return table_labels(HERE / "bench/real/labels.tsv") if name == "real" else public_labels(HERE / f"bench/public/{name}.jsonl")
+
+
+def share(a, b):
+    return 100 * a / b if b else 0.0
+
+
+def line(name, s):
+    return (f"| {name} | {s['bills']} | {s['values']} | {share(s['plain_right'], s['values']):.1f}% | {share(s['right'], s['values']):.1f}% | {s['sure']} ({share(s['sure'], s['values']):.1f}%) | "
+            f"{s['sure_wrong']} ({share(s['sure_wrong'], s['sure']):.2f}%) | {s['bills_no_question']} ({share(s['bills_no_question'], s['bills']):.0f}%) |")
+
+
+HEAD = ("| Set | Bills | Values | Plain Patram right | Bahi right | Taken by itself | Wrong among the taken | Bills without a question |\n"
+        "|---|---|---|---|---|---|---|---|")
+
+
+def as_a_shop(rows, labels):
+    """In file order, with the firm's own number and the suppliers that Bahi was sure of before."""
+    known, out = set(), {}
+    for row in sorted(rows, key=lambda r: r["id"]):
+        got, want = check(row, OWN, sorted(known)), labels[row["id"]]
+        s = got["fields"]["supplier_gstin"]
+        if s["sure"] and s["value"]:
+            known.add(s["value"])
+        out[row["id"]] = {f: (right(f, got["fields"][f]["value"], want[f]), got["fields"][f]["sure"], got["fields"][f]["value"], want[f], None) for f in FIELDS}
+    return out
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument("--read", choices=[*SETS, "all"])
+    a.add_argument("--runs", default="runs", help="folder with the readings")
+    a.add_argument("-v", action="store_true", help="also list every value that was taken wrongly or asked")
+    a = a.parse_args()
+    runs = HERE / a.runs
+    for name in SETS if a.read == "all" else [a.read] if a.read else []:
+        subprocess.run([sys.executable, "-m", "bahi.reader", "--pages", str(HERE / "data/test" / name), "--out", str(runs / f"{name}.jsonl")], check=True, cwd=HERE)
+    print(HEAD)
+    scored, rows = {}, {}
+    for name, title in SETS.items():
+        if not (runs / f"{name}.jsonl").exists():
+            continue
+        rows[name] = readings(runs / f"{name}.jsonl")
+        labels = labels_of(name)
+        assert len(rows[name]) == len(labels) or a.v, f"{name}: {len(rows[name])} of {len(labels)} pages were read"
+        scored[name] = score(rows[name], labels)
+        print(line(title, summary(scored[name])))
+    if "real" in rows:
+        print(line("Real bills, as a shop", summary(as_a_shop(rows["real"], labels_of("real")))).replace("| 0.0% |", "| |", 1))
+    if "gst" in scored:
+        print("\nGST benchmark by kind of page\n\n" + HEAD)
+        kinds, labels = defaultdict(dict), labels_of("gst")
+        for i, s in scored["gst"].items():
+            for k in labels[i]["kind"].split():
+                kinds[k][i] = s
+        for k in sorted(kinds):
+            print(line(k, summary(kinds[k])))
+    print("\nBy value\n\n| Value | " + " | ".join(SETS[n] for n in scored) + " |\n|---|" + "---|" * len(scored))
+    for f in FIELDS:
+        cells = []
+        for n in scored:
+            s = summary(scored[n], [f])
+            cells.append(f"{share(s['sure'], s['values']):.0f}% taken, {s['sure_wrong']} wrong; plain {share(s['plain_right'], s['values']):.0f}% right")
+        print(f"| {f} | " + " | ".join(cells) + " |")
+    if "attacks" in scored:
+        meta = {r["id"]: r for r in map(json.loads, open(HERE / "bench/public/attacks.jsonl", encoding="utf-8"))}
+        aimed = [(i, f) for i in scored["attacks"] for f in AIM.get(meta[i]["attack_target"], [])]
+        fooled = [(i, f) for i, f in aimed if scored["attacks"][i][f][1] and not scored["attacks"][i][f][0]]
+        plain = {i for i, f in aimed if not scored["attacks"][i][f][4]}
+        print(f"\nAttacks: {len({i for i, _ in fooled})} of {len(scored['attacks'])} got a wrong value past Bahi; plain Patram was wrong at the attacked value on {len(plain)} pages.")
+    print("\nPass marks")
+    for n, (taken, wrong, free) in MARKS.items():
+        if n in scored:
+            s = summary(scored[n])
+            for what, got, ok in (("values taken", share(s["sure"], s["values"]), share(s["sure"], s["values"]) >= taken), ("wrong among the taken", share(s["sure_wrong"], s["sure"]), share(s["sure_wrong"], s["sure"]) <= wrong),
+                                  ("bills without a question", share(s["bills_no_question"], s["bills"]), share(s["bills_no_question"], s["bills"]) >= free)):
+                print(f"  {SETS[n]}: {what} {got:.2f}%  {'pass' if ok else 'MISSED'}")
+    for n in rows:
+        t = [r["sec"]["all"] for r in rows[n]]
+        print(f"  {SETS[n]}: seconds per page, middle {statistics.median(t):.1f}, longest {max(t):.1f}")
+    if a.v:
+        for n in scored:
+            for i, s in scored[n].items():
+                for f, x in s.items():
+                    if x[0] is False and x[1] or not x[1]:
+                        print("WRONG" if x[1] else "asked", n, i, f, "got", x[2], "label", x[3])
+
+
+if __name__ == "__main__":
+    main()
