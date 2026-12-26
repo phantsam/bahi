@@ -155,8 +155,11 @@ What compression does, measured on the same 40 pages (15 real bills A, 25 of the
 | 5 bits | 98.1% | 93.9% | 0 of 337 | 78 | 5.2 GB | 31 of 33 |
 | 6 bits | 97.8% | 93.9% | 0 of 337 | 98 | 6.0 GB | 27 of 33 |
 | 8 bits | 98.1% | 93.9% | 0 of 337 | 125 | 7.8 GB | 21 of 33 |
+| 16 bits (uncompressed) | 97.8% | 93.9% | 0 of 337 | - | 14.6 GB | does not fit |
 
-From 4 bits up, every size takes the same number of values, and none of them is wrong. 3 bits takes a few less. Only 3 and 4 bits fit on the card: larger sizes keep some layers on the processor and take 3 to 5 times as long. Uncompressed (14.6 GB) does not fit into the memory of this laptop, so 8 bits is the closest reference that we have.
+From 4 bits up, every size takes the same number of values, and none of them is wrong. 3 bits takes a few less. Only 3 and 4 bits fit on the card: larger sizes keep some layers on the processor and take 3 to 5 times as long. 
+
+**4 bits against uncompressed Patram.** The published weights do not fit into the memory of this laptop. So `tools/uncompressed.py` sends all pages through the original 16-bit layers one layer at a time, and repeats this until the uncompressed model agrees with every token of every text. The result is the text that it writes itself. Compression to 4 bits changes something in 96 of 200 texts: table signs, the order of the parts, a line left out, single characters. After Bahi's checks, 360 of the 360 values are the same, and so is every decision to take or to ask.
 <!-- end of speed -->
 
 ## Limits

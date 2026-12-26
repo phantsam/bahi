@@ -2084,6 +2084,10 @@
    "plain_wrong": 11.97771587743732,
    "right_pct": 97.7715877437326,
    "pages": 40,
+   "file_gb": 3.65,
+   "layers_on_card": "all",
+   "watt": 54,
+   "memory_mb": 7438.0,
    "seconds": {
     "middle": 24.18,
     "mean": 26.411,
@@ -2091,10 +2095,6 @@
     "slow_tenth": 39.17,
     "pages_per_minute": 2.271780697436674
    },
-   "file_gb": 3.65,
-   "layers_on_card": "all",
-   "watt": 54,
-   "memory_mb": 7438.0,
    "kwh_1000": 0.7263025000000001,
    "rupees_1000": 7.263025000000001,
    "hours_1000": 7.336388888888889,
@@ -2117,6 +2117,10 @@
    "plain_wrong": 13.370473537604454,
    "right_pct": 97.7715877437326,
    "pages": 40,
+   "file_gb": 4.47,
+   "layers_on_card": "all",
+   "watt": 53,
+   "memory_mb": 7885.0,
    "seconds": {
     "middle": 25.415,
     "mean": 27.264,
@@ -2124,10 +2128,6 @@
     "slow_tenth": 39.28,
     "pages_per_minute": 2.2007042253521125
    },
-   "file_gb": 4.47,
-   "layers_on_card": "all",
-   "watt": 53,
-   "memory_mb": 7885.0,
    "kwh_1000": 0.7421866666666667,
    "rupees_1000": 7.421866666666666,
    "hours_1000": 7.573333333333333,
@@ -2150,6 +2150,10 @@
    "plain_wrong": 10.584958217270199,
    "right_pct": 98.05013927576601,
    "pages": 40,
+   "file_gb": 5.21,
+   "layers_on_card": "31 of 33",
+   "watt": 46,
+   "memory_mb": 7883.0,
    "seconds": {
     "middle": 75.70499999999998,
     "mean": 77.75475,
@@ -2157,10 +2161,6 @@
     "slow_tenth": 109.23,
     "pages_per_minute": 0.7716570370298921
    },
-   "file_gb": 5.21,
-   "layers_on_card": "31 of 33",
-   "watt": 46,
-   "memory_mb": 7883.0,
    "kwh_1000": 1.9654672916666667,
    "rupees_1000": 19.654672916666666,
    "hours_1000": 21.598541666666666,
@@ -2183,6 +2183,10 @@
    "plain_wrong": 11.420612813370468,
    "right_pct": 97.7715877437326,
    "pages": 40,
+   "file_gb": 5.99,
+   "layers_on_card": "27 of 33",
+   "watt": 41,
+   "memory_mb": 7881.0,
    "seconds": {
     "middle": 89.945,
     "mean": 97.63475,
@@ -2190,10 +2194,6 @@
     "slow_tenth": 140.21,
     "pages_per_minute": 0.6145352960907874
    },
-   "file_gb": 5.99,
-   "layers_on_card": "27 of 33",
-   "watt": 41,
-   "memory_mb": 7881.0,
    "kwh_1000": 2.3323856944444445,
    "rupees_1000": 23.323856944444444,
    "hours_1000": 27.120763888888888,
@@ -2216,6 +2216,10 @@
    "plain_wrong": 10.863509749303617,
    "right_pct": 98.05013927576601,
    "pages": 40,
+   "file_gb": 7.76,
+   "layers_on_card": "21 of 33",
+   "watt": 26,
+   "memory_mb": 7823.0,
    "seconds": {
     "middle": 124.27,
     "mean": 125.00774999999999,
@@ -2223,14 +2227,32 @@
     "slow_tenth": 185.02,
     "pages_per_minute": 0.47997024184500564
    },
-   "file_gb": 7.76,
-   "layers_on_card": "21 of 33",
-   "watt": 26,
-   "memory_mb": 7823.0,
    "kwh_1000": 2.4654306249999998,
    "rupees_1000": 24.654306249999998,
    "hours_1000": 34.724374999999995,
    "memory_gb": 7.6396484375
+  },
+  "bf16": {
+   "bills": 40,
+   "values": 359,
+   "right": 351,
+   "plain_right": 318,
+   "sure": 337,
+   "sure_wrong": 0,
+   "bills_no_question": 32,
+   "bills_wrong": 0,
+   "bills_plain_right": 18,
+   "taken_pct": 93.87186629526462,
+   "wrong_pct": 0.0,
+   "free_pct": 80.0,
+   "plain_pct": 88.57938718662953,
+   "plain_wrong": 11.420612813370468,
+   "right_pct": 97.7715877437326,
+   "pages": 40,
+   "file_gb": 14.6,
+   "rounds": 11,
+   "texts": 229,
+   "changed": 106
   }
  },
  "assumed": {
@@ -2238,6 +2260,14 @@
   "rupees_per_kwh": 10
  },
  "own": "24AACFH2247J1ZL",
+ "same": {
+  "texts": 200,
+  "texts_same": 104,
+  "values": 360,
+  "values_same": 360,
+  "texts_differ": 96,
+  "values_differ": 0
+ },
  "parts": {
   "All parts (version 3)": {
    "last": {

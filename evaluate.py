@@ -59,6 +59,23 @@ def cost(note, sec):
     return {"kwh_1000": kwh, "rupees_1000": kwh * RUPEES, "hours_1000": sec["mean"] / 3.6, "memory_gb": note["memory_mb"] / 1024}
 
 
+def same(folder, a="Q4_K_M", b="bf16"):
+    """What compression changes: texts that are equal letter by letter, and values with the same content and the same decision to take them or to ask."""
+    if not all((folder / f"{n}.json").exists() for n in (a, b)):
+        return None
+    one, two = ({r["id"]: r for r in readings(folder / f"{n}.jsonl")} for n in (a, b))
+    out = {"texts": 0, "texts_same": 0, "values": 0, "values_same": 0}
+    for i in one:
+        for k in one[i]["asks"].keys() & two[i]["asks"].keys():
+            out["texts"] += 1
+            out["texts_same"] += one[i]["asks"][k]["reply"] == two[i]["asks"][k]["reply"]
+        x, y = check(one[i])["fields"], check(two[i])["fields"]
+        for f in x:
+            out["values"] += 1
+            out["values_same"] += (x[f]["value"], x[f]["sure"]) == (y[f]["value"], y[f]["sure"])
+    return out | {"texts_differ": out["texts"] - out["texts_same"], "values_differ": out["values"] - out["values_same"]}
+
+
 def sizes(folder):
     """The same 40 pages with the language part of Patram compressed in different ways, nothing else running on the computer (tools/sizes.py)."""
     labels = {**labels_of("real"), **labels_of("gst")}
@@ -71,6 +88,8 @@ def sizes(folder):
             t = seconds(rows) if "watt" in note else None  # uncompressed Patram was only checked layer by layer (tools/uncompressed.py), so there is no speed
             speed = f"{t['middle']:.1f} | {t['pages_per_minute']:.1f} | {cost(note, t)['rupees_1000']:.0f} | {note['file_gb']:.1f} GB | {note['layers_on_card']}" if t else f"- | - | - | {note['file_gb']:.1f} GB | does not fit"
             print(f"| {title} | {len(rows)} | {share(s['right'], s['values']):.1f}% | {share(s['sure'], s['values']):.1f}% | {s['sure_wrong']} of {s['sure']} | {speed} |")
+    if x := same(folder):
+        print(f"\n4 bits and uncompressed: {x['values_same']} of {x['values']} values and decisions are the same, {x['texts_same']} of {x['texts']} texts are the same letter by letter")
 
 
 def as_a_shop(rows, labels, check=check):

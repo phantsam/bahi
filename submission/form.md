@@ -27,7 +27,7 @@ Track 4: Built for Bharat
 - Hindi and Kannada (40), version 3 (a repeat): 99.7% of the values taken without a question, 0 of 359 wrong (0.00%). Plain Patram, asked once: 10.0% wrong.
 - 24 bills that try to trick the reader: 0 got a wrong value past Bahi, 5 past plain Patram.
 
-**Speed.** On a laptop with an RTX 4060 (8 GB): 27 seconds a page on average, 2.2 pages a minute, 1,000 pages for about ₹7 of electricity. The effect of the compression is measured with five sizes on the same 40 pages.
+**Speed.** On a laptop with an RTX 4060 (8 GB): 27 seconds a page on average, 2.2 pages a minute, 1,000 pages for about ₹7 of electricity. Patram's language part is compressed to 4 bits. On 40 pages this changes 0 of 360 values and decisions compared with uncompressed Patram.
 
 **Limits.** Version 3 has one clean test on real bills: 70 bills (C) of the same public collection, drawn by chance and labelled before Patram read them. It got 0.71% of the taken values wrong and missed our mark of 0.5%. The real bills come from one pharmacy and about 25 suppliers. Real handwriting and a real GSTR-2B file were not tested.
 

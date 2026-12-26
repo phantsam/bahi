@@ -22,7 +22,7 @@ Track 4: Built for Bharat
 
 RESULTLINES
 
-**Speed.** On a laptop with an RTX 4060 (8 GB): {{sizes.Q4_K_M.seconds.mean|0}} seconds a page on average, {{sizes.Q4_K_M.seconds.pages_per_minute|1}} pages a minute, 1,000 pages for about ₹{{sizes.Q4_K_M.rupees_1000|0}} of electricity. The effect of the compression is measured with five sizes on the same 40 pages.
+**Speed.** On a laptop with an RTX 4060 (8 GB): {{sizes.Q4_K_M.seconds.mean|0}} seconds a page on average, {{sizes.Q4_K_M.seconds.pages_per_minute|1}} pages a minute, 1,000 pages for about ₹{{sizes.Q4_K_M.rupees_1000|0}} of electricity. Patram's language part is compressed to 4 bits. On 40 pages this changes {{same.values_differ}} of {{same.values}} values and decisions compared with uncompressed Patram.
 
 **Limits.** NEWBILLS The real bills come from one pharmacy and about 25 suppliers. Real handwriting and a real GSTR-2B file were not tested.
 

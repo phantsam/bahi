@@ -1,31 +1,31 @@
    0.0  why      A chemist buys from two dozen suppliers, and every supplier prints a different bill.
    5.4  why      To claim the tax back, somebody types nine values from each one. A wrong digit can cost the credit.
-  12.5  why      A reader that is usually right does not help. Everything would still have to be checked.
+  12.4  why      A reader that is usually right does not help. Everything would still have to be checked.
   18.0  live     This is Bahi, on an ordinary laptop with an 8 GB graphics card. No cloud.
   24.3  live     Drop in a photo of a bill, and Patram 1.5 starts to read. You see it in real time.
   30.9  live     It reads the whole page and two enlarged halves, and copies all the text.
-  45.3  live     And done. Nothing is left to ask.
+  45.2  live     And done. Nothing is left to ask.
   48.8  proof    Now the bill has to prove its own numbers.
-  51.8  proof    Rate times value gives the tax, the parts add up, and the total is right. No other set of numbers fits.
+  51.7  proof    Rate times value gives the tax, the parts add up, and the total is right. No other set of numbers fits.
   59.3  proof    So these values go into the books without a question.
-  62.9  ask      Here a punch hole goes through the supplier's GST number.
-  66.9  ask      Bahi does not guess. It gives the reason, and offers the number from earlier bills of this supplier.
-  73.5  ask      One click, and the bill is settled.
+  62.8  ask      Here a punch hole goes through the supplier's GST number.
+  66.8  ask      Bahi does not guess. It gives the reason, and offers the number from earlier bills of this supplier.
+  73.4  ask      One click, and the bill is settled.
   76.4  other    This bill carries another firm's GST number. There would be no tax credit for it.
-  82.2  other    The value itself was read correctly. So confirm it, and ask the supplier for a new bill.
-  88.6  books    The purchase register is ready for Excel, with the tax for every rate.
-  93.3  books    The bill that was photographed twice is counted once.
+  82.1  other    The value itself was read correctly. So confirm it, and ask the supplier for a new bill.
+  88.5  books    The purchase register is ready for Excel, with the tax for every rate.
+  93.2  books    The bill that was photographed twice is counted once.
   96.7  credit   Then load the GSTR-2B file from the tax portal.
- 101.0  credit   Bahi shows which suppliers did not report a bill, and how much credit is at risk.
- 106.3  credit   And it writes the message to the supplier.
+ 100.9  credit   Bahi shows which suppliers did not report a bill, and how much credit is at risk.
+ 106.2  credit   And it writes the message to the supplier.
  109.1  hindi    The whole screen also works in Hindi.
- 112.0  results  We fixed the bills, the right values and the pass marks before Patram read a page.
- 117.3  results  Our mark: at most half a percent of the values may be wrong. Version one missed it, version two too. Each time we built a new version and gave it new bills.
- 127.4  results  On the last 70 real bills, version three takes 89 percent of the values without a question, and 0.7 percent of them are wrong. Close, but still a miss.
- 138.1  results  Patram alone, asked once, gets 15 percent wrong.
- 142.7  speed    One page takes 27 seconds on average, on this laptop.
- 147.5  speed    A thousand pages cost about 7 rupees of electricity.
- 151.6  speed    Compressed to four bits, Patram fills in as many values as with eight, and is more than four times as fast on this card.
- 158.8  limits   The real bills come from one pharmacy, and real handwriting was not tested. We say so.
- 165.1  end      Every reply of Patram is saved, so one command prints every number without a graphics card.
- 171.0  end      Bahi. It proves a value, or it asks.
+ 111.9  results  We fixed the bills, the right values and the pass marks before Patram read a page.
+ 117.2  results  Our mark: at most half a percent of the values may be wrong. Versions one and two missed it. Each time we built a new one and gave it new bills.
+ 126.5  results  On the last 70 real bills, version three takes 89 percent of the values without a question, and 0.7 percent of them are wrong. Close, but still a miss.
+ 137.2  results  Patram alone, asked once, gets 15 percent wrong.
+ 141.8  speed    One page takes 27 seconds on average, on this laptop.
+ 146.6  speed    A thousand pages cost about 7 rupees of electricity.
+ 150.7  speed    Compressed to four bits, Patram fits on this card, and Bahi gets the same values as with uncompressed Patram.
+ 157.6  limits   The real bills come from one pharmacy, and real handwriting was not tested. We say so.
+ 163.9  end      Every reply of Patram is saved, so one command prints every number without a graphics card.
+ 169.8  end      Bahi. It proves a value, or it asks.

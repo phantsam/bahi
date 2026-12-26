@@ -15,7 +15,7 @@ from bahi.names import bare, copies_of, in_text, token  # noqa: E402
 from bahi.reply import to_dict  # noqa: E402
 from bahi.rules import page_numbers, parse_date  # noqa: E402
 from bench.score import readings, right, score, score_all, side_by_side, summary  # noqa: E402
-from evaluate import AIM, LEARNED, MARKS, NOW, OWN, REAL, REST, RUPEES, SETS, SIZES, VERSIONS, as_a_shop, cost, labels_of, seconds, share  # noqa: E402
+from evaluate import AIM, LEARNED, MARKS, NOW, OWN, REAL, REST, RUPEES, SETS, SIZES, same, VERSIONS, as_a_shop, cost, labels_of, seconds, share  # noqa: E402
 from parts import measure  # noqa: E402
 
 
@@ -98,6 +98,7 @@ def main():
         if "watt" in note:
             sec = seconds(rows)
             out["sizes"][path.stem].update(seconds=sec, **cost(note, sec))
+    out["same"] = same(ROOT / "runs/sizes")
     out["parts"] = measure([n for n in ("last", "gst") if n in out["sets"]])
     (ROOT / "runs/results.json").write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
     for n, r in out["sets"].items():

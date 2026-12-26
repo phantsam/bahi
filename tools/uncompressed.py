@@ -250,13 +250,19 @@ def confirm():
 def main():
     WORK.mkdir(exist_ok=True)
     from sizes import pages
+
+    def step(what):
+        """In its own process, so that the card is empty for the next one. Everything is saved, so after an error of the card it goes on where it was."""
+        for left in (2, 1, 0):
+            if subprocess.run([sys.executable, __file__, what], check=not left).returncode == 0:
+                return
     for n in range(80):
-        subprocess.run([sys.executable, __file__, "propose"], check=True)  # each in its own process, so that the card is empty for the other
+        step("propose")
         if OUT.exists() and len(OUT.read_text(encoding="utf-8").splitlines()) == len(pages()):
             break
-        subprocess.run([sys.executable, __file__, "confirm"], check=True)
+        step("confirm")
     texts = load()
-    OUT.with_suffix(".json").write_text(json.dumps({"file_gb": 14.6, "rounds": n, "texts": len(texts), "changed": sum(x["rounds"] > 1 for x in texts.values())}), encoding="utf-8")
+    OUT.with_suffix(".json").write_text(json.dumps({"file_gb": 14.6, "rounds": max(x["rounds"] for x in texts.values()), "texts": len(texts), "changed": sum(x["rounds"] > 1 for x in texts.values())}), encoding="utf-8")
 
 
 if __name__ == "__main__":
