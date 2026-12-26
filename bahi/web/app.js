@@ -42,7 +42,7 @@ function frame() {
   $("#language").textContent = t("language");
   $("#firm").textContent = state.firm || state.own || t("firm_none");
   const r = state.reader;
-  $("#reader").textContent = [r.text, r.queue ? t("queue", r.queue) : ""].filter(Boolean).join(" · ");
+  $("#reader").textContent = [r.now ? t("reader_now", r.now) : t("reader_" + r.state), r.queue ? t("queue", r.queue) : ""].filter(Boolean).join(" · ");
   if (state.failed?.length) say(state.failed.map(f => `${f.file}: ${f.text}`).join(" "));
 }
 
@@ -153,7 +153,7 @@ function registerView() {
   if (!state.bills.length) { $("#register").replaceChildren(el("div", { class: "sheet" }, el("p", { class: "empty" }, t("no_bills")))); return; }
   if (state.problems?.length) box.append(el("div", { class: "block" }, el("header", {}, el("h3", {}, t("twice")), ...state.problems.map(p => el("p", {}, p.text ?? p)))));
   box.append(grid([t("date"), t("supplier"), t("number"), [t("tax"), "n"], [t("total"), "n"], t("state")],
-    state.bills.map(b => ({ id: b.id, cells: [b.invoice_date, [b.supplier_gstin || "", "code"], b.invoice_no, num(b.tax), num(b.grand_total), b.open ? [t("questions", b.open), "ask"] : t("ready")] })),
+    state.bills.map(b => ({ id: b.id, cells: [[b.invoice_date || "", "day"], [b.supplier_gstin || "", "code"], b.invoice_no, num(b.tax), num(b.grand_total), b.open ? [t("questions", b.open), "ask"] : t("ready")] })),
     [t("ready") + ": " + s.ready, "", "", num(s.tax), num(s.total), ""]));
   if (state.months?.length) box.append(el("h3", {}, t("by_month")), grid([t("month"), [t("bills"), "n"], [t("taxable_value"), "n"], ["CGST", "n"], ["SGST", "n"], ["IGST", "n"], [t("total"), "n"]],
     state.months.map(m => ({ cells: [m.month, [String(m.bills), "n"], num(m.taxable), num(m.cgst), num(m.sgst), num(m.igst), num(m.total)] }))));
@@ -168,21 +168,22 @@ async function creditView() {
   box.append(el("div", { class: "sums" }, el("div", {}, el("span", {}, t("tax_all")), el("strong", {}, "₹ " + rupees(s.tax))), el("div", { class: "ok" }, el("span", {}, t("tax_safe")), el("strong", {}, "₹ " + rupees(safe))),
     el("div", { class: "risk" }, el("span", {}, t("tax_risk")), el("strong", {}, "₹ " + rupees(risk)))));
   const block = (title, text, head, rows) => rows.length && box.append(el("div", { class: "block" }, el("header", {}, el("h3", {}, title), text ? el("p", {}, text) : null), grid(head, rows)));
-  const risky = state.bills.filter(b => b.state === "ready" && b.risk);
-  block(t("risk_title"), "", [t("date"), t("number"), t("what"), [t("rupees"), "n"], ""], risky.map(b => ({ id: b.id, cells: [b.invoice_date, b.invoice_no, why(b.risk), num(b.tax), copyButton(t("ask_gstin", b, state))] })));
+  const b = id => state.bills.find(x => x.id === id) || {};
+  if (r) {
+    box.append(el("p", {}, t("portal_good", r.good.length) + " " + t("hidden")));
+    block(t("missing"), t("missing_text"), [t("date"), t("supplier"), t("number"), [t("rupees"), "n"], ""], r.missing.map(m => ({ id: m.bill, cells: [[b(m.bill).invoice_date, "day"], [b(m.bill).supplier_gstin || "", "code"],
+      el("span", {}, b(m.bill).invoice_no || "", m.near ? el("small", {}, ` ${t("near")} ${m.near.number}`) : ""), num(m.tax), copyButton(t("ask_missing", b(m.bill), state))] })));
+    block(t("differs"), "", [t("date"), t("supplier"), t("number"), t("what")], r.differs.map(m => ({ id: m.bill, cells: [[b(m.bill).invoice_date, "day"], [b(m.bill).supplier_gstin, "code"], b(m.bill).invoice_no, m.what.join(" · ")] })));
+    block(t("blocked"), "", [t("date"), t("supplier"), t("number"), t("what"), [t("rupees"), "n"]], r.blocked.map(m => ({ id: m.bill, cells: [[b(m.bill).invoice_date, "day"], [b(m.bill).supplier_gstin, "code"], b(m.bill).invoice_no, m.reason, num(b(m.bill).tax)] })));
+    block(t("no_bill"), t("no_bill_text"), [t("date"), t("supplier"), t("number"), [t("rupees"), "n"]], r.no_bill.map(e => ({ cells: [[e.date, "day"], e.name || e.gstin, e.number, num(+e.cgst + +e.sgst + +e.igst)] })));
+  }
+  const risky = state.bills.filter(x => x.state === "ready" && x.risk);
+  block(t("risk_title"), t("risk_text"), [t("date"), t("supplier"), t("number"), t("what"), [t("rupees"), "n"], ""],
+    risky.map(x => ({ id: x.id, cells: [[x.invoice_date, "day"], [x.supplier_gstin || "", "code"], x.invoice_no, t("risk_" + x.risk), num(x.tax), copyButton(t("ask_gstin", x, state))] })));
   if (!risky.length && !r) box.append(el("p", {}, t("risk_none")));
   box.append(el("div", { class: "block" }, el("header", {}, el("h3", {}, t("portal_title")), el("p", {}, t("portal_text"))),
     el("label", { class: "drop" }, t("portal_drop"), el("input", { type: "file", accept: ".json,.xlsx", hidden: true, onchange: e => sendPortal(e.target.files[0]) }))));
   for (const p of portal.problems || []) box.append(el("p", { class: "bad" }, p));
-  if (r) {
-    box.append(el("p", {}, t("portal_good", r.good.length) + " " + t("hidden")));
-    const b = id => state.bills.find(x => x.id === id) || {};
-    block(t("missing"), t("missing_text"), [t("date"), t("supplier"), t("number"), [t("rupees"), "n"], ""], r.missing.map(m => ({ id: m.bill, cells: [b(m.bill).invoice_date, [b(m.bill).supplier_gstin || "", "code"],
-      el("span", {}, b(m.bill).invoice_no || "", m.near ? el("small", {}, ` ${t("near")} ${m.near.number}`) : ""), num(m.tax), copyButton(t("ask_missing", b(m.bill), state))] })));
-    block(t("differs"), "", [t("date"), t("number"), t("what")], r.differs.map(m => ({ id: m.bill, cells: [b(m.bill).invoice_date, b(m.bill).invoice_no, m.what.join(" · ")] })));
-    block(t("blocked"), "", [t("date"), t("number"), t("what"), [t("rupees"), "n"]], r.blocked.map(m => ({ id: m.bill, cells: [b(m.bill).invoice_date, b(m.bill).invoice_no, m.reason, num(b(m.bill).tax)] })));
-    block(t("no_bill"), t("no_bill_text"), [t("date"), t("supplier"), t("number"), [t("rupees"), "n"]], r.no_bill.map(e => ({ cells: [e.date, e.name || e.gstin, e.number, num(+e.cgst + +e.sgst + +e.igst)] })));
-  }
   $("#credit").replaceChildren(box);
 }
 async function sendPortal(f) { if (!f) return; try { await api("/api/gstr2b?name=" + encodeURIComponent(f.name), { method: "POST", body: f }); say(""); } catch (e) { say(e.message); } await creditView(); }

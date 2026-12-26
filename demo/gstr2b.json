@@ -1,0 +1,189 @@
+{
+ "data": {
+  "gstin": "27ZZSPS4321K1Z2",
+  "rtnprd": "112025",
+  "docdata": {
+   "b2b": [
+    {
+     "ctin": "27ZZTFT1234A1Z8",
+     "trdnm": "Tulsi Pharma Distributors",
+     "supfildt": "10-12-2025",
+     "supprd": "112025",
+     "inv": [
+      {
+       "inum": "TPD/2511/0412",
+       "dt": "04-11-2025",
+       "val": 3266.0,
+       "pos": "27",
+       "rev": "N",
+       "itcavl": "Y",
+       "rsn": "",
+       "typ": "R",
+       "items": [
+        {
+         "num": 1,
+         "rt": 0,
+         "txval": 3040.46,
+         "igst": 0.0,
+         "cgst": 112.52,
+         "sgst": 112.52,
+         "cess": 0
+        }
+       ]
+      },
+      {
+       "inum": "TPD/2511/0498",
+       "dt": "13-11-2025",
+       "val": 2910.0,
+       "pos": "27",
+       "rev": "N",
+       "itcavl": "Y",
+       "rsn": "",
+       "typ": "R",
+       "items": [
+        {
+         "num": 1,
+         "rt": 0,
+         "txval": 2636.47,
+         "igst": 0.0,
+         "cgst": 136.53,
+         "sgst": 136.53,
+         "cess": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ctin": "24ZZRCR2468C1Z6",
+     "trdnm": "Rewa Health Care",
+     "supfildt": "10-12-2025",
+     "supprd": "112025",
+     "inv": [
+      {
+       "inum": "RHC/25-26/1187",
+       "dt": "08-11-2025",
+       "val": 6321.0,
+       "pos": "27",
+       "rev": "N",
+       "itcavl": "Y",
+       "rsn": "",
+       "typ": "R",
+       "items": [
+        {
+         "num": 1,
+         "rt": 0,
+         "txval": 5858.8,
+         "igst": 462.42,
+         "cgst": 0.0,
+         "sgst": 0.0,
+         "cess": 0
+        }
+       ]
+      },
+      {
+       "inum": "RHC/25-26/1254",
+       "dt": "27-11-2025",
+       "val": 3759.0,
+       "pos": "27",
+       "rev": "N",
+       "itcavl": "Y",
+       "rsn": "",
+       "typ": "R",
+       "items": [
+        {
+         "num": 1,
+         "rt": 0,
+         "txval": 3579.88,
+         "igst": 178.99,
+         "cgst": 0.0,
+         "sgst": 0.0,
+         "cess": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ctin": "27ZZAFA1357D1ZW",
+     "trdnm": "Ashwini Surgicals",
+     "supfildt": "10-12-2025",
+     "supprd": "112025",
+     "inv": [
+      {
+       "inum": "3356",
+       "dt": "11-11-2025",
+       "val": 4611.0,
+       "pos": "27",
+       "rev": "N",
+       "itcavl": "Y",
+       "rsn": "",
+       "typ": "R",
+       "items": [
+        {
+         "num": 1,
+         "rt": 0,
+         "txval": 4116.68,
+         "igst": 0.0,
+         "cgst": 247.0,
+         "sgst": 247.0,
+         "cess": 0
+        }
+       ]
+      },
+      {
+       "inum": "3402",
+       "dt": "20-11-2025",
+       "val": 3458.0,
+       "pos": "27",
+       "rev": "N",
+       "itcavl": "N",
+       "rsn": "Reported after the last day for claiming",
+       "typ": "R",
+       "items": [
+        {
+         "num": 1,
+         "rt": 0,
+         "txval": 3293.15,
+         "igst": 0.0,
+         "cgst": 82.33,
+         "sgst": 82.33,
+         "cess": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ctin": "27ZZNPN5678B1Z9",
+     "trdnm": "Navjeevan Agencies",
+     "supfildt": "10-12-2025",
+     "supprd": "112025",
+     "inv": [
+      {
+       "inum": "NA-7866",
+       "dt": "21-11-2025",
+       "val": 1932.0,
+       "pos": "27",
+       "rev": "N",
+       "itcavl": "Y",
+       "rsn": "",
+       "typ": "R",
+       "items": [
+        {
+         "num": 1,
+         "rt": 0,
+         "txval": 1840.0,
+         "igst": 0.0,
+         "cgst": 46.0,
+         "sgst": 46.0,
+         "cess": 0
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

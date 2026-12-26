@@ -1,0 +1,112 @@
+{
+ "01-tulsi": {
+  "supplier_gstin": "27ZZTFT1234A1Z8",
+  "buyer_gstin": "27ZZSPS4321K1Z2",
+  "invoice_no": "TPD/2511/0412",
+  "invoice_date": "04-11-2025",
+  "taxable_value": "3040.46",
+  "cgst": "112.52",
+  "sgst": "112.52",
+  "igst": "0.00",
+  "grand_total": "3266.00"
+ },
+ "02-navjeevan": {
+  "supplier_gstin": "27ZZNPN5678B1Z9",
+  "buyer_gstin": null,
+  "invoice_no": "NA-7731",
+  "invoice_date": "06-11-2025",
+  "taxable_value": "3806.67",
+  "cgst": "95.17",
+  "sgst": "95.17",
+  "igst": "0.00",
+  "grand_total": "3997.00"
+ },
+ "03-rewa": {
+  "supplier_gstin": "24ZZRCR2468C1Z6",
+  "buyer_gstin": "27ZZSPS4321K1Z2",
+  "invoice_no": "RHC/25-26/1187",
+  "invoice_date": "08-11-2025",
+  "taxable_value": "5858.80",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "462.42",
+  "grand_total": "6321.00"
+ },
+ "04-ashwini": {
+  "supplier_gstin": "27ZZAFA1357D1ZW",
+  "buyer_gstin": "27ZZSPS4321K1Z2",
+  "invoice_no": "3356",
+  "invoice_date": "11-11-2025",
+  "taxable_value": "4116.68",
+  "cgst": "247.00",
+  "sgst": "247.00",
+  "igst": "0.00",
+  "grand_total": "4611.00"
+ },
+ "05-tulsi": {
+  "supplier_gstin": "27ZZTFT1234A1Z8",
+  "buyer_gstin": "27ZZSPS4321K1Z2",
+  "invoice_no": "TPD/2511/0498",
+  "invoice_date": "13-11-2025",
+  "taxable_value": "2836.47",
+  "cgst": "141.53",
+  "sgst": "141.53",
+  "igst": "0.00",
+  "grand_total": "3120.00"
+ },
+ "06-tulsi-again": {
+  "supplier_gstin": "27ZZTFT1234A1Z8",
+  "buyer_gstin": "27ZZSPS4321K1Z2",
+  "invoice_no": "TPD/2511/0412",
+  "invoice_date": "04-11-2025",
+  "taxable_value": "3040.46",
+  "cgst": "112.52",
+  "sgst": "112.52",
+  "igst": "0.00",
+  "grand_total": "3266.00"
+ },
+ "07-navjeevan": {
+  "supplier_gstin": "27ZZNPN5678B1Z9",
+  "buyer_gstin": "27ZZOPM8765L1ZM",
+  "invoice_no": "NA-7815",
+  "invoice_date": "17-11-2025",
+  "taxable_value": "1490.64",
+  "cgst": "37.27",
+  "sgst": "37.27",
+  "igst": "0.00",
+  "grand_total": "1565.00"
+ },
+ "08-ashwini": {
+  "supplier_gstin": "27ZZAFA1357D1ZW",
+  "buyer_gstin": "27ZZSPS4321K1Z2",
+  "invoice_no": "3402",
+  "invoice_date": "20-11-2025",
+  "taxable_value": "3293.15",
+  "cgst": "82.33",
+  "sgst": "82.33",
+  "igst": "0.00",
+  "grand_total": "3458.00"
+ },
+ "09-navjeevan": {
+  "supplier_gstin": "27ZZNPN5678B1Z9",
+  "buyer_gstin": "27ZZSPS4321K1Z2",
+  "invoice_no": "NA-7902",
+  "invoice_date": "24-11-2025",
+  "taxable_value": "4450.84",
+  "cgst": "172.11",
+  "sgst": "172.11",
+  "igst": "0.00",
+  "grand_total": "4795.00"
+ },
+ "10-rewa": {
+  "supplier_gstin": "24ZZRCR2468C1Z6",
+  "buyer_gstin": "27ZZSPS4321K1Z2",
+  "invoice_no": "RHC/25-26/1254",
+  "invoice_date": "27-11-2025",
+  "taxable_value": "3579.88",
+  "cgst": "0.00",
+  "sgst": "0.00",
+  "igst": "178.99",
+  "grand_total": "3759.00"
+ }
+}

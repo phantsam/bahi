@@ -122,7 +122,7 @@ def _load_json(data):
             problems.append("A bill has no supplier GST number; it was skipped.")
             return
         name = _text(_first(sup, ("trdnm", "lgnm")))
-        num_raw = _first(doc, ("inum", "ntnum", "num"))
+        num_raw = _first(doc, ("ntnum", "inum", "num") if listkey == "nt" else ("inum", "ntnum", "num"))
         if amend:
             number = _text(_first(doc, ("oinum",)) or num_raw)
         else:
@@ -188,7 +188,7 @@ def _load_json(data):
             "kind": _kind(doc.get("typ"), listkey == "nt"),
             "filed": filed,
         }
-        key = (gstin, number)
+        key = (gstin, number, entry["kind"])
         if amend:
             amends[key] = entry
         else:

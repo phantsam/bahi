@@ -40,6 +40,8 @@ def _value(bill, field):
 def _cell(bill, field):
     info = bill.get("fields", {}).get(field, {})
     value = info.get("value")
+    if field in AMOUNT_FIELDS and value is not None:
+        value = Decimal(value)  # a number in Excel, not a text
     if not info.get("sure"):
         return (value, "warn")
     return value
@@ -376,9 +378,7 @@ class Register:
                         _cell(bill, "invoice_date"),
                         _cell(bill, "supplier_gstin"),
                         _cell(bill, "invoice_no"),
-                        slab.get("rate", ""),
-                        slab.get("taxable", ""),
-                        slab.get("tax", ""),
+                        *(Decimal(slab[k]) if slab.get(k) else None for k in ("rate", "taxable", "tax")),
                         state,
                         bill.get("file", ""),
                         bill.get("id", ""),

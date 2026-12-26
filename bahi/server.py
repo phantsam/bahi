@@ -105,16 +105,14 @@ class Shop:
             raise Problem("This PDF could not be opened. Is it locked with a password?") from None
 
     def state(self):
-        text = {"off": "Demo with made-up bills", "loading": "Patram is starting, about a minute", "failed": "Patram could not start. The window of the program says why.",
-                "ready": f"Patram is reading {self.now}" if self.now else "Patram is ready"}[self.status]
         r = self.register
         with r.lock:
             bills = [{"id": b["id"], "file": b["file"], "state": r.state(b), "open": sum(not f["sure"] for f in b["fields"].values()), "tax": f"{tax_of(b):.2f}",
-                      "risk": next((n["text"] for n in b["notes"] if n["rupees"]), None),
+                      "risk": next((n["kind"] for n in b["notes"] if n["rupees"]), None),
                       **{k: b["fields"][k]["value"] for k in ("supplier_gstin", "invoice_no", "invoice_date", "grand_total")}} for b in r.bills]
             totals = r.totals()
             totals["total"] = f"{sum(Decimal(b['grand_total'] or 0) for b in bills if b['state'] == 'ready'):.2f}"
-            return {"own": r.own, "firm": r.firm, "reader": {"state": self.status, "text": text, "queue": self.waiting.qsize(), "now": self.now},
+            return {"own": r.own, "firm": r.firm, "reader": {"state": self.status, "queue": self.waiting.qsize(), "now": self.now},
                     "totals": totals, "problems": r.problems(), "months": r.months(), "failed": self.failed[-5:], "bills": bills}
 
     def load_portal(self, name, data):
