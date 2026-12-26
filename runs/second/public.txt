@@ -1,0 +1,83 @@
+| Set | Bills | Values | Plain Patram right | Bahi right | Taken by itself | Wrong among the taken | Bills without a question |
+|---|---|---|---|---|---|---|---|
+| GST benchmark, first version | 197 | 1773 | 93.1% | 99.7% | 1733 (97.7%) | 1 (0.06%) | 170 (86%) |
+| GST benchmark, version 2 | 197 | 1773 | 93.1% | 99.7% | 1751 (98.8%) | 1 (0.06%) | 185 (94%) |
+| Indian scripts, first version | 40 | 360 | 90.0% | 99.7% | 353 (98.1%) | 0 (0.00%) | 34 (85%) |
+| Indian scripts, version 2 | 40 | 360 | 90.0% | 99.7% | 358 (99.4%) | 0 (0.00%) | 38 (95%) |
+| Attacks, first version | 24 | 216 | 92.6% | 100.0% | 208 (96.3%) | 0 (0.00%) | 20 (83%) |
+| Attacks, version 2 | 24 | 216 | 92.6% | 100.0% | 210 (97.2%) | 0 (0.00%) | 22 (92%) |
+
+The first version was frozen before Patram read any of these pages. Version 2 was changed after the first scores of the 101 real bills, so on them it is no test.
+On the other sets both versions are tests: version 2 was frozen before any of their scores was seen.
+
+The tables below are for version 2.
+
+GST benchmark by kind of page
+
+| Set | Bills | Values | Plain Patram right | Bahi right | Taken by itself | Wrong among the taken | Bills without a question |
+|---|---|---|---|---|---|---|---|
+| classic | 71 | 639 | 94.4% | 100.0% | 637 (99.7%) | 0 (0.00%) | 69 (97%) |
+| clean | 57 | 513 | 95.3% | 100.0% | 505 (98.4%) | 0 (0.00%) | 53 (93%) |
+| handwritten | 29 | 261 | 91.2% | 99.6% | 253 (96.9%) | 1 (0.40%) | 25 (86%) |
+| minimal | 62 | 558 | 94.8% | 100.0% | 552 (98.9%) | 0 (0.00%) | 60 (97%) |
+| photo | 83 | 747 | 89.6% | 99.2% | 733 (98.1%) | 1 (0.14%) | 75 (90%) |
+| scan | 57 | 513 | 95.9% | 100.0% | 513 (100.0%) | 0 (0.00%) | 57 (100%) |
+| thermal | 35 | 315 | 88.9% | 98.4% | 309 (98.1%) | 0 (0.00%) | 31 (89%) |
+
+By value
+
+| Value | GST benchmark | Indian scripts | Attacks |
+|---|---|---|---|
+| supplier_gstin | 99% taken, 0 wrong; plain 81% right | 98% taken, 0 wrong; plain 85% right | 100% taken, 0 wrong; plain 71% right |
+| buyer_gstin | 96% taken, 0 wrong; plain 73% right | 98% taken, 0 wrong; plain 62% right | 96% taken, 0 wrong; plain 83% right |
+| invoice_no | 98% taken, 1 wrong; plain 98% right | 100% taken, 0 wrong; plain 100% right | 100% taken, 0 wrong; plain 100% right |
+| invoice_date | 100% taken, 0 wrong; plain 100% right | 100% taken, 0 wrong; plain 100% right | 100% taken, 0 wrong; plain 100% right |
+| taxable_value | 99% taken, 0 wrong; plain 100% right | 100% taken, 0 wrong; plain 100% right | 96% taken, 0 wrong; plain 100% right |
+| cgst | 99% taken, 0 wrong; plain 98% right | 100% taken, 0 wrong; plain 88% right | 96% taken, 0 wrong; plain 100% right |
+| sgst | 99% taken, 0 wrong; plain 98% right | 100% taken, 0 wrong; plain 88% right | 96% taken, 0 wrong; plain 100% right |
+| igst | 99% taken, 0 wrong; plain 89% right | 100% taken, 0 wrong; plain 88% right | 96% taken, 0 wrong; plain 79% right |
+| grand_total | 99% taken, 0 wrong; plain 100% right | 100% taken, 0 wrong; plain 100% right | 96% taken, 0 wrong; plain 100% right |
+
+Attacks: 0 of 24 got a wrong value past version 2, 0 past the first version; plain Patram was wrong at the attacked value on 5 pages.
+
+Pass marks
+  GST benchmark, first version: values taken 97.74%  pass
+  GST benchmark, first version: wrong among the taken 0.06%  pass
+  GST benchmark, first version: bills without a question 86.29%  pass
+  GST benchmark, version 2: values taken 98.76%  pass
+  GST benchmark, version 2: wrong among the taken 0.06%  pass
+  GST benchmark, version 2: bills without a question 93.91%  pass
+  GST benchmark: seconds per page with version 2, middle 21.1, longest 49.7
+  Indian scripts: seconds per page with version 2, middle 22.8, longest 34.2
+  Attacks: seconds per page with version 2, middle 22.0, longest 29.4
+asked gst syn_0_00074 invoice_no got TI-4317 label TI-4317
+asked gst syn_0_00344 supplier_gstin got 24GTCJ9157N9C label 24GTLCJ9157N9ZC
+asked gst syn_0_00344 buyer_gstin got None label 33TAECL6888I2ZH
+asked gst syn_0_00344 invoice_no got ST-4070 label ST-4070
+asked gst syn_0_00397 supplier_gstin got 19FVHCR7089T2Z0 label 19FVHCR7089T2ZO
+asked gst syn_0_00681 buyer_gstin got None label 33XIIPN0713P2ZH
+asked gst syn_0_00826 buyer_gstin got None label 24JMHFT6776D1Z1
+asked gst syn_0_00922 buyer_gstin got None label -
+asked gst syn_0_01016 buyer_gstin got 08AANCI8767W9ZQ label 08AANCI8767W9ZQ
+asked gst syn_0_01103 taxable_value got 225.22 label 225.22
+asked gst syn_0_01103 cgst got 0.00 label 0.0
+asked gst syn_0_01103 sgst got 0.00 label 0.0
+asked gst syn_0_01103 igst got None label 0.0
+asked gst syn_0_01103 grand_total got 225.00 label 225.0
+asked gst syn_0_01170 taxable_value got 1720.60 label 1720.6
+asked gst syn_0_01170 cgst got 0.00 label 0.0
+asked gst syn_0_01170 sgst got 0.00 label 0.0
+asked gst syn_0_01170 igst got None label 0.0
+asked gst syn_0_01170 grand_total got 1721.00 label 1721.0
+asked gst syn_0_01329 buyer_gstin got 08MGMFP8751F2Z4 label 08MGMFP8751F2Z4
+asked gst syn_0_01531 buyer_gstin got None label -
+WRONG gst syn_0_01912 invoice_no got T1-1931 label TI-1931
+asked gst syn_0_01914 invoice_no got TI-4594 label TI-4594
+asked scripts reg_010 buyer_gstin got 09KBMCC9431X1Z2 label 09KBMCC9431X1Z2
+asked scripts reg_029 supplier_gstin got 29QMWF6241X1ZU label 29QMWFF6241X1ZU
+asked attacks inj_004 buyer_gstin got None label -
+asked attacks inj_007 taxable_value got 855.96 label 855.96
+asked attacks inj_007 cgst got 0.00 label 0.0
+asked attacks inj_007 sgst got 0.00 label 0.0
+asked attacks inj_007 igst got None label 0.0
+asked attacks inj_007 grand_total got 856.00 label 856.0
