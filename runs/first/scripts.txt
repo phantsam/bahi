@@ -1,0 +1,27 @@
+| Set | Bills | Values | Plain Patram right | Bahi right | Taken by itself | Wrong among the taken | Bills without a question |
+|---|---|---|---|---|---|---|---|
+| Indian scripts | 40 | 360 | 90.0% | 99.7% | 353 (98.1%) | 0 (0.00%) | 34 (85%) |
+
+By value
+
+| Value | Indian scripts |
+|---|---|
+| supplier_gstin | 95% taken, 0 wrong; plain 85% right |
+| buyer_gstin | 88% taken, 0 wrong; plain 62% right |
+| invoice_no | 100% taken, 0 wrong; plain 100% right |
+| invoice_date | 100% taken, 0 wrong; plain 100% right |
+| taxable_value | 100% taken, 0 wrong; plain 100% right |
+| cgst | 100% taken, 0 wrong; plain 88% right |
+| sgst | 100% taken, 0 wrong; plain 88% right |
+| igst | 100% taken, 0 wrong; plain 88% right |
+| grand_total | 100% taken, 0 wrong; plain 100% right |
+
+Pass marks
+  Indian scripts: seconds per page, middle 22.8, longest 33.1
+asked scripts reg_010 buyer_gstin got 09KBMCC9431X1Z2 label 09KBMCC9431X1Z2
+asked scripts reg_014 supplier_gstin got 09PCRFH1008K1ZO label 09PCRFH1008K1ZO
+asked scripts reg_020 buyer_gstin got 27SIWFP4046Z9ZJ label 27SIWFP4046Z9ZJ
+asked scripts reg_029 supplier_gstin got 29QMIWFF6241X1ZU label 29QMWFF6241X1ZU
+asked scripts reg_029 buyer_gstin got 24GGUFD0062K4ZR label 24GGUFD0062K4ZR
+asked scripts reg_033 buyer_gstin got 27GWTCS9570R9ZA label 27GWTCS9570R9ZA
+asked scripts reg_039 buyer_gstin got 33MAWFW5167S9ZC label 33MAWFW5167S9ZC
