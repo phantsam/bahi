@@ -69,6 +69,8 @@ const REASONS_HI = [
   [/^the amounts on this bill do not add up as they were read$/, "पढ़ी गई राशियों का जोड़ नहीं मिलता"], [/^no GST number of the supplier was found$/, "सप्लायर का GST नंबर नहीं मिला"],
   [/^the check digit does not match, so a character is wrong$/, "जाँच अंक नहीं मिलता, यानी एक अक्षर गलत है"], [/^badly printed here, but it fits a supplier from earlier bills$/, "यहाँ छपाई खराब है, पर यह पहले के एक सप्लायर से मेल खाता है"],
   [/^earlier bills of (.*) carry (.*)$/, "$1 के पहले के बिलों पर $2 है"],
+  [/^a closer look says the same$/, "पास से देखने पर भी यही दिखता है"],
+  [/^a closer look differs in one character$/, "पास से देखने पर एक अक्षर अलग दिखता है"],
   [/^the second reader sees (.*) instead of (.*)$/, "दूसरा रीडर $2 की जगह $1 देखता है"],
   [/^it stands on the right, where most bills print the buyer$/, "यह दाईं ओर है, जहाँ अक्सर खरीदार का नंबर छपता है"],
   [/^the two GST numbers of this bill may be the other way round$/, "इस बिल के दोनों GST नंबर उलटे हो सकते हैं"],

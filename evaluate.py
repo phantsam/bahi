@@ -13,7 +13,7 @@ from collections import defaultdict
 
 from bahi.checker import FIELDS, check
 from bench.first import checker as first
-from bench.score import public_labels, readings, right, score, summary, table_labels
+from bench.score import public_labels, readings, right, score_all, side_by_side, summary, table_labels
 
 HERE = pathlib.Path(__file__).parent
 VERSIONS = {"first version": first.check, "version 2": check}
@@ -62,20 +62,23 @@ def main():
     runs = HERE / a.runs
     for name in SETS if a.read == "all" else [a.read] if a.read else []:
         subprocess.run([sys.executable, "-m", "bahi.reader", "--pages", str(HERE / "data/test" / name), "--out", str(runs / f"{name}.jsonl")], check=True, cwd=HERE)
+        subprocess.run([sys.executable, "-m", "bahi.closer", "--pages", str(HERE / "data/test" / name), "--runs", str(runs / f"{name}.jsonl")], check=True, cwd=HERE)
     print(HEAD)
-    scored, before, rows = {}, {}, {}
-    for name, title in SETS.items():
+    rows = {}
+    for name in SETS:
         if not (runs / f"{name}.jsonl").exists():
             continue
         rows[name] = readings(runs / f"{name}.jsonl")
         labels = labels_of(name)
         assert len(rows[name]) == len(labels) or a.v, f"{name}: {len(rows[name])} of {len(labels)} pages were read"
-        before[name], scored[name] = (score(rows[name], labels, check=c) for c in VERSIONS.values())
-        print(line(title + ", first version", summary(before[name])))
-        print(line(title + ", version 2" + LEARNED.get(name, ""), summary(scored[name])))
-    for name in ("new", "real"):
-        for version, c in VERSIONS.items() if name in rows else ():
-            print(line(f"{SETS[name]}, as a shop, {version}" + (LEARNED.get(name, "") if c is check else ""), summary(as_a_shop(rows[name], labels_of(name), c))).replace("| 0.0% |", "| |", 1))
+    results = score_all({(n, v): (rows[n], labels_of(n), c) for n in rows for v, c in VERSIONS.items()})
+    before, scored = ({n: results[n, v] for n in rows} for v in VERSIONS)
+    for n in rows:
+        print(line(SETS[n] + ", first version", summary(before[n])))
+        print(line(SETS[n] + ", version 2" + LEARNED.get(n, ""), summary(scored[n])))
+    shops = [(n, v) for n in ("new", "real") if n in rows for v in VERSIONS]
+    for (n, v), got in zip(shops, side_by_side([(as_a_shop, rows[n], labels_of(n), VERSIONS[v]) for n, v in shops])):
+        print(line(f"{SETS[n]}, as a shop, {v}" + (LEARNED.get(n, "") if VERSIONS[v] is check else ""), summary(got)).replace("| 0.0% |", "| |", 1))
     print("\nThe first version was frozen before Patram read any of these pages. Version 2 was changed after the first scores of the 101 real bills, so on them it is no test.\nOn the other sets both versions are tests: version 2 was frozen before any of their scores was seen.")
     print("\nThe tables below are for version 2.")
     if "gst" in scored:
@@ -110,8 +113,8 @@ def main():
                                   ("bills without a question", share(s["bills_no_question"], s["bills"]), share(s["bills_no_question"], s["bills"]) >= free)):
                 print(f"  {SETS[n]}, {version}: {what} {got:.2f}%  {'pass' if ok else 'MISSED'}")
     for n in rows:
-        t = [r["sec"]["all"] for r in rows[n]]
-        print(f"  {SETS[n]}: seconds per page, middle {statistics.median(t):.1f}, longest {max(t):.1f}")
+        t = [r["sec"]["all"] + r.get("closer_sec", 0) for r in rows[n]]
+        print(f"  {SETS[n]}: seconds per page with version 2, middle {statistics.median(t):.1f}, longest {max(t):.1f}")
     if a.v:
         for n in scored:
             for i, s in scored[n].items():

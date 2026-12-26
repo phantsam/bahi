@@ -12,7 +12,7 @@ Track 4: Built for Bharat
 
 ## Description
 
-**The problem.** A chemist gets paper bills from two dozen suppliers, each with its own form. To get back the GST he paid, somebody types nine values from every bill, and they must match what the supplier reported. A reader that is usually right does not save this work, because nobody knows which value is wrong.
+**The problem.** A chemist gets paper bills from two dozen suppliers, each with its own form. To claim back the GST on them, somebody types nine values from every bill, and they must match what the supplier reported. A reader that is usually right does not save this work, because nobody knows which value is wrong.
 
 **What Bahi does.** Patram 1.5 reads photos, scans and PDF files of the bills on the shop's own laptop. Bahi writes a value into the purchase register only if the bill itself proves it, and asks about the others, with the spot on the bill, the reason and the likely answer. Then it compares the register with the GSTR-2B file of the tax portal and shows which credit is at risk. The result is an Excel file. The screen is in English and Hindi. Nothing leaves the computer.
 

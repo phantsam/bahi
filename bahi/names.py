@@ -111,6 +111,7 @@ def gst_numbers(row, answers, own=None, known=()):
     own: the firm's GST number, if it was entered once. known: GST numbers of suppliers from earlier bills that a person or the program was sure of."""
     votes, how, role = Counter(), {}, {"supplier_gstin": Counter(), "buyer_gstin": Counter()}
     copies, small = copies_of(row), small_text(row)
+    closer = "\n".join(x["reply"] for x in row.get("closer") or () if x["kind"] == "gst")
 
     def vote(g, source, weight):
         if g and (g, source) not in how:
@@ -128,11 +129,16 @@ def gst_numbers(row, answers, own=None, known=()):
         vote(g, "copy", 1)
     for g in in_text(small):
         vote(g, "small", 1.5)
+    for g in in_text(closer):
+        vote(g, "closer", 1.5)
     flat = bare(small)
     for g in list(votes):
         if g in flat:
             vote(g, "small", 1.5)
     valid = [g for g in votes if gstin_problem(g) is None]
+    for g in valid:  # the closer look saw this number, but for one character
+        if (g, "closer") not in how and any(gap(s, g) == 1 for s in after_word(closer)):
+            vote(g, "nearly", 1)
     for a in answers.values():  # a faulty reading of the same number still tells whose it is
         for r in role:
             s = bare(a.get(r))
@@ -148,13 +154,13 @@ def gst_numbers(row, answers, own=None, known=()):
     found = {}
 
     def say(g):
-        n = [s for x, s in how if x == g]
-        return ["the check digit is right", f"read the same way {len(n)} times" if len(n) > 1 else "read only once"] + (["the second reader sees the same"] if "small" in n else [])
+        n = [s for x, s in how if x == g and s != "nearly"]
+        return ["the check digit is right", f"read the same way {len(n)} times" if len(n) > 1 else "read only once"] + (["the second reader sees the same"] if "small" in n else []) + (["a closer look says the same"] if "closer" in n else ["a closer look differs in one character"] if (g, "nearly") in how else [])
 
     sup = max((g for g in valid if g != own), key=lambda g: (role["supplier_gstin"][g] - role["buyer_gstin"][g], votes[g], -order.index(g) if g in order else -99), default=None)
     if sup and role["buyer_gstin"][sup] > role["supplier_gstin"][sup]:  # the only number on the page belongs to the buyer
         sup = None
-    broken = [bare(a.get("supplier_gstin")) for a in answers.values()] + after_word(copies) + after_word(small)
+    broken = [bare(a.get("supplier_gstin")) for a in answers.values()] + after_word(copies) + after_word(small) + after_word(closer)
     broken = [s for s in broken if 13 <= len(s) <= 16 and s != own and s not in valid]
     if sup:
         found["supplier_gstin"] = (sup, votes[sup], say(sup), [])
@@ -265,6 +271,9 @@ def agreed(row, answers, field):
         if seen[1] == 2 and len(bare(v)) >= 2:
             n += 1.5
             why.append("the second reader sees the same")
+        if any(token(v, x["reply"]) == 2 or day and form(v) in map(parse_date, re.findall(what, x["reply"])) for x in row.get("closer") or () if x["kind"] == field):
+            n += 1.5
+            why.append("a closer look says the same")
         best[k] = (n, v, why)
     k = max(best, key=lambda k: best[k][0])
     n, v, why = best[k]

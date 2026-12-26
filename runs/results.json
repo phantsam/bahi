@@ -3,18 +3,18 @@
   "real": {
    "bills": 101,
    "values": 906,
-   "right": 854,
+   "right": 876,
    "plain_right": 753,
-   "sure": 800,
+   "sure": 831,
    "sure_wrong": 3,
-   "bills_no_question": 63,
+   "bills_no_question": 70,
    "bills_wrong": 2,
    "bills_plain_right": 20,
-   "taken_pct": 88.30022075055187,
-   "wrong_pct": 0.375,
-   "free_pct": 62.37623762376238,
+   "taken_pct": 91.72185430463576,
+   "wrong_pct": 0.36101083032490977,
+   "free_pct": 69.3069306930693,
    "plain_pct": 83.11258278145695,
-   "right_pct": 94.26048565121413,
+   "right_pct": 96.6887417218543,
    "first": {
     "bills": 101,
     "values": 906,
@@ -74,44 +74,116 @@
     "taken_pct": 51.76600441501104,
     "wrong_pct": 0.8528784648187633
    },
+   "copies": {
+    "values": 703,
+    "copied": 654,
+    "named": 592,
+    "copied_pct": 93.0298719772404,
+    "named_pct": 84.21052631578948,
+    "by": {
+     "supplier_gstin": {
+      "values": 100,
+      "copied": 85,
+      "named": 62,
+      "copied_pct": 85.0,
+      "named_pct": 62.0
+     },
+     "buyer_gstin": {
+      "values": 14,
+      "copied": 11,
+      "named": 8,
+      "copied_pct": 78.57142857142857,
+      "named_pct": 57.142857142857146
+     },
+     "invoice_no": {
+      "values": 97,
+      "copied": 90,
+      "named": 90,
+      "copied_pct": 92.78350515463917,
+      "named_pct": 92.78350515463917
+     },
+     "invoice_date": {
+      "values": 100,
+      "copied": 97,
+      "named": 100,
+      "copied_pct": 97.0,
+      "named_pct": 100.0
+     },
+     "taxable_value": {
+      "values": 100,
+      "copied": 83,
+      "named": 52,
+      "copied_pct": 83.0,
+      "named_pct": 52.0
+     },
+     "cgst": {
+      "values": 96,
+      "copied": 95,
+      "named": 92,
+      "copied_pct": 98.95833333333333,
+      "named_pct": 95.83333333333333
+     },
+     "sgst": {
+      "values": 96,
+      "copied": 95,
+      "named": 92,
+      "copied_pct": 98.95833333333333,
+      "named_pct": 95.83333333333333
+     },
+     "igst": {
+      "values": 0,
+      "copied": 0,
+      "named": 0,
+      "copied_pct": 0.0,
+      "named_pct": 0.0
+     },
+     "grand_total": {
+      "values": 100,
+      "copied": 98,
+      "named": 96,
+      "copied_pct": 98.0,
+      "named_pct": 96.0
+     }
+    }
+   },
    "seconds": {
-    "middle": 27.37,
-    "mean": 28.274257425742572,
-    "longest": 48.12,
-    "slow_tenth": 35.52,
-    "pages_per_minute": 2.122071646181322
+    "middle": 29.51,
+    "mean": 30.831980198019803,
+    "longest": 51.45,
+    "slow_tenth": 41.4,
+    "pages_per_minute": 1.9460313484455833
    },
    "fields": {
     "supplier_gstin": {
      "bills": 101,
      "values": 101,
-     "right": 93,
+     "right": 94,
      "plain_right": 63,
-     "sure": 81,
-     "sure_right": 80,
+     "sure": 87,
+     "sure_right": 86,
      "sure_wrong": 1,
-     "asked": 20,
-     "bills_no_question": 81,
+     "asked": 14,
+     "bills_no_question": 87,
      "bills_wrong": 1,
      "bills_plain_right": 63
     },
     "buyer_gstin": {
      "bills": 101,
      "values": 101,
-     "right": 96,
+     "right": 97,
      "plain_right": 72,
-     "sure": 94,
-     "sure_right": 93,
+     "sure": 95,
+     "sure_right": 94,
      "sure_wrong": 1,
-     "asked": 7,
-     "bills_no_question": 94,
+     "asked": 6,
+     "bills_no_question": 95,
      "bills_wrong": 1,
      "bills_plain_right": 72
     },
     "invoice_no": {
      "bills": 101,
      "values": 98,
-     "right": 93,
+     "right": 94,
      "plain_right": 90,
      "sure": 88,
      "sure_right": 87,
@@ -137,39 +209,39 @@
     "taxable_value": {
      "bills": 101,
      "values": 101,
-     "right": 92,
+     "right": 95,
      "plain_right": 53,
-     "sure": 83,
-     "sure_right": 83,
+     "sure": 88,
+     "sure_right": 88,
      "sure_wrong": 0,
-     "asked": 18,
-     "bills_no_question": 83,
+     "asked": 13,
+     "bills_no_question": 88,
      "bills_wrong": 0,
      "bills_plain_right": 53
     },
     "cgst": {
      "bills": 101,
      "values": 101,
-     "right": 93,
+     "right": 99,
      "plain_right": 95,
-     "sure": 87,
-     "sure_right": 87,
+     "sure": 93,
+     "sure_right": 93,
      "sure_wrong": 0,
-     "asked": 14,
-     "bills_no_question": 87,
+     "asked": 8,
+     "bills_no_question": 93,
      "bills_wrong": 0,
      "bills_plain_right": 95
     },
     "sgst": {
      "bills": 101,
      "values": 101,
-     "right": 93,
+     "right": 99,
      "plain_right": 95,
-     "sure": 87,
-     "sure_right": 87,
+     "sure": 93,
+     "sure_right": 93,
      "sure_wrong": 0,
-     "asked": 14,
-     "bills_no_question": 87,
+     "asked": 8,
+     "bills_no_question": 93,
      "bills_wrong": 0,
      "bills_plain_right": 95
     },
@@ -178,24 +250,24 @@
      "values": 101,
      "right": 100,
      "plain_right": 88,
-     "sure": 91,
-     "sure_right": 91,
+     "sure": 94,
+     "sure_right": 94,
      "sure_wrong": 0,
-     "asked": 10,
-     "bills_no_question": 91,
+     "asked": 7,
+     "bills_no_question": 94,
      "bills_wrong": 0,
      "bills_plain_right": 88
     },
     "grand_total": {
      "bills": 101,
      "values": 101,
-     "right": 94,
+     "right": 98,
      "plain_right": 97,
-     "sure": 90,
-     "sure_right": 90,
+     "sure": 94,
+     "sure_right": 94,
      "sure_wrong": 0,
-     "asked": 11,
-     "bills_no_question": 90,
+     "asked": 7,
+     "bills_no_question": 94,
      "bills_wrong": 0,
      "bills_plain_right": 97
     }
@@ -204,37 +276,37 @@
     [
      "taken",
      85,
-     88.30022075055187,
+     91.72185430463576,
      true
     ],
     [
      "wrong",
      0.5,
-     0.375,
+     0.36101083032490977,
      true
     ],
     [
      "free",
      50,
-     62.37623762376238,
+     69.3069306930693,
      true
     ]
    ],
    "shop": {
     "bills": 101,
     "values": 906,
-    "right": 863,
+    "right": 883,
     "plain_right": 0,
-    "sure": 815,
+    "sure": 844,
     "sure_wrong": 1,
-    "bills_no_question": 67,
+    "bills_no_question": 76,
     "bills_wrong": 1,
     "bills_plain_right": 0,
-    "taken_pct": 89.95584988962473,
-    "wrong_pct": 0.12269938650306748,
-    "free_pct": 66.33663366336634,
+    "taken_pct": 93.15673289183223,
+    "wrong_pct": 0.11848341232227488,
+    "free_pct": 75.24752475247524,
     "plain_pct": 0.0,
-    "right_pct": 95.25386313465783
+    "right_pct": 97.46136865342163
    }
   }
  },

@@ -44,12 +44,12 @@ class Reader:
             self.small = Small()
         self.q = {k: self.eyes.question(v) for k, v in (("copy", COPY), ("again", AGAIN), ("fields", ONE_QUESTION))}
 
-    def ask(self, name, pool, rows=None):
+    def ask(self, name, pool, rows=None, most=1600):
         t, helper = time.time(), None
         if rows:
             from .second import Guesser
             helper = Guesser(rows, self.words, self.encode, pool)
-        ids, probs, steps, done = self.patram.ask(self.q[name], pool=pool, guesser=helper)
+        ids, probs, steps, done = self.patram.ask(self.q[name], max_new=most, pool=pool, guesser=helper)
         text, unsure = b"", []
         for i, p in zip(ids, probs):
             raw = b"" if i in self.words.special else self.words.raw(i)

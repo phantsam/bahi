@@ -60,7 +60,11 @@ The first version missed its most important mark on the real bills: 17 of the 82
 | A last digit was misread, and the arithmetic cannot see it (651.12 or 651.14 at 18%) | 3 | If the second reader sees one other digit there, the person is asked |
 | A phone number, a licence number, and 105 read as 185, as the bill number | 3 | A number that stands behind "phone" or "licence" is no bill number. The third mistake stays |
 
-Patram's readings are the same for both versions; only the decisions changed.
+The amounts of the whole page also win over those of one line when both add up.
+
+Version 2 has one new step, the **closer look** (`bahi/closer.py`): where a value is still in doubt, Patram reads that spot of the bill once more, cut out and enlarged. The small OCR only says where the spot is. The new reading is one more witness: a GST number, bill number or date is never taken from it alone, and amounts from it must pass the same arithmetic. It takes a few seconds and happens only on bills with a doubt. Its replies stand in `runs/closer/`, so the first readings stay as they were and the first version is scored on exactly what it saw.
+
+This step was added about an hour after the rules above. Both were finished before any score of the benchmark, the scripts or the attacks was seen, and `frozen-2` is the commit with both.
 
 ## What counts as a test now
 

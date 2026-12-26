@@ -3,10 +3,12 @@ import hashlib
 import json
 import pathlib
 import re
+import time
 
 from PIL import Image, ImageOps
 
 from .checker import check
+from .closer import look
 from .names import bare, gap
 
 
@@ -47,7 +49,13 @@ class LiveReader:
         with Image.open(path) as img:
             img.load()
             row = self.reader.read(img, pictures=pictures)
-        return {**check(row, own, known), "name": name_of(row, firm)}, pictures
+        checked = check(row, own, known)
+        if row.get("small"):
+            start = time.time()
+            row["closer"] = look(self.reader, pictures, row, checked)  # only where something is in doubt
+            row["sec"]["all"] = round(row["sec"]["all"] + time.time() - start, 2)
+            checked = check(row, own, known)
+        return {**checked, "name": name_of(row, firm)}, pictures
 
 
 class SavedReader:

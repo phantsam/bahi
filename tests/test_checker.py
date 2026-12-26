@@ -125,3 +125,30 @@ def test_supplier_number_on_the_buyers_side_is_asked():
             row[0][2] = [800, 30, 990, 50]
     assert not check(r)["fields"]["supplier_gstin"]["sure"] and not check(r)["fields"]["buyer_gstin"]["sure"]
     assert check(r, BUY)["fields"]["supplier_gstin"]["sure"]
+
+
+# ---- the closer look ----
+def test_closer_look_settles_a_number_that_was_read_once():
+    from bahi.closer import spots
+    bad = SUP[:6] + "8" + SUP[7:]
+    r = reading(top=TOP.replace(SUP, bad), supplier_gstin=bad)
+    b = check(r)
+    assert not b["fields"]["supplier_gstin"]["sure"] and {k for k, *_ in spots(r, b)} == {"gst"}
+    r["closer"] = [{"kind": "gst", "reply": f"GSTIN : {SUP}"}]
+    x = check(r)["fields"]["supplier_gstin"]
+    assert x["value"] == SUP and not x["sure"]  # a single reading, even an enlarged one, is not enough
+    r["asks"]["top_copy"]["reply"] = TOP
+    x = check(r)["fields"]["supplier_gstin"]
+    assert x["value"] == SUP and x["sure"] and "a closer look says the same" in x["why"]
+
+
+def test_nothing_is_looked_at_again_when_everything_is_sure():
+    from bahi.closer import spots
+    r = reading()
+    assert spots(r, check(r)) == []
+
+
+def test_total_of_the_whole_page_beats_one_line():
+    low = "Tax Type | Amount | CGST | SGST | Net Amt.\nGST 12% | 581.03 | 34.86 | 34.86 | 650.75\nGST 18% | 882.91 | 79.46 | 79.46 | 1041.83\nGrand Total | 1693.00"
+    b = check(reading(low=low, taxable_value="1463.94", cgst="114.32", sgst="114.32", grand_total="1693.00"))
+    assert b["fields"]["grand_total"]["value"] == "1693.00" and b["fields"]["taxable_value"]["value"] == "1463.94"

@@ -74,17 +74,19 @@ class Books:
         return self.taxable, self.half, self.igst, self.total
 
     seen: bool = False  # a direct answer or the amount in words names the same total
+    whole: bool = True  # set by the checker
+    rough: bool = False  # the taxable value looks like a rounded one
 
     def values(self):
         return dict(zip(MONEY, (self.taxable, self.half, self.half, self.igst, self.total)))
 
 
 class Bill:
-    def __init__(self, texts, answers=()):
-        """texts: the copied halves. answers: Patram's direct answers, as dictionaries of amounts."""
+    def __init__(self, texts, answers=(), again=()):
+        """texts: the copied halves. again: copies of a closer look at some parts. answers: Patram's direct answers, as dictionaries of amounts."""
         self.words = page_words("\n".join(texts))
-        self.answers = answers
-        self.index(numbers(texts))
+        self.answers, self.first = answers, len(texts)
+        self.index(numbers([*texts, *again]))
 
     def index(self, nums):
         self.nums, self.at = nums, {}
@@ -98,6 +100,11 @@ class Bill:
             for d in less:
                 if d < a * D("0.6") and self.close(a, d) and a - d not in self.at:
                     self.net[a - d] = (a, d)
+
+    def times(self, v):
+        """How often a number is printed. A closer look shows the same print again, so it is counted by itself."""
+        parts = [n.part for n in self.at.get(v, ())]
+        return max([sum(p < self.first for p in parts), *(parts.count(p) for p in set(parts) if p >= self.first)])
 
     def near(self, x, tol):
         return self.sorted[bisect_left(self.sorted, x - tol):bisect_right(self.sorted, x + tol)]
@@ -165,9 +172,9 @@ class Bill:
         for used, t, full in single + many:
             for g, d, how in self.totals(t + full):
                 self.add(found, used, t, full, g, d, how)
-        twice = [v for v in self.money if len(self.at[v]) > 1 or self.named(v, "cgst") or self.named(v, "sgst")]
+        twice = [v for v in self.money if self.times(v) > 1 or self.named(v, "cgst") or self.named(v, "sgst")]
         for c in twice:
-            for t in [v for v in self.money if c * 5 <= v <= c * 900 and (self.named(v, "taxable_value") or self.named(v, "grand_total") or len(self.at[v]) > 1)] + [v for v in self.net if c * 5 <= v <= c * 900]:
+            for t in [v for v in self.money if c * 5 <= v <= c * 900 and (self.named(v, "taxable_value") or self.named(v, "grand_total") or self.times(v) > 1)] + [v for v in self.net if c * 5 <= v <= c * 900]:
                 for g, d, how in self.totals(t + 2 * c):
                     self.add(found, [], t, 2 * c, g, d, how)
         for x in [v for v in self.sorted if self.named(v, "igst")]:
@@ -200,7 +207,7 @@ class Bill:
         if used:
             p += 3 if all(s[0] in RATES for s in used) else 1
             if any(s[1] == s[1].to_integral_value() and abs(s[1] * s[0] / 100 - s[3]) > CENT for s in used):
-                p -= 2  # a rounded taxable value: the exact one stands somewhere else
+                p, b.rough = p - 2, True  # a rounded taxable value: the exact one stands somewhere else
             say("tax fits " + " and ".join(f"{s[0]}% of {s[1]}" for s in used))
         tax = full if igst else half
         if tax in self.at:
@@ -208,7 +215,7 @@ class Bill:
             if self.named(tax, "igst" if igst else "cgst") or self.named(tax, "igst" if igst else "sgst"):
                 p += 2
                 say(f"{tax} is printed as {'IGST' if igst else 'CGST and SGST'}")
-            if not igst and len(self.at[tax]) > 1:
+            if not igst and self.times(tax) > 1:
                 p += 1
         elif full in self.at and self.named(full, "tax"):
             p += 1.5
@@ -249,7 +256,7 @@ class Bill:
                 if m in self.at or m <= 0:
                     continue
                 b = Bill.__new__(Bill)
-                b.words, b.answers = self.words, self.answers
+                b.words, b.answers, b.first = self.words, self.answers, self.first
                 b.index([Number(m, x.row, x.col, x.name, x.part, x.money) if x.value == n else x for x in self.nums])
                 for s in b.solutions()[:1]:
                     if m in s.key or any(m in (x[1], x[2]) for x in s.slabs):

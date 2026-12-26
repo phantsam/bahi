@@ -6,7 +6,7 @@ th,td{padding:.9mm 1.4mm;border-bottom:.3pt solid #cfc9bb;text-align:right}th:fi
 <p class="sub">Patram Innovision Hackathon, Track 4 (Built for Bharat). <i>Bahi</i> is the red account book of Indian shops.</p>
 
 <h2>The problem</h2>
-<p>India has about <a href="https://pib.gov.in/PressReleasePage.aspx?PRID=2279318">1.65 crore firms with a GST number</a>. A small chemist gets his bills on paper from two dozen suppliers, each with its own form. To get back the tax he paid,
+<p>India has about <a href="https://pib.gov.in/PressReleasePage.aspx?PRID=2279318">1.65 crore firms with a GST number</a>. A small chemist gets paper bills from two dozen suppliers, each with its own form. To claim back the tax on them,
 somebody types nine values from every bill, and the tax office only accepts them if the supplier reported the same ones. A wrong digit costs the credit or brings a notice. Reading tools that are
 right nine times out of ten do not help: somebody must still check everything, because nobody knows which value is the tenth.</p>
 
@@ -17,10 +17,11 @@ bills with another firm's GST number, and old tax rates. The result is an Excel 
 
 <h2>How it works</h2>
 <ol>
-<li><b>Patram reads, five times.</b> It answers the question for the nine values on the whole page and on each enlarged half, and it copies both halves as text.</li>
+<li><b>Patram reads five times.</b> It answers the question for the nine values on the whole page and on each enlarged half, and it copies both halves as text.</li>
 <li><b>The arithmetic decides about amounts.</b> Patram's copy of a bill is better than its answers. On the real bills the copy holds {{real.copies.copied_pct|0}}% of the printed values, the direct answer names {{real.copies.named_pct|0}}%; for the taxable value it is {{real.copies.by.taxable_value.copied_pct|0}}% against {{real.copies.by.taxable_value.named_pct|0}}%, because an answer often picks one line, one tax rate or an old balance.
 Bahi searches the copied numbers for the one set in which rate × taxable value = tax, all parts add up, and the rounded total is right. If a second set fits nearly as well, it asks. There is no template for any supplier.</li>
 <li><b>Numbers without arithmetic need witnesses.</b> GST numbers have a check digit. Bill numbers and dates must be read the same way several times, and a small classic OCR must see the same characters. It is a witness: a value goes into the books only if Patram read it.</li>
+<li><b>In doubt, Patram looks closer.</b> The spot is cut out, enlarged and read once more, as one more witness. Only then does Bahi ask the person.</li>
 <li><b>Fast on a small card.</b> We found no ready-made small version of Patram, so we converted its language part to 4 bits for the unchanged llama.cpp. The picture part stays in PyTorch. The small OCR's text is offered to Patram as a guess;
 Patram accepts or refuses every piece, so one step can write many.</li>
 </ol>

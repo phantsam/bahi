@@ -11,12 +11,12 @@ from decimal import Decimal
 
 ROOT = pathlib.Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT))
-from bahi.checker import FIELDS, MONEY  # noqa: E402
+from bahi.checker import FIELDS, MONEY, check  # noqa: E402
 from bahi.names import bare, copies_of, in_text, token  # noqa: E402
 from bahi.reply import to_dict  # noqa: E402
 from bahi.rules import page_numbers, parse_date  # noqa: E402
 from bench.first import checker as first  # noqa: E402
-from bench.score import readings, right, score, summary  # noqa: E402
+from bench.score import readings, right, score, score_all, side_by_side, summary  # noqa: E402
 from evaluate import AIM, MARKS, OWN, SETS, as_a_shop, labels_of, share  # noqa: E402
 
 
@@ -67,7 +67,7 @@ def in_copies(rows, labels):
 
 
 def seconds(rows):
-    t = sorted(r["sec"]["all"] for r in rows)
+    t = sorted(r["sec"]["all"] + r.get("closer_sec", 0) for r in rows)
     return {"middle": statistics.median(t), "mean": statistics.fmean(t), "longest": t[-1], "slow_tenth": t[int(len(t) * 0.9)], "pages_per_minute": 60 / statistics.fmean(t)}
 
 
@@ -78,14 +78,14 @@ def main():
         if not path.exists() or len(rows := readings(path)) < len(labels := labels_of(name)):
             print("not complete yet:", name)
             continue
-        scored, before = score(rows, labels), score(rows, labels, check=first.check)
+        scored, before = score_all({"2": (rows, labels, check), "1": (rows, labels, first.check)}).values()
         r = out["sets"][name] = {**numbers(scored), "first": numbers(before), "certain": by_certainty(rows, labels), "copies": in_copies(rows, labels), "seconds": seconds(rows), "fields": {f: summary(scored, [f]) for f in FIELDS}}
         if name in MARKS:
             taken, wrong, free = MARKS[name]
             for x in (r, r["first"]):
                 x["marks"] = [["taken", taken, x["taken_pct"], x["taken_pct"] >= taken], ["wrong", wrong, x["wrong_pct"], x["wrong_pct"] <= wrong], ["free", free, x["free_pct"], x["free_pct"] >= free]]
         if name in ("new", "real"):
-            r["shop"], r["first"]["shop"] = numbers(as_a_shop(rows, labels)), numbers(as_a_shop(rows, labels, first.check))
+            r["shop"], r["first"]["shop"] = map(numbers, side_by_side([(as_a_shop, rows, labels, c) for c in (check, first.check)]))
             out["own"] = OWN
         if name == "attacks":
             meta = {x["id"]: x for x in map(json.loads, open(ROOT / "bench/public/attacks.jsonl", encoding="utf-8"))}

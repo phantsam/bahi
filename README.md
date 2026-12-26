@@ -19,7 +19,7 @@ Locked test sets: the program, the labels and the pass marks were fixed ([PLAN.m
 
 | What you want to see | How | Needs |
 |---|---|---|
-| Every number above, from the saved replies of Patram | `python evaluate.py` | Python 3.11 or newer, about ten seconds |
+| Every number above, from the saved replies of Patram | `python evaluate.py` | Python 3.11 or newer, about a minute |
 | The program with made-up bills | `python -m bahi.server --demo` | the same |
 | **Your own bills** | `python tools/setup_model.py --home models`, then `python -m bahi.server` | NVIDIA card with 8 GB, 40 GB of disk while it sets up, a Hugging Face sign-in that has accepted the terms of Patram 1.5 |
 | The locked sets read again by Patram | `python tools/get_bills.py`, then `python evaluate.py --read all --runs again` | the same card, about two hours |
@@ -43,8 +43,9 @@ It also finds the same bill photographed twice, bills with another firm's GST nu
 ## How it works
 
 ```
-photo -> straighten, cut into two halves -> Patram 1.5: five answers -> arithmetic of the bill -> taken | question -> register
-                                            small OCR: second witness ->
+photo -> straighten, cut into two halves -> Patram 1.5: five answers -> arithmetic, check digits -> taken -> register
+                                            small OCR: second witness         |                     ^
+                                                                              doubt -> closer look -> question
 ```
 
 - **Patram does the reading.** It copies both halves of the page as text and answers the question for the nine values three times: on the whole page and on each half. <!-- why -->
@@ -52,6 +53,7 @@ photo -> straighten, cut into two halves -> Patram 1.5: five answers -> arithmet
   A direct answer often picks the wrong amount: a line total, an old balance, the tax of one rate.
 - **The bill proves itself.** `bahi/books.py` searches all numbers that Patram copied for the one set in which rate × taxable value = tax, the parts add up, and the rounded total is right. A value counts as proven only if no other set fits nearly as well, if the total is named for the whole page, and if the second witness sees no other digit where the arithmetic cannot tell.
 - **Names and numbers have no arithmetic.** GST numbers carry a check digit. Bill numbers and dates must be read the same way several times, and a small classic OCR (15 MB, on the processor) must see the same characters. A number behind "phone" or "licence" is no bill number, and a supplier's GST number on the buyer's side of the bill is asked. The second witness never fills in a value. Where it sees another digit, its reading is offered as a choice.
+- **In doubt, Patram looks closer.** The spot is cut out, enlarged and read once more. This is one more witness, under the same rules.
 - **Everything else becomes a question.**
 
 | File | Job |
@@ -59,6 +61,7 @@ photo -> straighten, cut into two halves -> Patram 1.5: five answers -> arithmet
 | `bahi/engine.py`, `eyes.py` | Patram: language part in unchanged llama.cpp (4 bits), vision part in PyTorch (16 bits) |
 | `bahi/views.py`, `reader.py`, `second.py` | straightening, halves, the five questions, the second witness |
 | `bahi/books.py`, `names.py`, `checker.py` | proof of amounts, of names and numbers, and the decision |
+| `bahi/closer.py` | the closer look at a doubtful spot |
 | `bahi/register.py`, `match.py`, `portal.py` | register, comparison with GSTR-2B |
 | `bahi/shop.py`, `server.py`, `web/` | the program on the screen, English and Hindi |
 

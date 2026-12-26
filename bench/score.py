@@ -1,6 +1,8 @@
 """Compares checked bills with labels. Used for the learning bills and for the locked ones."""
 import json
+import os
 import pathlib
+from concurrent.futures import ProcessPoolExecutor
 from decimal import Decimal
 
 from bahi.checker import FIELDS, check
@@ -50,7 +52,11 @@ def public_labels(path, ids=None):
 
 
 def readings(path):
-    return [json.loads(x) for x in open(path, encoding="utf-8")]
+    """The saved replies of Patram. The closer looks stand in a file of their own; only version 2 uses them."""
+    path = pathlib.Path(path)
+    more = path.parent / "closer" / path.name
+    closer = {r["id"]: r for r in map(json.loads, open(more, encoding="utf-8"))} if more.exists() else {}
+    return [r | ({"closer": closer[r["id"]]["closer"], "closer_sec": closer[r["id"]]["sec"]} if r["id"] in closer else {}) for r in map(json.loads, open(path, encoding="utf-8"))]
 
 
 def score(rows, labels, own=None, check=check):
@@ -62,6 +68,26 @@ def score(rows, labels, own=None, check=check):
         got, want = check(row, own), labels[row["id"]]
         first = to_dict(row["asks"]["page_fields"]["reply"]) if "page_fields" in row["asks"] else {}
         out[row["id"]] = {f: (right(f, got["fields"][f]["value"], want[f]), got["fields"][f]["sure"], got["fields"][f]["value"], want[f], right(f, first.get(f), want[f])) for f in FIELDS}
+    return out
+
+
+def job(a):
+    how, *rest = a
+    return how(*rest)
+
+
+def side_by_side(jobs):
+    """Runs (function, argument, ...) on all cores and gives the results in the same order."""
+    with ProcessPoolExecutor(max(1, min(12, os.cpu_count() - 2))) as pool:
+        return list(pool.map(job, jobs))
+
+
+def score_all(sets):
+    """sets: {key: (rows, labels, check)} -> {key: result of score}. The bills are dealt out in small parts."""
+    parts = [(k, (score, rows[i:i + 8], labels, None, check)) for k, (rows, labels, check) in sets.items() for i in range(0, len(rows), 8)]
+    out = {k: {} for k in sets}
+    for (k, _), got in zip(parts, side_by_side([j for _, j in parts])):
+        out[k].update(got)
     return out
 
 
