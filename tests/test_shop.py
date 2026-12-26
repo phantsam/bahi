@@ -14,7 +14,7 @@ from bahi import portal
 from bahi.checker import FIELDS, check
 from bahi.match import match, plain
 from bahi.register import Register
-from bahi.server import Shop, serve
+from bahi.server import Problem, Shop, serve
 from bahi.sheet_in import read_xlsx
 from bahi.sheet_out import write_csv, write_xlsx
 from tests.test_checker import BUY, SUP, TOP, reading
@@ -165,3 +165,16 @@ def test_other_sites_are_refused(web):
 
 def test_every_reason_has_its_field_order():
     assert FIELDS == ("supplier_gstin", "buyer_gstin", "invoice_no", "invoice_date", "taxable_value", "cgst", "sgst", "igst", "grand_total")
+
+
+def test_pdf_becomes_one_bill_per_page(tmp_path):
+    pytest.importorskip("pypdfium2")
+    shop = Shop(tmp_path, None)
+    pages = [Image.new("RGB", (600, 800), c) for c in ("white", "ivory")]
+    pages[0].save(tmp_path / "two.pdf", save_all=True, append_images=pages[1:], resolution=100)
+    shop.take("two.pdf", (tmp_path / "two.pdf").read_bytes())
+    waiting = [shop.waiting.get_nowait() for _ in range(shop.waiting.qsize())]
+    assert [name for _, name in waiting] == ["two.pdf, page 1", "two.pdf, page 2"]
+    assert all(Image.open(path).size == (1200, 1600) for path, _ in waiting)
+    with pytest.raises(Problem, match="could not be opened"):
+        shop.take("bad.pdf", b"this is no pdf")

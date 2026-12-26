@@ -1,0 +1,52 @@
+[why]
+A chemist gets his goods from two dozen suppliers, and every supplier prints a different bill.
+To get his tax back, he types nine values from each one. A wrong digit can cost him the credit.
+A reader that is usually right does not help. He would still have to check everything.
+
+[live]
+This is Bahi, on an ordinary laptop with an 8 GB graphics card. No cloud.
+He drops a photo of a bill, and Patram 1.5 starts to read. You see it in real time.
+It reads the whole page and two enlarged halves, and copies all the text.
+And done.
+
+[proof]
+Now the bill has to prove its own numbers.
+Rate times value gives the tax, the parts add up, and the total is right. No other set of numbers fits.
+So these values go into the books without a question.
+
+[ask]
+Here a punch hole goes through the supplier's GST number.
+Bahi does not guess. It shows the place, gives the reason, and offers the number from earlier bills.
+One click, and the bill is settled.
+
+[other]
+This bill carries another firm's GST number. There would be no tax credit for it.
+The value itself is right, so he confirms it, and asks the supplier for a new bill.
+
+[books]
+The purchase register is ready for Excel, with the tax for every rate.
+The bill that was photographed twice is counted once.
+
+[credit]
+Then he loads the GSTR-2B file from the tax portal.
+Bahi shows which suppliers did not report his bill, and how much credit is at risk.
+And it writes the message to the supplier.
+
+[hindi]
+The whole screen also works in Hindi.
+
+[results]
+RESULTS1
+RESULTS2
+RESULTS3
+
+[speed]
+SPEED1
+SPEED2
+
+[limits]
+LIMITS1
+
+[end]
+Every reply of Patram is saved, so one command prints every number without a graphics card.
+Bahi. It proves a value, or it asks.

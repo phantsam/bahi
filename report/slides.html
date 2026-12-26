@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Bahi: purchase bills into the books, checked</title>
+<style>@page{size:1280px 720px;margin:0}*{box-sizing:border-box}body{margin:0;font:27px/1.42 'Segoe UI',Arial,sans-serif;color:#1d1b16}
+section{width:1280px;height:720px;padding:48px 60px 44px 84px;background:#fff;page-break-after:always;position:relative;display:flex;flex-direction:column;overflow:hidden}
+section::before{content:"";position:absolute;inset:0 auto 0 0;width:24px;background:#a31f1f}section::after{content:"";position:absolute;inset:0 auto 0 11px;border-left:3px dashed #e9c9a0}
+section:last-child{page-break-after:auto}h1{font-size:41px;line-height:1.18;margin:0 0 26px;letter-spacing:-.01em}p{margin:0 0 14px}ul,ol{margin:0;padding-left:26px}li{margin:0 0 11px}
+.two{display:grid;grid-template-columns:.82fr 1.18fr;gap:42px;flex:1;min-height:0;align-items:center}.even{grid-template-columns:1fr 1fr}img{max-width:100%;max-height:100%;border:1px solid #d9d4c8;border-radius:6px;display:block}
+table{border-collapse:collapse;width:100%;font-size:22px;font-variant-numeric:tabular-nums}th,td{padding:9px 9px;border-bottom:1px solid #d9d4c8;text-align:right}th:first-child,td:first-child{text-align:left}th{font-weight:600;color:#5d5850;font-size:18px;vertical-align:bottom}
+.small{font-size:20px;color:#5d5850}.big{font-size:84px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.ok{color:#1d7a46}.no{color:#a31f1f}code{font:23px Consolas,monospace;background:#f3efe6;padding:2px 8px;border-radius:4px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin:0 0 26px}.nums p{margin:8px 0 0}.pair{display:grid;grid-template-columns:auto 1fr;gap:10px 26px;align-items:baseline}.pair b{font:600 25px Consolas,monospace}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:26px}.flow div{border:1px solid #d9d4c8;border-radius:8px;padding:18px 18px 8px;font-size:22px;line-height:1.35}.flow b{display:block;font-size:25px;margin-bottom:6px}.foot{position:absolute;right:60px;bottom:16px;font-size:14px;color:#5d5850}
+ul.marks{font-size:22px;columns:1}</style>
+
+<section><h1 style="font-size:58px;margin-top:26px">Bahi <span style="font-weight:400">बही</span></h1><div class="two"><div><p style="font-size:33px;line-height:1.3">Purchase bills into the books, checked.</p>
+<p>Patram 1.5 reads a shop's bills on the shop's own laptop. Bahi asks only about the values it cannot prove.</p><p class="small">Patram Innovision Hackathon, Track 4: Built for Bharat</p></div><div>IMG(question)</div></div></section>
+
+<section><h1>A chemist types nine values from every bill, and one wrong digit can cost the tax credit</h1><div class="two"><div><ul>
+<li>Two dozen suppliers, each with its own printed form</li><li>The tax office gives credit only if the supplier reported the same bill</li>
+<li>A reader that is right nine times out of ten saves no work: nobody knows which value is the tenth</li></ul><p class="small">India has about 1.65 crore firms with a GST number (Press Information Bureau, 2026).</p></div><div>BILL(04-ashwini)</div></div></section>
+
+<section><h1>Patram copies a bill almost perfectly, but asked directly it often gives the wrong value</h1><div class="two even"><div><p><b>GST number on the bill of Ashwini Surgicals</b></p>
+<div class="pair"><span>Printed</span><b>27ZZAFA1357D1ZW</b><span>Patram's answer</span><b class="no">27ZZFAA1357D1ZW</b><span>Bahi</span><b class="ok">27ZZAFA1357D1ZW</b></div>
+<p class="small" style="margin-top:14px">The check digit refuses the first answer. The copy of the page has the right one.</p></div>
+<div><p><b>Taxable value on the bill of Rewa Health Care</b></p><div class="pair"><span>Printed</span><b>5858.80</b><span>Patram, upper half</span><b class="no">1680.04</b><span>Bahi</span><b class="ok">5858.80</b></div>
+<p class="small" style="margin-top:14px">1680.04 is one line of the bill. Only 5858.80 fits the taxes and the total.</p></div></div></section>
+
+<section><h1>So Patram reads five times, and the bill proves its own numbers</h1><div class="flow"><div><b>1. Read</b><p>Whole page and two enlarged halves: three answers, two full copies.</p></div>
+<div><b>2. Prove</b><p>Rate × value = tax. Parts add up. The rounded total is right.</p></div><div><b>3. Compare</b><p>GST numbers, bill number, date: check digit, same reading several times, second witness.</p></div>
+<div><b>4. Take or ask</b><p>Does another set of numbers fit nearly as well? Then a person decides.</p></div></div>
+<ul><li>No template for any supplier</li><li>Every value comes from Patram. A small classic OCR is only a witness</li><li>Bahi never changes a value because the tax portal says something else</li></ul></section>
+
+<section><h1>Only the doubtful value is asked, with the reason and the likely answer</h1><div style="flex:1;min-height:0;display:flex;justify-content:center">IMG(question)</div></section>
+
+<section><h1>Then Bahi compares with the tax portal and shows which credit is at risk</h1><div style="flex:1;min-height:0;display:flex;justify-content:center">IMG(credit)</div></section>
+
+<section><h1>TITLE</h1>RESULTS<p class="small" style="margin-top:16px">Program, labels and pass marks were fixed in the git history before Patram read these pages. <code style="font-size:18px">python evaluate.py</code> prints every number without a graphics card.</p></section>
+
+<section><h1>SPEEDTITLE</h1>SPEED</section>
+
+<section><h1>Where it fails, and what we did not test</h1>LIMITS</section>
+
+<section><h1>Try it</h1><div class="two"><div><p><b>Demo with made-up bills</b><br><code>python -m bahi.server --demo</code></p><p><b>Your own bills</b>, NVIDIA card with 8 GB<br><code>python tools/setup_model.py</code><br><code>python -m bahi.server</code></p>
+<p><b>Every number</b>, no graphics card<br><code>python evaluate.py</code></p><p class="small">Screen in English and Hindi. Nothing leaves the computer.</p></div><div>IMG(hindi)</div></div></section>
+</html>

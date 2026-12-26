@@ -1,0 +1,82 @@
+# Bahi (बही): purchase bills into the books, checked
+
+Bahi reads the purchase bills of a small shop with **Patram 1.5** on the shop's own laptop, writes the purchase register for the GST return, and asks a person only where it is not sure. Nothing leaves the computer.
+
+Entry for Track 4, *Built for Bharat*, of the Patram Innovision Hackathon.
+
+![The screen of Bahi: the list of bills, the bill, and the one value that needs a look](docs/shot.jpg)
+
+## Results
+
+Locked test sets: the program, the labels and the pass marks were fixed ([PLAN.md](PLAN.md), git tag `frozen`) before Patram read a page of them.
+
+<!-- results -->
+<!-- end of results -->
+
+*Taken* means that Bahi writes the value into the register without asking. *Plain Patram* is the same model, asked once for all nine values, everything believed.
+
+## For judges
+
+| What you want to see | How | Needs |
+|---|---|---|
+| Every number above, from the saved replies of Patram | `python evaluate.py` | Python 3.11 or newer, about ten seconds |
+| The program with made-up bills | `python -m bahi.server --demo` | the same |
+| **Your own bills** | `python tools/setup_model.py --home models`, then `python -m bahi.server` | NVIDIA card with 8 GB, 40 GB of disk while it sets up, a Hugging Face sign-in that has accepted the terms of Patram 1.5 |
+| The locked sets read again by Patram | `python tools/get_bills.py`, then `python evaluate.py --read all --runs again` | the same card, about two hours |
+
+```
+git clone <this repository> bahi && cd bahi
+pip install -r requirements.txt            # scoring, demo, tests
+pip install -r requirements-gpu.txt        # only to read new bills
+python -m pytest -q
+```
+
+## What it does
+
+1. Drop photos, scans or PDF files of purchase bills.
+2. Patram reads each bill. Bahi takes the values that the bill itself proves, and marks the others. You see the exact spot on the bill, the reason for the doubt and the likely values. Enter confirms.
+3. Download the purchase register as Excel or CSV, with tax per rate and a sum per month.
+4. Load the GSTR-2B file of the GST portal. Bahi shows which suppliers did not report your bill, where the values differ, and how much tax credit is at risk, and writes the message to the supplier.
+
+It also finds the same bill photographed twice, bills with another firm's GST number, bills without one, and old tax rates on bills after 22 September 2025. It never changes a value because the portal or an earlier bill says something else. It only asks.
+
+## How it works
+
+```
+photo -> straighten, cut into two halves -> Patram 1.5: five answers -> arithmetic of the bill -> taken | question -> register
+                                            small OCR: second witness ->
+```
+
+- **Patram does the reading.** It copies both halves of the page as text and answers the question for the nine values three times: on the whole page and on each half. Its copies are nearly perfect. Its direct answers often pick the wrong amount: a line total, an old balance, the tax of one rate.
+- **The bill proves itself.** `bahi/books.py` searches all numbers that Patram copied for the one set in which rate × taxable value = tax, the parts add up, and the rounded total is right. A value counts as proven only if no other set fits nearly as well.
+- **Names and numbers have no arithmetic.** GST numbers carry a check digit. Bill numbers and dates must be read the same way several times, and a small classic OCR (15 MB, on the processor) must see the same characters. It is a witness only and never supplies a value.
+- **Everything else becomes a question.**
+
+| File | Job |
+|---|---|
+| `bahi/engine.py`, `eyes.py` | Patram: language part in unchanged llama.cpp (4 bits), vision part in PyTorch (16 bits) |
+| `bahi/views.py`, `reader.py`, `second.py` | straightening, halves, the five questions, the second witness |
+| `bahi/books.py`, `names.py`, `checker.py` | proof of amounts, of names and numbers, and the decision |
+| `bahi/register.py`, `match.py`, `portal.py` | register, comparison with GSTR-2B |
+| `bahi/shop.py`, `server.py`, `web/` | the program on the screen, English and Hindi |
+
+## Speed
+
+The language part of Patram runs in the official llama.cpp build, which does not know Patram's vision part. So Bahi computes the picture in PyTorch and hands the result over. While Patram copies the page, the small OCR's text is offered as a guess of what comes next. Patram accepts or refuses every piece of it, so one step can write many pieces at once.
+
+<!-- speed -->
+<!-- end of speed -->
+
+## Limits
+
+- The real test bills come from one pharmacy and about 25 suppliers, many of them also among the bills we learned from. For new kinds of forms, expect more questions.
+- The labels of the real bills were made by a model that looked at each picture, with a script checking the sums. No person has checked them a second time (`bench/real/README.md`).
+- Handwritten bills were not tested.
+- The GSTR-2B comparison was built from the published file format and tested with made-up files, not with a real file of the portal.
+- Bahi does not decide whether a purchase may be claimed at all, for example for own use.
+
+## Data and licences
+
+Real bills: [Indian pharmacy invoices](https://huggingface.co/datasets/rajdeepsingh67/indian-pharmacy-invoices), CC BY 4.0. Benchmark: [Indian GST invoices](https://huggingface.co/datasets/Divya52/indian-gst-invoices), CC BY 4.0. The pictures are not copied here; `tools/get_bills.py` fetches them. In the saved replies of Patram, phone, account and e-mail details are blanked. All bills in `demo/` are made up, with GST numbers that belong to nobody.
+
+Model: [Patram 1.5 7B](https://huggingface.co/bharatgenai/Patram1.5-7B) by BharatGen, Apache 2.0. Engine: [llama.cpp](https://github.com/ggml-org/llama.cpp), MIT. Second witness: PP-OCRv4 through RapidOCR, Apache 2.0. The code of Bahi: MIT.

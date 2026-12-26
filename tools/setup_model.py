@@ -1,6 +1,7 @@
 """Gets everything that Bahi needs to read bills by itself: Patram 1.5, the official llama.cpp build, and Patram's smaller copy.
 
 python tools/setup_model.py --home models        needs about 40 GB of free disk while it works, 6 GB afterwards with --tidy
+Patram 1.5 asks for a Hugging Face sign-in: accept its terms on huggingface.co/bharatgenai/Patram1.5-7B, then run  hf auth login.
 Then set BAHI_HOME to that folder. Every step is skipped when its result is there already.
 """
 import argparse

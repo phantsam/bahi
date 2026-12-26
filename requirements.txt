@@ -1,0 +1,5 @@
+# Scoring, web page with saved readings, tests. No graphics card needed.
+pillow>=11
+numpy>=1.26
+pytest
+pypdfium2==5.16.0

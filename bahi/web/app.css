@@ -92,6 +92,7 @@ table { width: 100%; border-collapse: collapse; background: var(--page); border:
 th, td { padding: 8px 11px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 th { font-weight: 600; font-size: 13px; color: var(--soft); background: #faf9f6; white-space: nowrap; }
 td.n, th.n { text-align: right; white-space: nowrap; }
+.whole { white-space: nowrap; display: inline-block; margin-right: 4px; }
 small.under { display: block; color: var(--soft); font-size: 12.5px; }
 td.day { white-space: nowrap; }
 td.ask { background: var(--ask); }

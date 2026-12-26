@@ -61,7 +61,7 @@ async function refresh(force) {
 async function checkView() {
   $("#list").replaceChildren(...state.bills.map(b => el("li", {}, el("button", { "aria-current": bill?.id === b.id, onclick: () => openBill(b.id) },
     el("b", {}, b.name || b.supplier_gstin || b.file), el("span", { class: "amount" }, rupees(b.grand_total)),
-    el("small", {}, [b.invoice_no, b.invoice_date].filter(Boolean).join(" · ")), stateTag(b)))));
+    el("small", {}, [b.invoice_no, b.invoice_date].filter(Boolean).map((x, i) => el("span", { class: "whole" }, (i ? "· " : "") + x + " "))), stateTag(b)))));
   if (!bill || !state.bills.some(b => b.id === bill.id)) {
     const first = state.bills.find(b => b.state === "check") || state.bills[0];
     if (first) return openBill(first.id);
@@ -85,7 +85,7 @@ function drawValues() {
   const open = FIELDS.filter(f => !bill.fields[f].sure);
   $("#values").replaceChildren(
     el("header", {}, el("h2", {}, open.length ? t("ask", open.length) : t("all_ready")), el("small", {}, bill.file, bill.read_sec ? ` · ${t("secs", Math.round(bill.read_sec))}` : "")),
-    ...copyNote(), ...bill.notes.map(noteBox), ...FIELDS.map(fieldBox),
+    ...copyNote(), ...bill.notes.filter(n => n.kind !== "no_supplier_gstin" || bill.fields.supplier_gstin.sure).map(noteBox), ...FIELDS.map(fieldBox),
     el("footer", {}, el("button", { class: "quiet", onclick: removeBill }, t("remove")),
       open.length ? el("button", { onclick: confirmAll }, t("confirm_all")) : state.bills.some(b => b.state === "check" && b.id !== bill.id) ? el("button", { class: "main", onclick: nextBill }, t("next")) : null));
   drawMark();
@@ -107,7 +107,7 @@ function fieldBox(f) {
   const x = bill.fields[f], here = f === now;
   const box = el("div", { class: `field${x.sure ? "" : " open"}${here ? " now" : ""}` },
     el("button", { "aria-expanded": here, onclick: () => { now = here ? null : f; drawValues(); } },
-      el("span", { class: "name" }, t(f)), el("span", { class: "value" + (f.endsWith("gstin") || f === "invoice_no" ? " code" : "") }, x.value == null && !x.sure ? t("unread") : show(f, x.value)),
+      el("span", { class: "name" }, t(f)), el("span", { class: "value" + (x.value != null && (f.endsWith("gstin") || f === "invoice_no") ? " code" : "") }, x.value == null && !x.sure ? t("unread") : show(f, x.value)),
       el("span", { class: "state" }, x.sure ? "✓" : "?")));
   if (!here) return box;
   const input = el("input", { value: x.value ?? "", "aria-label": t(f), spellcheck: "false", autocomplete: "off", inputmode: MONEY.has(f) ? "decimal" : "text", class: f.endsWith("gstin") ? "code" : "" });

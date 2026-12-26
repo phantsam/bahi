@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Bahi: purchase bills into the books, checked</title>
+<style>@page{size:A4;margin:12mm 15mm}body{font:9.5pt/1.36 'Segoe UI',Arial,sans-serif;color:#1d1b16;margin:0}h1{font-size:19pt;margin:0 0 1mm}h2{font-size:11.5pt;margin:3.2mm 0 1mm;color:#a31f1f}
+p{margin:0 0 1.7mm}ol,ul{margin:0 0 1.7mm;padding-left:5mm}li{margin:0 0 .6mm}table{border-collapse:collapse;width:100%;margin:1mm 0 2mm;font-size:8.7pt;font-variant-numeric:tabular-nums}
+th,td{padding:.9mm 1.4mm;border-bottom:.3pt solid #cfc9bb;text-align:right}th:first-child,td:first-child{text-align:left}th{font-weight:600;color:#5d5850}.sub{color:#5d5850}a{color:#a31f1f}</style>
+<h1>Bahi (बही): purchase bills into the books, checked</h1>
+<p class="sub">Patram Innovision Hackathon, Track 4 (Built for Bharat). <i>Bahi</i> is the red account book of Indian shops.</p>
+
+<h2>The problem</h2>
+<p>India has about <a href="https://pib.gov.in/PressReleasePage.aspx?PRID=2279318">1.65 crore firms with a GST number</a>. A small chemist gets his bills on paper from two dozen suppliers, each with its own form. To get back the tax he paid,
+somebody types nine values from every bill, and the tax office only accepts them if the supplier reported the same ones. A wrong digit costs the credit or brings a notice. Reading tools that are
+right nine times out of ten do not help: somebody must still check everything, because nobody knows which value is the tenth.</p>
+
+<h2>What Bahi does</h2>
+<p>The shopkeeper drops photos, scans or PDF files. Patram 1.5 reads them on the shop's own laptop. Bahi writes the values that the bill itself proves into the purchase register and asks about the others, with the spot on the bill,
+the reason and the likely values. Then it compares the register with the GSTR-2B file of the tax portal, shows which credit is at risk, and writes the message to the supplier. It finds bills that were photographed twice,
+bills with another firm's GST number, and old tax rates. The result is an Excel file. English and Hindi. Nothing leaves the computer.</p>
+
+<h2>How it works</h2>
+<ol>
+<li><b>Patram reads, five times.</b> It answers the question for the nine values on the whole page and on each enlarged half, and it copies both halves as text.</li>
+<li><b>The arithmetic decides about amounts.</b> Patram's copy of a page is nearly perfect, but its direct answers often pick the wrong amount: one line, one tax rate, an old balance. Bahi searches the copied numbers for the one set
+in which rate × taxable value = tax, all parts add up, and the rounded total is right. If a second set fits nearly as well, it asks. There is no template for any supplier.</li>
+<li><b>Numbers without arithmetic need witnesses.</b> GST numbers have a check digit. Bill numbers and dates must be read the same way several times, and a small classic OCR must see the same characters. It is a witness only: every value comes from Patram.</li>
+<li><b>Fast on a small card.</b> We found no ready-made small version of Patram, so we converted its language part to 4 bits for the unchanged llama.cpp. The picture part stays in PyTorch. The small OCR's text is offered to Patram as a guess;
+Patram accepts or refuses every piece, so one step can write many.</li>
+</ol>
+
+<h2>Results on locked test sets</h2>
+<p>Program, labels and pass marks were fixed in the git history before Patram read any of these pages. <i>Taken</i>: written into the register without a question. <i>Plain Patram</i>: the same model asked once, everything believed.</p>
+RESULTS
+MARKS
+FINDINGS
+
+<h2>Speed, cost and compression</h2>
+SPEED
+
+<h2>Honest limits</h2>
+LIMITS
+</html>

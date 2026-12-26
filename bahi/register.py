@@ -204,7 +204,7 @@ class Register:
             if not supplier["sure"]:  # somebody has to say it: offer the usual suppliers
                 same = [g for g, n in self.names().items() if n == (bill.get("name") or "").upper() and g in self.suppliers()]
                 supplier["why"] += [f"earlier bills of {bill['name']} carry {g}" for g in same[:1]]
-                supplier["choices"] = [g for g in dict.fromkeys(same + supplier["choices"] + self.suppliers()) if g != supplier["value"]][:4]
+                supplier["choices"] = [g for g in dict.fromkeys(same + supplier["choices"] + ([] if same else self.suppliers())) if g != supplier["value"]][:4]
             self.data["bills"].append(bill)
             self._save()
             return bill
