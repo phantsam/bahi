@@ -58,7 +58,7 @@ It also finds the same bill photographed twice, bills with another firm's GST nu
 ## How it works
 
 ```
-photo -> straighten, cut into two halves -> Patram 1.5: five answers -> arithmetic, check digits -> taken -> register
+photo -> upright, cut into two halves     -> Patram 1.5: five answers -> arithmetic, check digits -> taken -> register
                                             small OCR: second witness         |                     ^
                                                                               doubt -> closer look -> question
 ```
@@ -68,14 +68,14 @@ photo -> straighten, cut into two halves -> Patram 1.5: five answers -> arithmet
 <!-- end of why -->
   A direct answer often picks the wrong amount: a line total, an old balance, the tax of one rate.
 - **The bill proves itself.** `bahi/books.py` searches all numbers that Patram copied for the one set in which rate × taxable value = tax, the parts add up, and the rounded total is right. A value counts as proven only if no other set fits nearly as well, if the total is named for the whole page, and if the second witness sees no other digit where the arithmetic cannot tell.
-- **Names and numbers have no arithmetic.** GST numbers carry a check digit. Bill numbers and dates must be read the same way several times, and a small classic OCR (15 MB, on the processor) must see the same characters. A number behind "phone" or "licence" is no bill number, and a supplier's GST number on the buyer's side of the bill is asked. The second witness never fills in a value. Where it sees another digit, its reading is offered as a choice.
-- **In doubt, Patram looks closer.** The spot is cut out, enlarged and read once more. This is one more witness, under the same rules.
+- **Names and numbers have no arithmetic.** GST numbers carry a check digit. Bill numbers and dates must be read the same way several times, and a small classic OCR (15 MB, on the processor) must see the same characters. If one reading of a bill number is longer than another, or the readings do not agree whose GST number it is, Bahi asks. A number behind "phone" or "licence" is no bill number, and a supplier's GST number on the buyer's side of the bill is asked. The second witness never fills in a value. Where it sees another digit, its reading is offered as a choice.
+- **In doubt, Patram looks closer.** The spot is cut out, enlarged and read once more, by Patram and by the small OCR. This is one more witness, under the same rules.
 - **Everything else becomes a question.**
 
 | File | Job |
 |---|---|
 | `bahi/engine.py`, `eyes.py` | Patram: language part in unchanged llama.cpp (4 bits), vision part in PyTorch (16 bits) |
-| `bahi/views.py`, `reader.py`, `second.py` | straightening, halves, the five questions, the second witness |
+| `bahi/views.py`, `reader.py`, `second.py` | turning the page upright, halves, the five questions, the second witness |
 | `bahi/books.py`, `names.py`, `checker.py` | proof of amounts, of names and numbers, and the decision |
 | `bahi/closer.py` | the closer look at a doubtful spot |
 | `bahi/register.py`, `match.py`, `portal.py` | register, comparison with GSTR-2B |

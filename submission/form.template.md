@@ -18,7 +18,7 @@ Track 4: Built for Bharat
 
 **Why it works.** Patram's copy of a bill is better than its answers: on the real bills the copy holds {{real.copies.copied_pct|0}}% of the printed values, the direct answer names {{real.copies.named_pct|0}}%. So Patram reads five times, looks closer where something is in doubt, and Bahi searches the copied numbers for the one set in which rate × value = tax, the parts add up and the rounded total is right. GST numbers have a check digit; bill numbers and dates must be read the same way several times. There is no template for any supplier.
 
-**Results on locked test sets**, fixed before Patram read a page of them. The first version missed its mark for wrong values on the real bills, so there is a version 2, frozen before any other score was seen:
+**Results on locked test sets**, fixed before Patram read a page of them. Versions 1 and 2 missed the mark for wrong values (at most 0.5%) on their real bills. Each time we froze a new version and gave it bills that it had never seen. The old scores stay:
 
 RESULTLINES
 

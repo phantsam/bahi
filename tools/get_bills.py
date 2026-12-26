@@ -1,9 +1,9 @@
 """Fetches the public bills from the place where they were published and lays them out as data/test and data/learn.
 
-python tools/get_bills.py        503 pages, no extra package needed
+python tools/get_bills.py        573 pages, no extra package needed
 
 Real bills:  huggingface.co/datasets/rajdeepsingh67/indian-pharmacy-invoices, CC BY 4.0
-New bills:   kaggle.com/datasets/dhruvasingh/medical-bills-dataset, MIT (60 of its pictures, listed in bench/new/pages.tsv)
+New bills:   kaggle.com/datasets/dhruvasingh/medical-bills-dataset, MIT (130 of its pictures, listed in bench/new/pages.tsv and bench/last/pages.tsv)
 GST bills:   huggingface.co/datasets/Divya52/indian-gst-invoices, CC BY 4.0
 All as we used them: the two on Hugging Face at a fixed version, the ones on Kaggle checked by fingerprint. The pictures are not part of this repository, because the real ones show phone and account numbers of the suppliers.
 """
@@ -32,9 +32,10 @@ def pages():
     ids = [x.split("\t")[0] for x in (ROOT / "bench/real/labels.tsv").read_text(encoding="utf-8").splitlines()[1:]]
     out = [(REAL + f"{i}.jpg", f"test/real/{i}.jpg") for i in ids]
     out += [(REAL + f"{r['id']}.jpg", f"learn/real/{r['id']}.jpg") for r in rows("runs/learn_real.jsonl")]
-    for i, file, sha in (x.split("\t") for x in (ROOT / "bench/new/pages.tsv").read_text(encoding="utf-8").splitlines()[1:]):
-        out.append((NEW + urllib.parse.quote(f"archived/train/images/{file}", safe=""), f"test/new/{i}.jpg"))
-        PRINTS[f"test/new/{i}.jpg"] = sha
+    for part in ("new", "last"):
+        for i, file, sha in (x.split("\t") for x in (ROOT / f"bench/{part}/pages.tsv").read_text(encoding="utf-8").splitlines()[1:]):
+            out.append((NEW + urllib.parse.quote(f"archived/train/images/{file}", safe=""), f"test/{part}/{i}.jpg"))
+            PRINTS[f"test/{part}/{i}.jpg"] = sha
     for name, part in (("gst", "synthetic"), ("scripts", "regional"), ("attacks", "injection")):
         out += [(f"{GST}{part}/{r['file_name']}", f"test/{name}/{r['file_name'].split('/')[-1]}") for r in rows(f"bench/public/{name}.jsonl")]
     clean = "00150 00220 00458 00529 00588 00623 00669 00810 00896 00967 01023 01187 01266 01334 01576 01723".split()

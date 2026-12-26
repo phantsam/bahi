@@ -23,6 +23,7 @@ SETS = {"real": "Real bills A", "new": "Real bills B", "last": "Real bills C", "
 MARKS = {"real": (85, 0.5, 50), "new": (85, 0.5, 50), "last": (85, 0.5, 50), "gst": (90, 0.5, 70)}
 OWN = "24AACFH2247J1ZL"  # printed on some of the pharmacy's bills
 LEARNED = {("real", "version 2"), ("real", "version 3"), ("new", "version 3")}  # changed after seeing these bills, so no test
+REPEAT = {(n, "version 3") for n in ("gst", "scripts", "attacks")}  # scored with the versions before, but no rule comes from these pages
 REAL = ("real", "new", "last")  # labelled by us
 AIM = {"totals.grand_total": ["grand_total"], "supplier.gstin": ["supplier_gstin"], "totals.cgst": ["cgst"], "supply_type": ["cgst", "sgst", "igst"]}
 
@@ -76,14 +77,15 @@ def main():
         assert len(rows[name]) == len(labels) or a.v, f"{name}: {len(rows[name])} of {len(labels)} pages were read"
     results = score_all({(n, v): (rows[n] if v == NOW else rows_before[n], labels_of(n), c) for n in rows for v, c in VERSIONS.items()})
     scored = {n: results[n, NOW] for n in rows}
-    note = lambda n, v: " (no test: changed after these bills)" if (n, v) in LEARNED else ""
+    note = lambda n, v: " (no test: changed after these bills)" if (n, v) in LEARNED else " (a repeat)" if (n, v) in REPEAT else ""
     for n in rows:
         for v in VERSIONS:
             print(line(f"{SETS[n]}, {v}{note(n, v)}", summary(results[n, v])))
     shops = [(n, v) for n in REAL if n in rows for v in VERSIONS]
     for (n, v), got in zip(shops, side_by_side([(as_a_shop, rows[n] if v == NOW else rows_before[n], labels_of(n), VERSIONS[v]) for n, v in shops])):
         print(line(f"{SETS[n]}, as a shop, {v}{note(n, v)}", summary(got)).replace("| 0.0% |", "| |", 1))
-    print("\nEvery version was frozen before Patram read a page of a set, except where the line says \"no test\".")
+    print("\nEvery version was frozen before its score on a set was known. Two exceptions: \"no test\" means that the version was changed after its makers had seen the results of these bills. "
+          "\"A repeat\" means that the pages had been scored with the versions before, but no rule comes from them.")
     print("\nThe tables below are for version 3.")
     if "gst" in scored:
         print("\nGST benchmark by kind of page\n\n" + HEAD)
@@ -114,7 +116,7 @@ def main():
             s = summary(results[n, v])
             for what, got, ok in (("values taken", share(s["sure"], s["values"]), share(s["sure"], s["values"]) >= taken), ("wrong among the taken", share(s["sure_wrong"], s["sure"]), share(s["sure_wrong"], s["sure"]) <= wrong),
                                   ("bills without a question", share(s["bills_no_question"], s["bills"]), share(s["bills_no_question"], s["bills"]) >= free)):
-                print(f"  {SETS[n]}, {v}: {what} {got:.2f}%  {'pass' if ok else 'MISSED'}")
+                print(f"  {SETS[n]}, {v}{note(n, v)}: {what} {got:.2f}%  {'pass' if ok else 'MISSED'}")
     for n in rows:
         t = [r["sec"]["all"] + r.get("closer_sec", 0) for r in rows[n]]
         print(f"  {SETS[n]}: seconds per page with version 3, middle {statistics.median(t):.1f}, longest {max(t):.1f}")

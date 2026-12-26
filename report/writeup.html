@@ -17,21 +17,22 @@ bills with another firm's GST number, and old tax rates. The result is an Excel 
 
 <h2>How it works</h2>
 <ol>
-<li><b>Patram reads five times.</b> It answers the question for the nine values on the whole page and on each enlarged half, and it copies both halves as text.</li>
+<li><b>Patram reads five times.</b> The page is turned upright first. Then Patram answers the question for the nine values on the whole page and on each enlarged half, and copies both halves as text.</li>
 <li><b>The arithmetic decides about amounts.</b> Patram's copy of a bill is better than its answers. On the real bills the copy holds {{real.copies.copied_pct|0}}% of the printed values, the direct answer names {{real.copies.named_pct|0}}%; for the taxable value it is {{real.copies.by.taxable_value.copied_pct|0}}% against {{real.copies.by.taxable_value.named_pct|0}}%, because an answer often picks one line, one tax rate or an old balance.
 Bahi searches the copied numbers for the one set in which rate × taxable value = tax, all parts add up, and the rounded total is right. If a second set fits nearly as well, it asks. There is no template for any supplier.</li>
-<li><b>Numbers without arithmetic need witnesses.</b> GST numbers have a check digit. Bill numbers and dates must be read the same way several times, and a small classic OCR must see the same characters. It is a witness: a value goes into the books only if Patram read it.</li>
+<li><b>Numbers without arithmetic need witnesses.</b> GST numbers have a check digit. Bill numbers and dates must be read the same way several times, and a small classic OCR must see the same characters. It is only a witness: a value goes into the books only if Patram read it.</li>
 <li><b>In doubt, Patram looks closer.</b> The spot is cut out, enlarged and read once more, as one more witness. Only then does Bahi ask the person.</li>
 <li><b>Fast on a small card.</b> We found no ready-made small version of Patram, so we converted its language part to 4 bits for the unchanged llama.cpp. The picture part stays in PyTorch. The small OCR's text is offered to Patram as a guess;
 Patram accepts or refuses every piece, so one step can write many.</li>
 </ol>
 
 <h2>Results on locked test sets</h2>
-<p>Program, labels and pass marks were fixed in the git history before Patram read any of these pages. Version 2 was fixed after the first scores of the real bills and before any score of the other sets. <i>Taken</i>: written into the register without a question. <i>Plain Patram</i>: the same model asked once, everything believed.</p>
+<p>Program, labels and pass marks stood in the git history before Patram read a test page. After each missed mark we wrote a new version, froze it, and gave it real bills that it had never seen: A for version 1, B for version 2, C for version 3. The old scores stay. <i>Taken</i>: written into the register without a question. <i>Plain Patram</i>: the same model asked once, everything believed.</p>
 RESULTS
 MARKS
-<p><b>What the first test showed.</b> The first version got {{real.first.sure_wrong}} of {{real.first.sure}} taken values wrong, on {{real.first.bills_wrong}} real bills. We looked at every picture again; the labels were right. Seven times the shop's own GST number was taken for the supplier's, because the supplier's was tiny or cut off.
-Four times one line passed for the whole bill. Three times a last digit was misread where the arithmetic cannot see it: 18% of 651.12 and of 651.14 is the same tax. Three bill numbers were a phone number, a licence number, and 185 for 105. Version 2 asks in the first three cases and looks closer before it asks.</p>
+<p><b>What the misses taught.</b> Version 1 got {{real.versions.1.sure_wrong}} of {{real.versions.1.sure}} taken values wrong on bills A. Seven times the shop's own GST number was taken for the supplier's, because the supplier's was tiny or cut off. Four times one line passed for the whole bill.
+Three times a last digit was misread where the arithmetic cannot see it: 18% of 651.12 and of 651.14 is the same tax. Three bill numbers were a phone number, a licence number, and 185 for 105. Version 2 asks there, and looks closer first. On bills B it still got {{new.versions.2.sure_wrong}} of {{new.versions.2.sure}} wrong:
+a photo lying on its side let one line pass for the whole bill, and three bill numbers were cut short or printed over. Version 3 turns every page upright and asks when two readings of a bill number differ.</p>
 
 <h2>Speed, cost and compression</h2>
 <p>Laptop with an RTX 4060 (8 GB), one page after the other: middle {{sizes.Q4_K_M.seconds.middle|0}} s a page, {{sizes.Q4_K_M.seconds.pages_per_minute|1}} pages a minute, {{sizes.Q4_K_M.memory_gb|1}} GB of card memory. A page means everything: five answers, second witness, closer look. 1,000 pages take {{sizes.Q4_K_M.hours_1000|1}} hours and about {{sizes.Q4_K_M.kwh_1000|1}} kWh, ₹{{sizes.Q4_K_M.rupees_1000|0}} of electricity
