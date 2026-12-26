@@ -161,7 +161,7 @@ def main():
     text = between(text, "values", as_markdown(by_value(res)))
     text = between(text, "versions", re.sub(r"wrong\*(?!\*)", r"wrong\\*", as_markdown(results(res))) + "\n\n\\" + STAR + "\n\n" + "\n".join("- " + m for m in marks(res)))
     c = res["sets"]["real"]["copies"]
-    text = between(text, "why", f"  On the real bills its copy holds {c['copied_pct']:.0f}% of the printed values, its direct answer names {c['named_pct']:.0f}%. For the taxable value it is {c['by']['taxable_value']['copied_pct']:.0f}% against {c['by']['taxable_value']['named_pct']:.0f}%.")
+    text = between(text, "why", f"  On the real bills A its copy holds {c['copied_pct']:.0f}% of the printed values, its direct answer names {c['named_pct']:.0f}%. For the taxable value it is {c['by']['taxable_value']['copied_pct']:.0f}% against {c['by']['taxable_value']['named_pct']:.0f}%.")
     text = between(text, "parts", as_markdown(parts(res)))
     if speed.exists():
         text = between(text, "speed", fill(speed.read_text(encoding="utf-8").strip(), res).replace("SIZES", as_markdown(sizes(res))))

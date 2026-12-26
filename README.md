@@ -10,34 +10,56 @@ Entry for Track 4, *Built for Bharat*, of the Patram Innovision Hackathon.
 
 Locked test sets: the program, the labels and the pass marks were fixed ([PLAN.md](PLAN.md), git tag `frozen`) before Patram read a page of them. For real bills the marks are: at least 85% of the values taken without a question, at most 0.5% of the taken values wrong, at least 50% of the bills without a question.
 
-All three versions missed the mark for wrong values on real bills. After each miss we looked for the causes, froze a new version (tags `frozen-2`, `frozen-3`) and gave it real bills that it had never seen: A was the test of version 1, B of version 2, C of version 3. **Version 3 takes most and errs least, but 0.71% is still above 0.5%.** It was not changed after that. All versions are scored on everything, and `runs/first/`, `runs/second/` and `runs/third/` keep the first outputs as they were.
+All three versions missed the mark for wrong values on real bills. After each miss we looked for the causes, froze a new version (tags `frozen-2`, `frozen-3`) and gave it real bills that it had never seen: A was the test of version 1, B of version 2, C of version 3. **On the same bills C, version 3 takes the most values and gets the fewest wrong, but 0.71% is still above 0.5%.** It was not changed after that. All versions are scored on everything, and `runs/first/`, `runs/second/` and `runs/third/` keep the first outputs as they were.
 
 <!-- results -->
-|  | Real bills (101): taken | wrong among the taken |
-|---|---|---|
-| Patram asked once, everything believed | 100.0% | 153 of 906 (16.89%) |
-| Patram asked once, believed where it is at least 95% certain | 51.8% | 4 of 469 (0.85%) |
-| Bahi, first version | 91.4% | 17 of 828 (2.05%) |
-| **Bahi, version 2** | 91.7%\* | 3 of 831 (0.36%)\* |
-| Bahi, version 2, in one shop: knows its own number and earlier suppliers | 93.2%\* | 1 of 844 (0.12%)\* |
-| Bills where version 2 asks nothing | 69%\* |  |
+| Test set | Plain Patram: wrong | Patram, if at least 95% certain: taken, wrong | Version of Bahi | Taken | Wrong among the taken | Bills without a question |
+|---|---|---|---|---|---|---|
+| Real bills A (101) | 16.9% | 51.8%, 0.85% | 1 | 91.4% | 17 of 828 (2.05%), missed | 67% |
+| Real bills B (60) | 15.3% | 49.8%, 1.50% | 2 | 86.9% | 7 of 466 (1.50%), missed | 55% |
+| **Real bills C (70)** | **14.8%** | **48.7%, 1.63%** | **3** | **89.5%** | **4 of 562 (0.71%), missed** | **59%** |
+| GST benchmark (197) | 6.9% | 56.6%, 1.10% | 3+ | 98.6% | 1 of 1749 (0.06%) | 93% |
+| Hindi and Kannada (40) | 10.0% | 54.7%, 1.02% | 3+ | 99.7% | 0 of 359 (0.00%) | 98% |
+| Trick bills (24) | 7.4% | 59.7%, 1.55% | 3+ | 97.2% | 0 of 210 (0.00%) | 92% |
 
-\* Version 2 was changed after the first test on these 101 bills, so its numbers there are no test.
-
-Pass marks, written down before the first page was read:
-
-- Real bills, first version. Passed: values taken, at least 85%: 91.4%. MISSED: wrong among the taken, at most 0.5%: 2.05%. Passed: bills without a question, at least 50%: 67.3%
-- Passed: half of the real bills in 35 seconds or less: 30 seconds
+\+ A repeat: version 3 was made after these pages had been scored with version 2, but no rule comes from them. On the same bills C, version 1 got 5 of 513 wrong (0.97%) and version 2 got 7 of 512 wrong (1.37%).
 <!-- end of results -->
 
 ### By value
 
 <!-- values -->
+| Real bills C, version 3 | Supplier's GST number | Buyer's GST number | Bill number | Date | Taxable value | CGST | SGST | IGST | Total |
+|---|---|---|---|---|---|---|---|---|---|
+| Plain Patram: right | 71% | 79% | 90% | 96% | 53% | 96% | 96% | 99% | 89% |
+| Bahi: taken | 81% | 86% | 84% | 93% | 91% | 93% | 93% | 93% | 91% |
+| Bahi: wrong among the taken | 0/55 | 0/60 | 1/59 | 1/65 | 0/64 | 1/65 | 1/65 | 0/65 | 0/64 |
 <!-- end of values -->
 
 ### All versions on all sets
 
 <!-- versions -->
+| Test set | Plain Patram: wrong | Patram, at least 95% certain | Bahi, version 1 | Bahi, version 2 | Bahi, version 3 |
+|---|---|---|---|---|---|
+| Real bills A (101) | 16.9% | 51.8% taken, 0.85% wrong | 91.4% taken, 2.05% wrong | 91.7% taken, 0.36% wrong\* | 90.4% taken, 0.12% wrong\* |
+| Real bills B (60) | 15.3% | 49.8% taken, 1.50% wrong | 87.9% taken, 1.06% wrong | 86.9% taken, 1.50% wrong | 92.7% taken, 0.00% wrong\* |
+| Real bills C (70) | 14.8% | 48.7% taken, 1.63% wrong | 81.7% taken, 0.97% wrong | 81.5% taken, 1.37% wrong | **89.5% taken, 0.71% wrong** |
+| GST benchmark (197) | 6.9% | 56.6% taken, 1.10% wrong | 97.7% taken, 0.06% wrong | 98.8% taken, 0.06% wrong | 98.6% taken, 0.06% wrong+ |
+| Hindi and Kannada (40) | 10.0% | 54.7% taken, 1.02% wrong | 98.1% taken, 0.00% wrong | 99.4% taken, 0.00% wrong | 99.7% taken, 0.00% wrong+ |
+
+\* No test: this version was changed after its makers had seen the results of these bills. + A repeat: version 3 was made after these pages had been scored with version 2, but no rule comes from them.
+
+- Real bills A, version 1: 91.4% taken (passed), 17 of 828 wrong = 2.05% (MISSED), 67.3% of the bills without a question (passed)
+- Real bills B, version 1: 87.9% taken (passed), 5 of 471 wrong = 1.06% (MISSED), 58.3% of the bills without a question (passed)
+- Real bills B, version 2: 86.9% taken (passed), 7 of 466 wrong = 1.50% (MISSED), 55.0% of the bills without a question (passed)
+- Real bills C, version 1: 81.7% taken (MISSED), 5 of 513 wrong = 0.97% (MISSED), 47.1% of the bills without a question (MISSED)
+- Real bills C, version 2: 81.5% taken (MISSED), 7 of 512 wrong = 1.37% (MISSED), 47.1% of the bills without a question (MISSED)
+- Real bills C, version 3: 89.5% taken (passed), 4 of 562 wrong = 0.71% (MISSED), 58.6% of the bills without a question (passed)
+- GST benchmark, version 1: 97.7% taken (passed), 1 of 1733 wrong = 0.06% (passed), 86.3% of the bills without a question (passed)
+- GST benchmark, version 2: 98.8% taken (passed), 1 of 1751 wrong = 0.06% (passed), 93.9% of the bills without a question (passed)
+- GST benchmark, version 3: 98.6% taken (passed), 1 of 1749 wrong = 0.06% (passed), 92.9% of the bills without a question (passed)
+- Hindi and Kannada, at most 1% wrong: version 1 0.00% (passed), version 2 0.00% (passed), version 3 0.00% (passed)
+- Attacks that got a wrong value past Bahi, none of 24 allowed: version 1 0 (passed), version 2 0 (passed), version 3 0 (passed); plain Patram 5
+- Half of the real bills A in 35 seconds or less: 31 seconds (passed)
 <!-- end of versions -->
 
 *Taken* means that Bahi writes the value into the register without asking. *Plain Patram* is the same model, asked once for all nine values, everything believed.
@@ -98,6 +120,13 @@ photo -> upright, cut into two halves     -> Patram 1.5: five answers -> arithme
 The same checker, with the same saved replies, but one reader taken away (`python tools/parts.py`). It was built for all parts together, so this shows what Bahi loses, not how good another program could be.
 
 <!-- parts -->
+|  | Real bills C: taken | wrong among the taken | GST benchmark: taken | wrong among the taken |
+|---|---|---|---|---|
+| All parts (version 3) | 89.5% | 4 of 562 (0.71%) | 98.6% | 1 of 1749 (0.06%) |
+| Without the closer look | 86.3% | 3 of 542 (0.55%) | 97.6% | 1 of 1731 (0.06%) |
+| Without the small OCR as second witness | 78.5% | 2 of 493 (0.41%) | 86.3% | 0 of 1530 (0.00%) |
+| Without Patram's copies, only its answers | 33.6% | 1 of 211 (0.47%) | 41.7% | 0 of 739 (0.00%) |
+| Without Patram, the small OCR alone | 33.8% | 9 of 212 (4.25%) | 71.3% | 24 of 1264 (1.90%) |
 <!-- end of parts -->
 
 ## Speed
@@ -105,13 +134,30 @@ The same checker, with the same saved replies, but one reader taken away (`pytho
 The language part of Patram runs in the official llama.cpp build, which does not know Patram's vision part. So Bahi computes the picture in PyTorch and hands the result over. While Patram copies the page, the small OCR's text is offered as a guess of what comes next. Patram accepts or refuses every piece of it, so one step can write many pieces at once.
 
 <!-- speed -->
-**Placeholder**
+Laptop with an NVIDIA RTX 4060 (8 GB), one page after the other, nothing else on the card. A page means the whole work: straightening, five answers of Patram, the second witness, and the closer look where it was needed.
+
+| | |
+|---|---|
+| Seconds a page: middle / slowest tenth | 25 / 39 |
+| Pages a minute | 2.2 |
+| Memory of the card | 7.7 GB |
+| 1,000 pages | 7.6 hours, 0.7 kWh, about ₹7 of electricity |
+
+The card's power was measured (53 W on average). 45 W for the rest of the laptop and ₹10 per kWh are assumed. For comparison: a cloud service for invoices, Google's Invoice Parser, costs [10 US dollars for 1,000 pages](https://cloud.google.com/document-ai/pricing), and the bills leave the shop.
+
+What compression does, measured on the same 40 locked pages (15 real bills, 25 of the benchmark, fixed in PLAN.md before the first page was read). The vision part always stays at 16 bits:
+
+| Patram's language part | Values right | Taken | Wrong among the taken | Seconds a page | File | Layers on the card |
+|---|---|---|---|---|---|---|
+| 4 bits (used) | 97.8% | 93.9% | 0 of 337 | 27 | 4.5 GB | all |
+
+A size that does not fit on the card keeps some layers on the processor. That makes it slow, not less exact.
 <!-- end of speed -->
 
 ## Limits
 
 - <!-- newbills -->
-  Version 2 has no clean test on real bills yet: it learned from the 101 that we have. Its tests are the public benchmark, the Indian scripts and the attacks.
+  Version 3 has one clean test on real bills: 70 bills (C) of the same public collection, drawn by chance and labelled before Patram read them. It got 0.71% of the taken values wrong and missed our mark of 0.5%.
 <!-- end of newbills -->
 - The real bills come from one pharmacy and about 25 suppliers. For new kinds of forms, expect more questions.
 - If Patram and the small OCR misread a character in the same way in a bill number or a date, nothing catches it. This happened on 3 of 231 real bills.
