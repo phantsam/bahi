@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Bahi: purchase bills into the books, checked</title>
 <style>@page{size:A4;margin:12mm 15mm}body{font:9.5pt/1.36 'Segoe UI',Arial,sans-serif;color:#1d1b16;margin:0}h1{font-size:19pt;margin:0 0 1mm}h2{font-size:11.5pt;margin:3.2mm 0 1mm;color:#a31f1f}
 p{margin:0 0 1.7mm}ol,ul{margin:0 0 1.7mm;padding-left:5mm}li{margin:0 0 .6mm}table{border-collapse:collapse;width:100%;margin:1mm 0 2mm;font-size:8.7pt;font-variant-numeric:tabular-nums}
-th,td{padding:.9mm 1.4mm;border-bottom:.3pt solid #cfc9bb;text-align:right}th:first-child,td:first-child{text-align:left}th{font-weight:600;color:#5d5850}.sub{color:#5d5850}a{color:#a31f1f}</style>
+td{white-space:nowrap}th,td{padding:.75mm 1.1mm;border-bottom:.3pt solid #cfc9bb;text-align:right}th:first-child,td:first-child{text-align:left}th{font-weight:600;color:#5d5850}.sub{color:#5d5850}a{color:#a31f1f}</style>
 <h1>Bahi (बही): purchase bills into the books, checked</h1>
 <p class="sub">Patram Innovision Hackathon, Track 4 (Built for Bharat). <i>Bahi</i> is the red account book of Indian shops.</p>
 
@@ -42,6 +42,7 @@ PARTS
 <p>Laptop with an RTX 4060 (8 GB), one page after the other: {{sizes.Q4_K_M.seconds.mean|0}} s a page on average, {{sizes.Q4_K_M.seconds.pages_per_minute|1}} pages a minute, {{sizes.Q4_K_M.memory_gb|1}} GB of card memory. A page means everything: five answers, second witness, closer look. 1,000 pages take {{sizes.Q4_K_M.hours_1000|1}} hours and about {{sizes.Q4_K_M.kwh_1000|1}} kWh, ₹{{sizes.Q4_K_M.rupees_1000|0}} of electricity
 (card measured at {{sizes.Q4_K_M.watt}} W; {{assumed.rest_watt}} W for the rest of the laptop and ₹{{assumed.rupees_per_kwh}} per kWh assumed). Google's Invoice Parser costs <a href="https://cloud.google.com/document-ai/pricing">10 US dollars per 1,000 pages</a>, and the bills leave the shop. The same {{sizes.Q4_K_M.pages}} fixed pages (15 real bills A, 25 of the benchmark) with other compressions of the language part, a comparison and not a test:</p>
 SIZES
+<p>From 4 bits up, every size takes the same number of values. Only 3 and 4 bits fit on the card. Larger sizes keep layers on the processor and take 3 to 5 times as long. Uncompressed (14.6 GB) does not fit into this laptop's memory.</p>
 
 <h2>Honest limits</h2>
 <ul><li>NEWBILLS</li>

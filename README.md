@@ -98,7 +98,7 @@ photo -> upright, cut into two halves     -> Patram 1.5: five answers -> arithme
 ```
 
 - **Patram does the reading.** It copies both halves of the page as text and answers the question for the nine values three times: on the whole page and on each half. <!-- why -->
-  On the real bills its copy holds 93% of the printed values, its direct answer names 84%. For the taxable value it is 83% against 52%.
+  On the real bills A its copy holds 93% of the printed values, its direct answer names 84%. For the taxable value it is 83% against 52%.
 <!-- end of why -->
   A direct answer often picks the wrong amount: a line total, an old balance, the tax of one rate.
 - **The bill proves itself.** `bahi/books.py` searches all numbers that Patram copied for the one set in which rate × taxable value = tax, the parts add up, and the rounded total is right. A value counts as proven only if no other set fits nearly as well, if the total is named for the whole page, and if the second witness sees no other digit where the arithmetic cannot tell.
@@ -138,20 +138,25 @@ Laptop with an NVIDIA RTX 4060 (8 GB), one page after the other, nothing else on
 
 | | |
 |---|---|
-| Seconds a page: middle / slowest tenth | 25 / 39 |
+| Seconds a page: average | 27 |
+| Half of the pages took at most / one in ten took longer than | 25 / 39 seconds |
 | Pages a minute | 2.2 |
 | Memory of the card | 7.7 GB |
 | 1,000 pages | 7.6 hours, 0.7 kWh, about ₹7 of electricity |
 
 The card's power was measured (53 W on average). 45 W for the rest of the laptop and ₹10 per kWh are assumed. For comparison: a cloud service for invoices, Google's Invoice Parser, costs [10 US dollars for 1,000 pages](https://cloud.google.com/document-ai/pricing), and the bills leave the shop.
 
-What compression does, measured on the same 40 locked pages (15 real bills, 25 of the benchmark, fixed in PLAN.md before the first page was read). The vision part always stays at 16 bits:
+What compression does, measured on the same 40 pages (15 real bills A, 25 of the benchmark, chosen in PLAN.md before the first page was read). This compares the sizes and is no further test of version 3. The vision part always stays at 16 bits:
 
 | Patram's language part | Values right | Taken | Wrong among the taken | Seconds a page | File | Layers on the card |
 |---|---|---|---|---|---|---|
+| 3 bits | 97.8% | 91.9% | 0 of 330 | 26 | 3.6 GB | all |
 | 4 bits (used) | 97.8% | 93.9% | 0 of 337 | 27 | 4.5 GB | all |
+| 5 bits | 98.1% | 93.9% | 0 of 337 | 78 | 5.2 GB | 31 of 33 |
+| 6 bits | 97.8% | 93.9% | 0 of 337 | 98 | 6.0 GB | 27 of 33 |
+| 8 bits | 98.1% | 93.9% | 0 of 337 | 125 | 7.8 GB | 21 of 33 |
 
-A size that does not fit on the card keeps some layers on the processor. That makes it slow, not less exact.
+From 4 bits up, every size takes the same number of values, and none of them is wrong. 3 bits takes a few less. Only 3 and 4 bits fit on the card: larger sizes keep some layers on the processor and take 3 to 5 times as long. Uncompressed (14.6 GB) does not fit into the memory of this laptop, so 8 bits is the closest reference that we have.
 <!-- end of speed -->
 
 ## Limits

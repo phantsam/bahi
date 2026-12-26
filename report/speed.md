@@ -14,4 +14,4 @@ What compression does, measured on the same {{sizes.Q4_K_M.pages}} pages (15 rea
 
 SIZES
 
-A size that does not fit on the card keeps some layers on the processor. That makes it slow, not less exact.
+From 4 bits up, every size takes the same number of values, and none of them is wrong. 3 bits takes a few less. Only 3 and 4 bits fit on the card: larger sizes keep some layers on the processor and take 3 to 5 times as long. Uncompressed (14.6 GB) does not fit into the memory of this laptop, so 8 bits is the closest reference that we have.

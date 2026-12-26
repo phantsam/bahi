@@ -44,6 +44,7 @@ Patram alone, asked once, gets {{last.plain_wrong|0}} percent wrong.
 [speed]
 One page takes {{sizes.Q4_K_M.seconds.mean|0}} seconds on average, on this laptop.
 A thousand pages cost about {{sizes.Q4_K_M.rupees_1000|0}} rupees of electricity.
+Compressed to four bits, Patram fills in as many values as with eight, and is more than four times as fast on this card.
 
 [limits]
 The real bills come from one pharmacy, and real handwriting was not tested. We say so.

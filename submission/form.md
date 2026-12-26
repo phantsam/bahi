@@ -16,7 +16,7 @@ Track 4: Built for Bharat
 
 **What Bahi does.** Patram 1.5 reads photos, scans and PDF files of the bills on the shop's own laptop. Bahi writes a value into the purchase register only if the bill itself proves it, and asks about the others, with the spot on the bill, the reason and the likely answer. Then it compares the register with the GSTR-2B file of the tax portal and shows which credit is at risk. The result is an Excel file. The screen is in English and Hindi. Nothing leaves the computer.
 
-**Why it works.** Patram's copy of a bill is better than its answers: on the real bills the copy holds 93% of the printed values, the direct answer names 84%. So Patram reads five times, looks closer where something is in doubt, and Bahi searches the copied numbers for the one set in which rate × value = tax, the parts add up and the rounded total is right. GST numbers have a check digit; bill numbers and dates must be read the same way several times. There is no template for any supplier.
+**Why it works.** Patram's copy of a bill is better than its answers: on the real bills A the copy holds 93% of the printed values, the direct answer names 84%. So Patram reads five times, looks closer where something is in doubt, and Bahi searches the copied numbers for the one set in which rate × value = tax, the parts add up and the rounded total is right. GST numbers have a check digit; bill numbers and dates must be read the same way several times. There is no template for any supplier.
 
 **Results on locked test sets**, fixed before Patram read a page of them. Our mark for wrong values was at most 0.5% of the taken ones. All three versions missed it on real bills, version 3 by the least. After each miss we froze a new version and gave it bills that it had never seen. The old scores stay:
 
@@ -27,11 +27,11 @@ Track 4: Built for Bharat
 - Hindi and Kannada (40), version 3 (a repeat): 99.7% of the values taken without a question, 0 of 359 wrong (0.00%). Plain Patram, asked once: 10.0% wrong.
 - 24 bills that try to trick the reader: 0 got a wrong value past Bahi, 5 past plain Patram.
 
-**Speed.** On a laptop with an RTX 4060 (8 GB): 2.2 pages a minute, middle 25 seconds a page, 1,000 pages for about ₹7 of electricity. The effect of the compression is measured with five sizes on the same 40 pages.
+**Speed.** On a laptop with an RTX 4060 (8 GB): 27 seconds a page on average, 2.2 pages a minute, 1,000 pages for about ₹7 of electricity. The effect of the compression is measured with five sizes on the same 40 pages.
 
 **Limits.** Version 3 has one clean test on real bills: 70 bills (C) of the same public collection, drawn by chance and labelled before Patram read them. It got 0.71% of the taken values wrong and missed our mark of 0.5%. The real bills come from one pharmacy and about 25 suppliers. Real handwriting and a real GSTR-2B file were not tested.
 
-**Check it yourself.** Every reply of Patram is saved in the repository. `python evaluate.py` prints every number in under a minute, without a graphics card. The demo runs in the browser.
+**Check it yourself.** Every reply of Patram is saved in the repository. `python evaluate.py` prints every number in about a minute, without a graphics card. The demo runs in the browser.
 
 ## Instructions to run
 
