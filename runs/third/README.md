@@ -8,4 +8,4 @@ Version 3 took 562 of 628 values (89.5%), 4 of them wrong (0.71%, allowed 0.5%: 
 | last-066 | bill number | EWTIG 03066 | CWTIG 03066 | The table border runs through the first letter |
 | last-069 | date | 06-07-2023 | 06-01-2023 | A pen stroke runs through the month |
 
-Version 3 was not changed after this.
+The reading and checking of version 3 were not changed after this.

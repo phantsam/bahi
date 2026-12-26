@@ -45,7 +45,7 @@ HEAD = ("| Set | Bills | Values | Plain Patram right | Bahi right | Taken by its
         "|---|---|---|---|---|---|---|---|")
 
 
-SIZES = {"Q3_K_M": "3 bits", "Q4_K_M": "4 bits (used)", "Q5_K_M": "5 bits", "Q6_K": "6 bits", "Q8_0": "8 bits"}
+SIZES = {"Q3_K_M": "3 bits", "Q4_K_M": "4 bits (used)", "Q5_K_M": "5 bits", "Q6_K": "6 bits", "Q8_0": "8 bits", "bf16": "16 bits (uncompressed)"}
 REST, RUPEES = 45, 10  # assumed: watts of the laptop without the graphics card, price of a kilowatt hour
 
 
@@ -67,8 +67,10 @@ def sizes(folder):
         path = folder / f"{name}.jsonl"
         if path.with_suffix(".json").exists():
             rows, note = readings(path), json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
-            s, t = summary(score(rows, labels)), seconds(rows)
-            print(f"| {title} | {len(rows)} | {share(s['right'], s['values']):.1f}% | {share(s['sure'], s['values']):.1f}% | {s['sure_wrong']} of {s['sure']} | {t['middle']:.1f} | {t['pages_per_minute']:.1f} | {cost(note, t)['rupees_1000']:.0f} | {note['file_gb']:.1f} GB | {note['layers_on_card']} |")
+            s = summary(score(rows, labels))
+            t = seconds(rows) if "watt" in note else None  # uncompressed Patram was only checked layer by layer (tools/uncompressed.py), so there is no speed
+            speed = f"{t['middle']:.1f} | {t['pages_per_minute']:.1f} | {cost(note, t)['rupees_1000']:.0f} | {note['file_gb']:.1f} GB | {note['layers_on_card']}" if t else f"- | - | - | {note['file_gb']:.1f} GB | does not fit"
+            print(f"| {title} | {len(rows)} | {share(s['right'], s['values']):.1f}% | {share(s['sure'], s['values']):.1f}% | {s['sure_wrong']} of {s['sure']} | {speed} |")
 
 
 def as_a_shop(rows, labels, check=check):

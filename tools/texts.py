@@ -99,7 +99,7 @@ def sizes(res):
     rows = [["Patram's language part", "Values right", "Taken", "Wrong among the taken", "Seconds a page", "File", "Layers on the card"]]
     for n, title in SIZES.items():
         if s := res["sizes"].get(n):
-            rows.append([title, f"{s['right_pct']:.1f}%", f"{s['taken_pct']:.1f}%", f"{s['sure_wrong']} of {s['sure']}", f"{s['seconds']['mean']:.0f}", f"{s['file_gb']:.1f} GB", str(s["layers_on_card"])])
+            rows.append([title, f"{s['right_pct']:.1f}%", f"{s['taken_pct']:.1f}%", f"{s['sure_wrong']} of {s['sure']}", f"{s['seconds']['mean']:.0f}" if "seconds" in s else "-", f"{s['file_gb']:.1f} GB", str(s.get("layers_on_card", "does not fit"))])
     return rows if len(rows) > 1 else []
 
 

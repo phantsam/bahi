@@ -93,8 +93,11 @@ def main():
     for path in [p for n in SIZES if (p := ROOT / "runs/sizes" / f"{n}.jsonl").with_suffix(".json").exists()]:  # the same 40 pages with other compressions
         rows = readings(path)
         labels = {**labels_of("real"), **labels_of("gst")}
-        note, sec = json.loads(path.with_suffix(".json").read_text(encoding="utf-8")), seconds(rows)
-        out["sizes"][path.stem] = {**numbers(score(rows, labels)), "pages": len(rows), "seconds": sec, **note, **cost(note, sec)}
+        note = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
+        out["sizes"][path.stem] = {**numbers(score(rows, labels)), "pages": len(rows), **note}
+        if "watt" in note:
+            sec = seconds(rows)
+            out["sizes"][path.stem].update(seconds=sec, **cost(note, sec))
     out["parts"] = measure([n for n in ("last", "gst") if n in out["sets"]])
     (ROOT / "runs/results.json").write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
     for n, r in out["sets"].items():

@@ -10,7 +10,7 @@ Entry for Track 4, *Built for Bharat*, of the Patram Innovision Hackathon.
 
 Locked test sets: the program, the labels and the pass marks were fixed ([PLAN.md](PLAN.md), git tag `frozen`) before Patram read a page of them. For real bills the marks are: at least 85% of the values taken without a question, at most 0.5% of the taken values wrong, at least 50% of the bills without a question.
 
-All three versions missed the mark for wrong values on real bills. After each miss we looked for the causes, froze a new version (tags `frozen-2`, `frozen-3`) and gave it real bills that it had never seen: A was the test of version 1, B of version 2, C of version 3. **On the same bills C, version 3 takes the most values and gets the fewest wrong, but 0.71% is still above 0.5%.** It was not changed after that. All versions are scored on everything, and `runs/first/`, `runs/second/` and `runs/third/` keep the first outputs as they were.
+All three versions missed the mark for wrong values on real bills. After each miss we looked for the causes, froze a new version (tags `frozen-2`, `frozen-3`) and gave it real bills that it had never seen: A was the test of version 1, B of version 2, C of version 3. **On the same bills C, version 3 takes the most values and gets the fewest wrong, but 0.71% is still above 0.5%.** Its reading and checking were not changed after that. All versions are scored on everything, and `runs/first/`, `runs/second/` and `runs/third/` keep the first outputs as they were.
 
 <!-- results -->
 | Test set | Plain Patram: wrong | Patram, if at least 95% certain: taken, wrong | Version of Bahi | Taken | Wrong among the taken | Bills without a question |

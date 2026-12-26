@@ -108,4 +108,4 @@ All versions and all their scores stay in every table.
 
 ## What came out
 
-Version 3 took 89.5% of the values of the 70 last bills (C), 4 of 562 were wrong (0.71%, allowed 0.5%), and 59% of the bills needed no question. So it passes two marks and misses the one for wrong values, like the versions before it: on the same bills, version 1 got 0.97% wrong and took 81.7%, version 2 got 1.37% wrong and took 81.5%. The causes stand in `runs/third/README.md`. The program was not changed after this score.
+Version 3 took 89.5% of the values of the 70 last bills (C), 4 of 562 were wrong (0.71%, allowed 0.5%), and 59% of the bills needed no question. So it passes two marks and misses the one for wrong values, like the versions before it: on the same bills, version 1 got 0.97% wrong and took 81.7%, version 2 got 1.37% wrong and took 81.5%. The causes stand in `runs/third/README.md`. Reading and checking were not changed after this score; only the screen now shows the bill while Patram reads (`bahi/shop.py`, `bahi/live.py`, `bahi/web/`).
