@@ -1,21 +1,27 @@
 """Fetches the public bills from the place where they were published and lays them out as data/test and data/learn.
 
-python tools/get_bills.py        443 pages, no extra package needed
+python tools/get_bills.py        503 pages, no extra package needed
 
 Real bills:  huggingface.co/datasets/rajdeepsingh67/indian-pharmacy-invoices, CC BY 4.0
+New bills:   kaggle.com/datasets/dhruvasingh/medical-bills-dataset, MIT (60 of its pictures, listed in bench/new/pages.tsv)
 GST bills:   huggingface.co/datasets/Divya52/indian-gst-invoices, CC BY 4.0
-Both at the exact version that we used. The pictures are not part of this repository, because the real ones show phone and account numbers of the suppliers.
+All as we used them: the two on Hugging Face at a fixed version, the ones on Kaggle checked by fingerprint. The pictures are not part of this repository, because the real ones show phone and account numbers of the suppliers.
 """
+import hashlib
 import json
 import pathlib
 import sys
 import time
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).parents[1]
 REAL = "https://huggingface.co/datasets/rajdeepsingh67/indian-pharmacy-invoices/resolve/f839f1440dbc4ac688d93730a81c1d4d27494c78/images/"
 GST = "https://huggingface.co/datasets/Divya52/indian-gst-invoices/resolve/fece40b9a96ac3949934fc05c714853a5283d730/"
+
+NEW = "https://www.kaggle.com/api/v1/datasets/download/dhruvasingh/medical-bills-dataset/"
+PRINTS = {}  # place on disk: SHA-256
 
 
 def pages():
@@ -26,6 +32,9 @@ def pages():
     ids = [x.split("\t")[0] for x in (ROOT / "bench/real/labels.tsv").read_text(encoding="utf-8").splitlines()[1:]]
     out = [(REAL + f"{i}.jpg", f"test/real/{i}.jpg") for i in ids]
     out += [(REAL + f"{r['id']}.jpg", f"learn/real/{r['id']}.jpg") for r in rows("runs/learn_real.jsonl")]
+    for i, file, sha in (x.split("\t") for x in (ROOT / "bench/new/pages.tsv").read_text(encoding="utf-8").splitlines()[1:]):
+        out.append((NEW + urllib.parse.quote(f"archived/train/images/{file}", safe=""), f"test/new/{i}.jpg"))
+        PRINTS[f"test/new/{i}.jpg"] = sha
     for name, part in (("gst", "synthetic"), ("scripts", "regional"), ("attacks", "injection")):
         out += [(f"{GST}{part}/{r['file_name']}", f"test/{name}/{r['file_name'].split('/')[-1]}") for r in rows(f"bench/public/{name}.jsonl")]
     clean = "00150 00220 00458 00529 00588 00623 00669 00810 00896 00967 01023 01187 01266 01334 01576 01723".split()
@@ -43,6 +52,8 @@ def fetch(job):
         try:
             with urllib.request.urlopen(address, timeout=60) as r:
                 data = r.read()
+            if hashlib.sha256(data).hexdigest() != PRINTS.get(place, hashlib.sha256(data).hexdigest()):
+                raise OSError("the file at this address is not the one we used")
             part = path.with_suffix(".part")
             part.write_bytes(data)
             part.replace(path)
