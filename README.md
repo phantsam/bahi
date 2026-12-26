@@ -28,6 +28,16 @@ Pass marks, written down before the first page was read:
 - Passed: half of the real bills in 35 seconds or less: 30 seconds
 <!-- end of results -->
 
+### By value
+
+<!-- values -->
+<!-- end of values -->
+
+### All versions on all sets
+
+<!-- versions -->
+<!-- end of versions -->
+
 *Taken* means that Bahi writes the value into the register without asking. *Plain Patram* is the same model, asked once for all nine values, everything believed.
 
 ## For judges

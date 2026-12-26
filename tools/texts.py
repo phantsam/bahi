@@ -7,7 +7,8 @@ import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).parents[1]
-SETS = {"real": "Real bills A", "new": "Real bills B", "last": "Real bills C", "gst": "Public GST benchmark", "scripts": "Hindi and Kannada"}
+SETS = {"real": "Real bills A", "new": "Real bills B", "last": "Real bills C", "gst": "GST benchmark", "scripts": "Hindi and Kannada"}
+FOR = {"real": "1", "new": "2", "last": "3", "gst": "3", "scripts": "3", "attacks": "3"}  # the version that each set was meant to test
 BOLD = "**"
 SIZES = {"Q3_K_M": "3 bits", "Q4_K_M": "4 bits (used)", "Q5_K_M": "5 bits", "Q6_K": "6 bits", "Q8_0": "8 bits"}
 WHAT = {"taken": "values taken, at least", "wrong": "wrong among the taken, at most", "free": "bills without a question, at least"}
@@ -15,6 +16,41 @@ WHAT = {"taken": "values taken, at least", "wrong": "wrong among the taken, at m
 
 def tidy(x, digits=0):
     return f"{x:.{digits}f}" if isinstance(x, float) else f"{x:,}"
+
+
+def lead(res, only=(*SETS, "attacks")):
+    """One row for each test set, with the version that it was meant to test. This is the table that every text shows first."""
+    rows = [["Test set", "Plain Patram: wrong", "Patram, if at least 95% certain: taken, wrong", "Version of Bahi", "Taken", "Wrong among the taken", "Bills without a question"]]
+    for n in only:
+        if s := res["sets"].get(n):
+            v = FOR[n]
+            x, c = s["versions"][v], s["certain"]
+            missed = any(what == "wrong" and not ok for what, _, _, ok in x.get("marks", []))
+            row = [f"{SETS.get(n, 'Trick bills')} ({s['bills']})", f"{100 - s['plain_pct']:.1f}%", f"{c['taken_pct']:.1f}%, {c['wrong_pct']:.2f}%", v + ("" if n in ("real", "new", "last") else "+"),
+                   f"{x['taken_pct']:.1f}%", f"{x['sure_wrong']} of {x['sure']} ({x['wrong_pct']:.2f}%)" + (", missed" if missed else ""), f"{x['free_pct']:.0f}%"]
+            rows.append([BOLD + c + BOLD for c in row] if n == "last" else row)
+    return rows
+
+
+PLUS = "+ A repeat: version 3 was made after these pages had been scored with version 2, but no rule comes from them."
+NAMES = {"supplier_gstin": "Supplier's GST number", "buyer_gstin": "Buyer's GST number", "invoice_no": "Bill number", "invoice_date": "Date", "taxable_value": "Taxable value", "cgst": "CGST", "sgst": "SGST", "igst": "IGST", "grand_total": "Total"}
+
+
+def by_value(res, name="last"):
+    """The nine values one by one."""
+    f = res["sets"][name]["fields"]
+    share = lambda a, b: f"{100 * a / b:.0f}%" if b else "-"
+    return [[f"{SETS[name]}, version 3"] + list(NAMES.values()),
+            ["Plain Patram: right"] + [share(f[k]["plain_right"], f[k]["values"]) for k in NAMES],
+            ["Bahi: taken"] + [share(f[k]["sure"], f[k]["values"]) for k in NAMES],
+            ["Bahi: wrong among the taken"] + [f"{f[k]['sure_wrong']}/{f[k]['sure']}" for k in NAMES]]
+
+
+def others(res):
+    """How the older versions did on the clean test of version 3."""
+    if s := res["sets"].get("last"):
+        return "On the same bills C, " + " and ".join(f"version {v} got {s['versions'][v]['sure_wrong']} of {s['versions'][v]['sure']} wrong ({s['versions'][v]['wrong_pct']:.2f}%)" for v in "12") + "."
+    return ""
 
 
 def results(res, only=tuple(SETS), short=False):
@@ -118,7 +154,9 @@ def main():
     speed = ROOT / "report/speed.md"
     path = ROOT / "README.md"
     text = path.read_text(encoding="utf-8")
-    text = between(text, "results", as_markdown(results(res)).replace("wrong*", "wrong\\*") + "\n\n\\" + STAR + "\n\nPass marks, written down before the first page was read:\n\n" + "\n".join("- " + m for m in marks(res)))
+    text = between(text, "results", as_markdown(lead(res)) + "\n\n\\" + PLUS + " " + others(res))
+    text = between(text, "values", as_markdown(by_value(res)))
+    text = between(text, "versions", re.sub(r"wrong\*(?!\*)", r"wrong\\*", as_markdown(results(res))) + "\n\n\\" + STAR + "\n\n" + "\n".join("- " + m for m in marks(res)))
     c = res["sets"]["real"]["copies"]
     text = between(text, "why", f"  On the real bills its copy holds {c['copied_pct']:.0f}% of the printed values, its direct answer names {c['named_pct']:.0f}%. For the taxable value it is {c['by']['taxable_value']['copied_pct']:.0f}% against {c['by']['taxable_value']['named_pct']:.0f}%.")
     text = between(text, "parts", as_markdown(parts(res)))
@@ -128,7 +166,7 @@ def main():
     form = (ROOT / "submission/form.template.md").read_text(encoding="utf-8").replace("RESULTLINES", lines(res)).replace("NEWBILLS", new_bills(res))
     (ROOT / "submission/form.md").write_text(fill(form, res), encoding="utf-8", newline="\n")
     page = (ROOT / "report/writeup.html").read_text(encoding="utf-8")
-    page = page.replace("NEWBILLS", new_bills(res)).replace("RESULTS", as_html(results(res)) + f"<p class=sub>{STAR}</p>").replace("SIZES", as_html(sizes(res))).replace("PARTS", as_html(parts(res))).replace("MARKS", "<ul>" + "".join(f"<li>{m}</li>" for m in marks(res)) + "</ul>")
+    page = page.replace("NEWBILLS", new_bills(res)).replace("RESULTS", as_html(lead(res)) + f"<p class=sub>{PLUS} {others(res)}</p>").replace("BYVALUE", as_html(by_value(res))).replace("SIZES", as_html(sizes(res))).replace("PARTS", as_html(parts(res)))
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         b = pw.chromium.launch(channel="msedge")
