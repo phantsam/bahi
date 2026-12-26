@@ -5,7 +5,7 @@ import zipfile
 
 ROOT = pathlib.Path(__file__).parents[1]
 WEB, OUT = ROOT / "bahi" / "web", ROOT / "docs"
-NEEDED = "__init__ books checker live match names portal register reply rules sheet_in sheet_out shop views".split()
+NEEDED = "__init__ books checker closer live match names portal register reply rules sheet_in sheet_out shop views".split()
 
 for name in ("app.css", "app.js", "words.js", "online.js", "icon.svg"):
     shutil.copy(WEB / name, OUT / name)
