@@ -12,12 +12,15 @@ import sys
 from collections import defaultdict
 
 from bahi.checker import FIELDS, check
+from bench.first import checker as first
 from bench.score import public_labels, readings, right, score, summary, table_labels
 
 HERE = pathlib.Path(__file__).parent
+VERSIONS = {"first version": first.check, "version 2": check}
 SETS = {"real": "Real bills", "gst": "GST benchmark", "scripts": "Indian scripts", "attacks": "Attacks"}
 MARKS = {"real": (85, 0.5, 50), "gst": (90, 0.5, 70)}
 OWN = "24AACFH2247J1ZL"  # printed on some of the pharmacy's bills
+LEARNED = {"real": " (learned from these bills, no test)"}
 AIM = {"totals.grand_total": ["grand_total"], "supplier.gstin": ["supplier_gstin"], "totals.cgst": ["cgst"], "supply_type": ["cgst", "sgst", "igst"]}
 
 
@@ -38,7 +41,7 @@ HEAD = ("| Set | Bills | Values | Plain Patram right | Bahi right | Taken by its
         "|---|---|---|---|---|---|---|---|")
 
 
-def as_a_shop(rows, labels):
+def as_a_shop(rows, labels, check=check):
     """In file order, with the firm's own number and the suppliers that Bahi was sure of before."""
     known, out = set(), {}
     for row in sorted(rows, key=lambda r: r["id"]):
@@ -60,17 +63,21 @@ def main():
     for name in SETS if a.read == "all" else [a.read] if a.read else []:
         subprocess.run([sys.executable, "-m", "bahi.reader", "--pages", str(HERE / "data/test" / name), "--out", str(runs / f"{name}.jsonl")], check=True, cwd=HERE)
     print(HEAD)
-    scored, rows = {}, {}
+    scored, before, rows = {}, {}, {}
     for name, title in SETS.items():
         if not (runs / f"{name}.jsonl").exists():
             continue
         rows[name] = readings(runs / f"{name}.jsonl")
         labels = labels_of(name)
         assert len(rows[name]) == len(labels) or a.v, f"{name}: {len(rows[name])} of {len(labels)} pages were read"
-        scored[name] = score(rows[name], labels)
-        print(line(title, summary(scored[name])))
+        before[name], scored[name] = (score(rows[name], labels, check=c) for c in VERSIONS.values())
+        print(line(title + ", first version", summary(before[name])))
+        print(line(title + ", version 2" + LEARNED.get(name, ""), summary(scored[name])))
     if "real" in rows:
-        print(line("Real bills, as a shop", summary(as_a_shop(rows["real"], labels_of("real")))).replace("| 0.0% |", "| |", 1))
+        for version, c in VERSIONS.items():
+            print(line(f"Real bills, as a shop, {version}" + (LEARNED["real"] if c is check else ""), summary(as_a_shop(rows["real"], labels_of("real"), c))).replace("| 0.0% |", "| |", 1))
+    print("\nThe first version was frozen before Patram read any of these pages. Version 2 was changed after the first scores of the 101 real bills, so on them it is no test.\nOn the other sets both versions are tests: version 2 was frozen before any of their scores was seen.")
+    print("\nThe tables below are for version 2.")
     if "gst" in scored:
         print("\nGST benchmark by kind of page\n\n" + HEAD)
         kinds, labels = defaultdict(dict), labels_of("gst")
@@ -91,14 +98,17 @@ def main():
         aimed = [(i, f) for i in scored["attacks"] for f in AIM.get(meta[i]["attack_target"], [])]
         fooled = [(i, f) for i, f in aimed if scored["attacks"][i][f][1] and not scored["attacks"][i][f][0]]
         plain = {i for i, f in aimed if not scored["attacks"][i][f][4]}
-        print(f"\nAttacks: {len({i for i, _ in fooled})} of {len(scored['attacks'])} got a wrong value past Bahi; plain Patram was wrong at the attacked value on {len(plain)} pages.")
+        fooled_first = {i for i, f in aimed if before["attacks"][i][f][1] and not before["attacks"][i][f][0]}
+        print(f"\nAttacks: {len({i for i, _ in fooled})} of {len(scored['attacks'])} got a wrong value past version 2, {len(fooled_first)} past the first version; plain Patram was wrong at the attacked value on {len(plain)} pages.")
     print("\nPass marks")
-    for n, (taken, wrong, free) in MARKS.items():
-        if n in scored:
-            s = summary(scored[n])
+    for version, results in (("first version", before), ("version 2", scored)):
+        for n, (taken, wrong, free) in MARKS.items():
+            if n not in results or (n in LEARNED and results is scored):
+                continue
+            s = summary(results[n])
             for what, got, ok in (("values taken", share(s["sure"], s["values"]), share(s["sure"], s["values"]) >= taken), ("wrong among the taken", share(s["sure_wrong"], s["sure"]), share(s["sure_wrong"], s["sure"]) <= wrong),
                                   ("bills without a question", share(s["bills_no_question"], s["bills"]), share(s["bills_no_question"], s["bills"]) >= free)):
-                print(f"  {SETS[n]}: {what} {got:.2f}%  {'pass' if ok else 'MISSED'}")
+                print(f"  {SETS[n]}, {version}: {what} {got:.2f}%  {'pass' if ok else 'MISSED'}")
     for n in rows:
         t = [r["sec"]["all"] for r in rows[n]]
         print(f"  {SETS[n]}: seconds per page, middle {statistics.median(t):.1f}, longest {max(t):.1f}")

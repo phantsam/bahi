@@ -2,6 +2,7 @@
 import ctypes as C
 import json
 import os
+import sys
 import time
 
 import numpy as np
@@ -31,10 +32,19 @@ class Batch(C.Structure):
 
 class Llama:
     def __init__(self, folder, model, n_ctx=8192, n_ubatch=3072, n_seq=4, kv="f16", gpu=99, threads=8, quiet=True):
-        os.add_dll_directory(os.path.abspath(folder))
-        os.environ["PATH"] = os.path.abspath(folder) + os.pathsep + os.environ["PATH"]  # the CUDA part looks for its libraries here
-        self.g = C.CDLL(os.path.join(folder, "ggml.dll"))
-        self.l = L = C.CDLL(os.path.join(folder, "llama.dll"))
+        folder = os.path.abspath(folder)
+        if sys.platform == "win32":
+            os.add_dll_directory(folder)
+            os.environ["PATH"] = folder + os.pathsep + os.environ["PATH"]  # the CUDA part looks for its libraries here
+            self.g, self.l = (C.CDLL(os.path.join(folder, n)) for n in ("ggml.dll", "llama.dll"))
+        else:  # the libraries find each other when they are loaded in this order
+            for n in sorted(f for f in os.listdir(folder) if f.startswith(("libcudart", "libcublasLt", "libcublas", "libggml-base"))):
+                try:
+                    C.CDLL(os.path.join(folder, n), mode=C.RTLD_GLOBAL)
+                except OSError:
+                    pass
+            self.g, self.l = (C.CDLL(os.path.join(folder, n), mode=C.RTLD_GLOBAL) for n in ("libggml.so", "libllama.so"))
+        L = self.l
         self.g.ggml_backend_load_all_from_path.argtypes = [C.c_char_p]
         LOG = C.CFUNCTYPE(None, C.c_int, C.c_char_p, vp)
         self.log = []

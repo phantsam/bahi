@@ -24,14 +24,14 @@ COPY = "OCR this page. Plain text only. Keep every table row on one line with it
 AGAIN = "Read all printed text on this picture line by line."  # when the first copy came back nearly empty
 FORM = '```json\n{\n' + ",\n".join(f'    "{f}": "1"' for f in FIELDS) + "\n}\n```"  # what an answer looks like; only used to guess ahead
 
-HOME = pathlib.Path(os.environ.get("BAHI_HOME", "D:/patram"))
+HOME = pathlib.Path(os.environ.get("BAHI_HOME") or pathlib.Path(__file__).parents[1] / "models")
 
 
 class Reader:
     def __init__(self, gguf=None, folder=None, src=None, helper=True, **kw):
         from .engine import Patram, Words
         from .eyes import Eyes
-        self.src = str(src or os.environ.get("PATRAM_MODEL", HOME / "small"))
+        self.src = str(src or os.environ.get("PATRAM_MODEL", HOME / "model"))
         self.words = Words(self.src + "/tokenizer.json")
         self.gguf = str(gguf or HOME / "gguf/patram-Q4_K_M.gguf")
         self.patram = Patram(str(folder or HOME / "llama/cuda"), self.gguf, **kw)

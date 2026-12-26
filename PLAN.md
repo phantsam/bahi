@@ -42,3 +42,30 @@ Speed: half of the real bills are read in 35 seconds or less on a laptop with an
 ## Compression
 
 The first 15 real bills and the first 25 benchmark pages, sorted by the SHA-256 of their id, are read again with Patram's language part stored in other sizes (Q3_K_M, Q5_K_M, Q6_K and, partly on the processor, Q8_0). Reported: values right, taken, wrong, seconds per page and memory.
+
+---
+
+# Version 2
+
+Written on 26 Dec 2026, after the first scores of the 101 real bills and before any score of the GST benchmark, the Indian scripts or the attacks was seen (Patram was still reading them). The commit with the tag `frozen-2` holds version 2. The text above is unchanged.
+
+## Why there is a version 2
+
+The first version missed its most important mark on the real bills: 17 of the 828 values that it took were wrong (2.05%, allowed 0.5%). All 17 labels were looked at again and are right. The mistakes sat on 9 bills and had four causes:
+
+| Cause | Values | What version 2 does |
+|---|---|---|
+| The supplier's GST number is printed very small or cut off, and the shop's own number was taken for it | 7 | A supplier's number on the buyer's side of the bill is asked, and the buyer's too |
+| One line of the bill was taken for the whole bill | 4 | The total must be named by the whole page, its lower half or the words, not only by the upper half |
+| A last digit was misread, and the arithmetic cannot see it (651.12 or 651.14 at 18%) | 3 | If the second reader sees one other digit there, the person is asked |
+| A phone number, a licence number, and 105 read as 185, as the bill number | 3 | A number that stands behind "phone" or "licence" is no bill number. The third mistake stays |
+
+Patram's readings are the same for both versions; only the decisions changed.
+
+## What counts as a test now
+
+- The 101 real bills are learning bills for version 2. Its scores on them are shown, but marked as no test.
+- GST benchmark (197), Indian scripts (40), attacks (24): a test for both versions, scored once, with the pass marks above.
+- New real bills: up to 60 bills of the same public collection that are in neither of our parts, labelled from the pictures before Patram reads them, same pass marks. This needs one more download. If it does not happen, there is no clean test of version 2 on real bills, and every text says so.
+
+The first version and its scores stay in every table.

@@ -169,6 +169,9 @@ def gst_numbers(row, answers, own=None, known=()):
             s = Counter(repaired(b) or b for b in broken).most_common(1)
             v = s[0][0] if s else None
             found["supplier_gstin"] = (v, 0, [gstin_problem(v) if v else "no GST number of the supplier was found"], one_off(v)[:4] if v else [])
+    turned = sup and own is None and any(sup in bare(x[0]) and x[2][0] > 500 for r in (row.get("small") or {}).get("top", []) for x in r)
+    if turned:
+        found["supplier_gstin"] = (sup, 0.5, say(sup) + ["it stands on the right, where most bills print the buyer"], [g for g in valid if g != sup])
     rest = [g for g in valid if g not in (sup, own)]
     buy = own if own in valid else max(rest, key=lambda g: (role["buyer_gstin"][g], votes[g]), default=None)
     if buy:
@@ -179,6 +182,9 @@ def gst_numbers(row, answers, own=None, known=()):
         hint = [s for s in hint if sum(c.isalpha() for c in s) in range(5, 10) and DIGIT.get(s[0], s[0]).isdigit() and gap(s, first or "") > 5]
         found["buyer_gstin"] = (None, 0 if hint else 2.5, ["something like a GST number of the buyer stands there, but it cannot be read"] if hint else ["no GST number of the buyer on the bill"],
                                 list(dict.fromkeys(x for s in hint for x in one_off(s)))[:4])
+    if turned:
+        v, _, why, choices = found["buyer_gstin"]
+        found["buyer_gstin"] = (v, 0.5, why + ["the two GST numbers of this bill may be the other way round"], [sup, *choices])
     return found
 
 
@@ -216,6 +222,13 @@ def like(text, v):
     return [w for w in dict.fromkeys(re.findall(r"[0-9A-Za-z][0-9A-Za-z/\-]*", text)) if len(bare(w)) == len(bare(v)) and bare(w) != bare(v) and fold(w) == fold(v)]
 
 
+def no_bill_number(v, text):
+    """A phone, licence or tax number that Patram took for the bill number: the word before it says what it is."""
+    body = r"[\s/.\-]*".join(map(re.escape, re.findall(r"[0-9A-Z]+", v.upper())))
+    kinds = r"(?:\bmo\w*|\bph\w*|\btel\w*|\bcontact|\bd\s*\.?\s*l\.?|\blic\w*|\bpan|\ba/?c|\bfssai|\bgst\w*|\bhsn)[ .:]*(?:no|num\w*|code|#)?[ .:\-]*"
+    return bool(body) and re.search(r"(?i)" + kinds + body, text) is not None
+
+
 def agreed(row, answers, field):
     """Bill number or date: (value, points, reasons, choices)."""
     copies, small = copies_of(row), small_text(row)
@@ -225,7 +238,7 @@ def agreed(row, answers, field):
 
     def vote(v, weight, source):
         k = form(v) if v else None
-        if k and (day or re.search(r"\d", k)):
+        if k and (day or re.search(r"\d", k) and not no_bill_number(str(v), copies + "\n" + small)):
             votes[k] += weight
             who.setdefault(k, []).append(source)
             if k not in first or len(number(v) or "") > len(first[k]):

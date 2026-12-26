@@ -8,7 +8,7 @@ from datetime import date
 from decimal import Decimal
 
 from .books import MONEY, RARE, Bill
-from .names import agreed, bare, gap, gst_numbers
+from .names import agreed, bare, gap, gst_numbers, small_text
 from .reply import to_dict
 from .rules import STATE_CODES, clean_id, parse_money
 
@@ -63,6 +63,21 @@ def spot(row, value, field):
     return best and best[1]
 
 
+def doubts(row, best, bill):
+    """Printed amounts of the winning set in which the second reader saw one other digit: {what Patram wrote: what the second reader saw}.
+    Only where the arithmetic cannot tell the two apart (651.12 or 651.14 at 18%). Then a person decides."""
+    seen = set(re.findall(r"(?<!\d)\d+\.\d\d(?!\d)", small_text(row).replace(",", "")))
+    out = {}
+    room = {best.half: "0.06", best.igst: "0.06", best.taxable: "0.5"} | {s[1]: "0.5" for s in best.slabs} | {s[2]: "0.06" for s in best.slabs}
+    for v, far in room.items():
+        text = f"{v:.2f}"
+        if (v in bill.at or v in bill.net) and text not in seen:
+            for x in seen:
+                if len(x) == len(text) and sum(p != q for p, q in zip(x, text)) == 1 and abs(Decimal(x) - v) <= Decimal(far) and Decimal(x) not in bill.at:
+                    out[text] = x
+    return out
+
+
 def check(row, own=None, known=()):
     """row: one line written by bahi.reader. own: the firm's GST number. known: suppliers' numbers from earlier bills."""
     answers, texts = answers_of(row), texts_of(row)
@@ -83,11 +98,14 @@ def check(row, own=None, known=()):
     best = ways[0] if ways else None
     if best and best.points >= NEED["books"] / 2:
         rates_known = all(s[0] not in RARE for s in best.slabs)
+        odd = doubts(row, best, bill)
+        paid = {a["grand_total"] for n, a in zip(answers, direct) if n != "top" and a["grand_total"] is not None}
+        whole = any(abs(x - best.total) <= 1 for x in paid) or int(best.total) in bill.words  # the upper half alone may name the sum of one line
         for k, v in best.values().items():
             other = [w for w in ways[1:] if w.values()[k] != v]
             margin = best.points - other[0].points if other else 99
-            put(k, money(v), best.points >= NEED["books"] and margin >= NEED["margin"] and rates_known and best.seen, best.why,
-                [money(w.values()[k]) for w in other[:3]] if margin < 4 else [])
+            put(k, money(v), best.points >= NEED["books"] and margin >= NEED["margin"] and rates_known and whole and not (odd and k not in ("igst", "grand_total") or money(v) in odd),
+                best.why + [f"the second reader sees {b} instead of {a}" for a, b in odd.items()], [odd.get(money(v))] + ([money(w.values()[k]) for w in other[:3]] if margin < 4 or odd or not whole else []))
         out["slabs"] = [{"rate": str(r), "taxable": money(t), "tax": money(x)} for r, t, x in best.slabs]
         out["points"] = best.points
     else:

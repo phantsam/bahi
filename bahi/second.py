@@ -1,5 +1,6 @@
 """A small classic OCR (PP-OCRv4, 15 MB, runs on the processor) next to Patram. It never supplies a value. It does two jobs:
 its text is offered to Patram as guesses, which Patram accepts or refuses token by token, and its digits are a second witness."""
+import os
 import re
 import sys
 
@@ -10,8 +11,9 @@ ROW = {"td": "</td></tr><tr><td>", "th": "</th></tr><tr><td>", "|": "\n"}
 
 
 class Small:
-    def __init__(self, extra="D:/patram/extra", threads=8):
-        if extra not in sys.path:
+    def __init__(self, threads=8):
+        extra = os.environ.get("BAHI_PACKAGES")  # a folder with rapidocr, when it is not installed
+        if extra and extra not in sys.path:
             sys.path.append(extra)
         from rapidocr_onnxruntime import RapidOCR
         self.ocr = RapidOCR(intra_op_num_threads=threads)

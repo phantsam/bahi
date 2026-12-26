@@ -53,7 +53,7 @@ def readings(path):
     return [json.loads(x) for x in open(path, encoding="utf-8")]
 
 
-def score(rows, labels, own=None):
+def score(rows, labels, own=None, check=check):
     """One dictionary per bill: for every field (right, sure, value, label, plain answer right)."""
     out = {}
     for row in rows:

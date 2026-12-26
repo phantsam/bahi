@@ -95,3 +95,33 @@ def test_demo_bills():
         row = json.loads(line)
         got = check(row)["fields"]
         assert {k: got[k]["value"] for k in FIELDS if got[k]["sure"]} == {k: truth[row["id"]][k] for k in FIELDS if got[k]["sure"]}
+
+
+# ---- rules of version 2, each from a mistake on the 101 locked bills ----
+def test_second_reader_sees_another_last_digit():
+    good = reading()
+    low = LOW.replace("561.63", "561.65").replace("Taxable Amount | 3040.46\n", "")  # 18% of 561.63 and of 561.65 give the same tax
+    r = dict(reading(low=low, taxable_value="3040.48"), small=good["small"])
+    x = check(r)["fields"]["taxable_value"]
+    assert not x["sure"] and "the second reader sees 561.63 instead of 561.65" in x["why"]
+
+
+def test_one_line_is_not_the_whole_bill():
+    r = reading(low="Amount | 441.06\nGrand Total | 469.00", top=TOP + "\nQty | Taxable | GST% | GST | Net\n6 | 106.25 | 12 | 6.38 | 119.01", taxable_value="441.06", cgst="25.15", sgst="25.15", grand_total="469.00")
+    r["asks"]["top_fields"] = {"reply": json.dumps({"taxable_value": "106.25", "cgst": "6.38", "sgst": "6.38", "grand_total": "119.01"})}
+    assert not check(r)["fields"]["grand_total"]["sure"]
+
+
+@pytest.mark.parametrize("line,number", [("MO NO :- 9000000001", "9000000001"), ("DLNo.: 1408 1430", "1408 1430"), ("Lic. No. 20000000000001", "20000000000001")])
+def test_phone_and_licence_numbers_are_no_bill_numbers(line, number):
+    x = check(reading(top=TOP.replace("Invoice No. : TPD/412", line), invoice_no=number))["fields"]["invoice_no"]
+    assert x["value"] != number and not x["sure"]
+
+
+def test_supplier_number_on_the_buyers_side_is_asked():
+    r = reading(top=TOP.replace(f"GSTIN : {BUY}", ""), buyer_gstin=None)
+    for row in r["small"]["top"]:
+        if SUP in row[0][0]:
+            row[0][2] = [800, 30, 990, 50]
+    assert not check(r)["fields"]["supplier_gstin"]["sure"] and not check(r)["fields"]["buyer_gstin"]["sure"]
+    assert check(r, BUY)["fields"]["supplier_gstin"]["sure"]
