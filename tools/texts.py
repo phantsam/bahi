@@ -9,7 +9,7 @@ import re
 ROOT = pathlib.Path(__file__).parents[1]
 SETS = {"new": "New real bills", "real": "Real bills", "gst": "Public GST benchmark", "scripts": "Hindi and Kannada"}
 BOLD = "**"
-SIZES = {"Q3_K_M": "3 bits", "Q4_K_M": "4 bits (used)", "Q5_K_M": "5 bits", "Q6_K": "6 bits", "Q8_0": "8 bits, partly on the processor"}
+SIZES = {"Q3_K_M": "3 bits", "Q4_K_M": "4 bits (used)", "Q5_K_M": "5 bits", "Q6_K": "6 bits", "Q8_0": "8 bits"}
 WHAT = {"taken": "values taken, at least", "wrong": "wrong among the taken, at most", "free": "bills without a question, at least"}
 
 
@@ -61,10 +61,10 @@ def marks(res):
 
 
 def sizes(res):
-    rows = [["Patram's language part", "Right", "Taken", "Wrong", "Seconds a page", "File"]]
+    rows = [["Patram's language part", "Values right", "Taken", "Wrong among the taken", "Seconds a page", "File", "Layers on the card"]]
     for n, title in SIZES.items():
         if s := res["sizes"].get(n):
-            rows.append([title, f"{s['right_pct']:.1f}%", f"{s['taken_pct']:.1f}%", str(s["sure_wrong"]), f"{s['seconds']['mean']:.0f}", f"{s['file_gb']:.1f} GB"])
+            rows.append([title, f"{s['right_pct']:.1f}%", f"{s['taken_pct']:.1f}%", f"{s['sure_wrong']} of {s['sure']}", f"{s['seconds']['mean']:.0f}", f"{s['file_gb']:.1f} GB", str(s["layers_on_card"])])
     return rows if len(rows) > 1 else []
 
 

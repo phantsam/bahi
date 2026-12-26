@@ -22,7 +22,7 @@ Track 4: Built for Bharat
 
 RESULTLINES
 
-**Speed.** SPEEDLINE
+**Speed.** On a laptop with an RTX 4060 (8 GB): {{sizes.Q4_K_M.seconds.pages_per_minute|1}} pages a minute, middle {{sizes.Q4_K_M.seconds.middle|0}} seconds a page, 1,000 pages for about ₹{{sizes.Q4_K_M.rupees_1000|0}} of electricity. The effect of the compression is measured with five sizes on the same 40 pages.
 
 **Limits.** NEWBILLS The real bills come from one pharmacy and about 25 suppliers. Real handwriting and a real GSTR-2B file were not tested.
 

@@ -71,8 +71,16 @@ def seconds(rows):
     return {"middle": statistics.median(t), "mean": statistics.fmean(t), "longest": t[-1], "slow_tenth": t[int(len(t) * 0.9)], "pages_per_minute": 60 / statistics.fmean(t)}
 
 
+REST, RUPEES = 45, 10  # assumed: watts of the laptop without the graphics card, price of a kilowatt hour
+
+
+def cost(note, sec):
+    kwh = (note["watt"] + REST) * sec["mean"] / 3600  # for 1,000 pages: watts x seconds x 1000 / 3,600,000
+    return {"kwh_1000": kwh, "rupees_1000": kwh * RUPEES, "hours_1000": sec["mean"] / 3.6, "memory_gb": note["memory_mb"] / 1024}
+
+
 def main():
-    out = {"sets": {}, "sizes": {}}
+    out = {"sets": {}, "sizes": {}, "assumed": {"rest_watt": REST, "rupees_per_kwh": RUPEES}}
     for name in SETS:
         path = ROOT / "runs" / f"{name}.jsonl"
         if not path.exists() or len(rows := readings(path)) < len(labels := labels_of(name)):
@@ -96,7 +104,8 @@ def main():
     for path in sorted((ROOT / "runs/sizes").glob("*.jsonl")):  # the same 40 pages with other compressions
         rows = readings(path)
         labels = {**labels_of("real"), **labels_of("gst")}
-        out["sizes"][path.stem] = {**numbers(score(rows, labels)), "pages": len(rows), "seconds": seconds(rows), **json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))}
+        note, sec = json.loads(path.with_suffix(".json").read_text(encoding="utf-8")), seconds(rows)
+        out["sizes"][path.stem] = {**numbers(score(rows, labels)), "pages": len(rows), "seconds": sec, **note, **cost(note, sec)}
     (ROOT / "runs/results.json").write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
     for n, r in out["sets"].items():
         print(n, {k: round(v, 2) if isinstance(v, float) else v for k, v in r.items() if k not in ("fields", "seconds")})
