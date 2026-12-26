@@ -13,6 +13,29 @@ def content_box(img):
     return max(0, xs[0] - 15), max(0, ys[0] - 15), min(img.width, xs[-1] + 15), min(img.height, ys[-1] + 15)
 
 
+def trim(img):
+    """Cuts off empty white and black bars around a scan. They carry nothing and cost resolution."""
+    g = np.asarray(img.convert("L").resize((max(1, img.width // 4), max(1, img.height // 4)), Image.BOX), float)
+    y0, y1, x0, x1 = 0, g.shape[0], 0, g.shape[1]
+
+    def plain(line):
+        return line.std() < 4 and (line.mean() < 12 or line.mean() > 243) or np.mean((line < 12) | (line > 243)) > 0.995 and np.abs(np.diff(line)).max() > 200 and np.count_nonzero(np.abs(np.diff(line)) > 60) <= 4
+
+    for _ in range(3):  # bars can stand inside bars
+        while y1 - y0 > 60 and plain(g[y0, x0:x1]):
+            y0 += 1
+        while y1 - y0 > 60 and plain(g[y1 - 1, x0:x1]):
+            y1 -= 1
+        while x1 - x0 > 60 and plain(g[y0:y1, x0]):
+            x0 += 1
+        while x1 - x0 > 60 and plain(g[y0:y1, x1 - 1]):
+            x1 -= 1
+    if (y1 - y0) * (x1 - x0) > 0.93 * g.size:
+        return img
+    m = 3
+    return img.crop((max(0, x0 - m) * 4, max(0, y0 - m) * 4, min(img.width, (x1 + m) * 4), min(img.height, (y1 + m) * 4)))
+
+
 def tilt(img, most=8.0):
     """Angle in degrees that makes the text lines level: at the right angle, inked and empty rows differ most."""
     small = img.convert("L")

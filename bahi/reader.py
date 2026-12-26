@@ -13,7 +13,7 @@ import time
 from PIL import Image, ImageOps
 
 from .private import clean
-from .views import halves
+from .views import halves, trim
 
 FIELDS = ["supplier_gstin", "buyer_gstin", "invoice_no", "invoice_date", "taxable_value", "cgst", "sgst", "igst", "grand_total"]
 ONE_QUESTION = ("Extract the GSTIN of the supplier, GSTIN of the buyer, invoice number, invoice date, total taxable value before tax, CGST amount, SGST amount, "
@@ -59,7 +59,7 @@ class Reader:
     def read(self, img, plan=(("page", ("fields",)), ("top", ("copy", "fields")), ("low", ("copy", "fields")))):
         """plan: which picture gets which questions. The small OCR reads the halves on the processor meanwhile."""
         start = time.time()
-        img = ImageOps.exif_transpose(img).convert("RGB")
+        img = trim(ImageOps.exif_transpose(img).convert("RGB"))
         top, low = halves(img)
         pics, row, pool = {"top": top, "low": low, "page": img}, {"asks": {}, "sec": {"cut": round(time.time() - start, 2)}}, [self.form]
         second = {k: self.side.submit(self.small, pics[k]) for k in ("top", "low")} if self.small else {}
