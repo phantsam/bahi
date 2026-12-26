@@ -1,0 +1,120 @@
+| Set | Bills | Values | Plain Patram right | Bahi right | Taken by itself | Wrong among the taken | Bills without a question |
+|---|---|---|---|---|---|---|---|
+| Real bills | 101 | 906 | 83.1% | 94.2% | 828 (91.4%) | 17 (2.05%) | 68 (67%) |
+| Real bills, as a shop | 101 | 906 | | 95.1% | 832 (91.8%) | 10 (1.20%) | 70 (69%) |
+
+By value
+
+| Value | Real bills |
+|---|---|
+| supplier_gstin | 86% taken, 4 wrong; plain 62% right |
+| buyer_gstin | 98% taken, 3 wrong; plain 71% right |
+| invoice_no | 92% taken, 3 wrong; plain 92% right |
+| invoice_date | 98% taken, 0 wrong; plain 99% right |
+| taxable_value | 86% taken, 2 wrong; plain 52% right |
+| cgst | 90% taken, 2 wrong; plain 94% right |
+| sgst | 90% taken, 2 wrong; plain 94% right |
+| igst | 92% taken, 0 wrong; plain 87% right |
+| grand_total | 90% taken, 1 wrong; plain 96% right |
+
+Pass marks
+  Real bills: values taken 91.39%  pass
+  Real bills: wrong among the taken 2.05%  MISSED
+  Real bills: bills without a question 67.33%  pass
+  Real bills: seconds per page, middle 27.4, longest 48.1
+asked real blind-005 invoice_no got GTI/191982 label GTI/191982
+asked real blind-010 supplier_gstin got 24ABHP6364L1ZP label 24ABHPG3634L1ZP
+WRONG real blind-020 invoice_no got 9000000001 label T4
+WRONG real blind-026 invoice_no got 185/2582 label 105/2582
+asked real blind-027 taxable_value got 707.54 label 707.54
+asked real blind-027 cgst got 0.00 label 0.00
+asked real blind-027 sgst got 0.00 label 0.00
+asked real blind-027 igst got 0.00 label -
+asked real blind-027 grand_total got 708.00 label 708.00
+asked real blind-030 taxable_value got 306.27 label 306.23
+asked real blind-030 cgst got 18.37 label 18.37
+asked real blind-030 sgst got 18.37 label 18.37
+asked real blind-030 igst got None label -
+asked real blind-030 grand_total got 343.00 label 343.00
+WRONG real blind-031 supplier_gstin got 24AACFH2247J1ZL label 24AAIFE6921G1ZK
+WRONG real blind-031 buyer_gstin got 24AAIFE6921G1ZK label 24AACFH2247J1ZL
+asked real blind-031 invoice_no got DB-T/3160 label ?
+WRONG real blind-033 supplier_gstin got 24AACFH2247J1ZL label 24AAIFE6921G1ZK
+asked real blind-033 buyer_gstin got None label 24AACFH2247J1ZL
+asked real blind-033 taxable_value got 549.77 label 549.77
+asked real blind-049 taxable_value got 1326.99 label 1326.99
+asked real blind-049 cgst got 93.86 label 93.86
+asked real blind-049 sgst got 93.86 label 93.86
+asked real blind-049 grand_total got 1515.00 label 1515.00
+asked real blind-050 supplier_gstin got 24ABHPG3634L1ZP label 24ABHPG3634L1ZP
+asked real blind-052 supplier_gstin got 24AAAFP4446E1ZL label 24AAFFP4246E1ZI
+asked real blind-053 supplier_gstin got 24AARCA8274C1ZJ label 24AARCA8274C1ZJ
+asked real blind-055 supplier_gstin got 24AAFP4246E1Z1 label 24AAFFP4246E1ZI
+WRONG real blind-055 cgst got 108.75 label 108.78
+WRONG real blind-055 sgst got 108.75 label 108.78
+asked real blind-056 invoice_date got 27-07-2021 label 27/07/2021
+asked real blind-058 invoice_no got 22/57-034051 label 22/SZ-034051
+asked real blind-062 supplier_gstin got 24ABHPG3634L1ZP label 24ABHPG3634L1ZP
+asked real blind-068 taxable_value got 397.00 label 538.78
+asked real blind-068 cgst got 0.50 label 32.33
+asked real blind-068 sgst got 0.50 label 32.33
+asked real blind-068 igst got 0.00 label -
+asked real blind-068 grand_total got 397.00 label 603.00
+WRONG real blind-075 taxable_value got 106.25 label 419.01
+WRONG real blind-075 cgst got 6.38 label 25.15
+WRONG real blind-075 sgst got 6.38 label 25.15
+WRONG real blind-075 grand_total got 119.01 label 469.00
+asked real blind-076 taxable_value got 400.64 label 1634.40
+asked real blind-076 cgst got 36.06 label 110.08
+asked real blind-076 sgst got 36.06 label 110.08
+asked real blind-076 igst got 0.00 label -
+asked real blind-076 grand_total got 472.76 label 1855.00
+WRONG real blind-078 supplier_gstin got 24AACFH2247J1ZL label 24ABFFS3850C1ZH
+WRONG real blind-078 buyer_gstin got 24ABFFS3850C1ZH label 24AACFH2247J1ZL
+WRONG real blind-078 invoice_no got 1408 1430 label -
+asked real blind-078 invoice_date got 24-07-2021 label -
+asked real blind-078 taxable_value got 8245.00 label 8245.01|8245.00
+asked real blind-079 invoice_no got 20000000000001 label 18984
+asked real blind-079 taxable_value got 3687.39 label 3905.65|3905.64
+asked real blind-079 cgst got 240.89 label 240.89
+asked real blind-079 sgst got 240.89 label 240.89
+asked real blind-079 igst got 4397.00 label -
+asked real blind-079 grand_total got 4397.00 label 4387.00
+asked real blind-080 invoice_no got 200 555 238 label 105/76154
+WRONG real blind-082 supplier_gstin got 24AACFH2247J1ZL label 24AAIFE6921G1ZK
+WRONG real blind-082 buyer_gstin got None label 24AACFH2247J1ZL
+asked real blind-092 supplier_gstin got 24AAFFP4246E1ZI label 24AAFFP4246E1ZI
+asked real blind-094 taxable_value got 896.01 label 896.01
+asked real hold-03 taxable_value got 310.97 label 310.97
+asked real hold-04 supplier_gstin got 24ABQFA9475J1ZS label 24ABQFA9475J1ZS
+asked real hold-07 buyer_gstin got None label 24AACFH2247J1ZL
+asked real hold-10 supplier_gstin got 24AALFM2770Q1ZP label 24AALFM2770Q1ZP
+asked real hold-10 invoice_no got SLT0-20408 label SLT0-20408|SLTO-20408
+asked real hold-13 invoice_no got GTI/8500 label GTI/8500
+asked real hold-13 taxable_value got 40.49 label -
+asked real hold-13 cgst got 1.00 label -
+asked real hold-13 sgst got 1.00 label -
+asked real hold-13 igst got 0.00 label -
+asked real hold-13 grand_total got 43.00 label -
+asked real hold-17 supplier_gstin got None label -
+asked real hold-17 taxable_value got 317.62 label 317.62
+asked real hold-17 cgst got 0.38 label -
+asked real hold-17 sgst got 0.38 label -
+asked real hold-17 igst got 0.00 label -
+asked real hold-17 grand_total got 318.00 label 318.00
+asked real hold-22 invoice_no got GTI/26529 label GTI/26529
+asked real hold-25 taxable_value got 882.91 label 1463.94
+asked real hold-25 cgst got 79.45 label 114.32
+asked real hold-25 sgst got 79.45 label 114.32
+asked real hold-25 grand_total got 1041.83 label 1693.00
+asked real hold-28 invoice_no got CWTIG02906 label CWTIG 02906
+WRONG real hold-28 taxable_value got 1680.14 label 1680.12
+asked real hold-35 supplier_gstin got 24AADFR0697P1ZO label 24AADFR0697P1ZO
+asked real hold-48 supplier_gstin got 24ABAFP4619F1ZI label 24ABAFP4619F1ZI
+asked real hold-48 taxable_value got 186.78 label 353.45
+asked real hold-48 cgst got 16.81 label 26.81
+asked real hold-48 sgst got 16.81 label 26.81
+asked real hold-48 igst got 0.00 label -
+asked real hold-48 grand_total got 220.40 label 407.00
+asked real hold-56 supplier_gstin got 24AAFFP4246E1ZI label 24AAFFP4246E1ZI
+asked real hold-57 supplier_gstin got 24AAFPP2246E1Z1 label 24AAFFP4246E1ZI
