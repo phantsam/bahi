@@ -1,0 +1,76 @@
+| Set | Bills | Values | Plain Patram right | Bahi right | Taken by itself | Wrong among the taken | Bills without a question |
+|---|---|---|---|---|---|---|---|
+| GST benchmark | 197 | 1773 | 93.1% | 99.7% | 1733 (97.7%) | 1 (0.06%) | 170 (86%) |
+
+GST benchmark by kind of page
+
+| Set | Bills | Values | Plain Patram right | Bahi right | Taken by itself | Wrong among the taken | Bills without a question |
+|---|---|---|---|---|---|---|---|
+| classic | 71 | 639 | 94.4% | 100.0% | 633 (99.1%) | 0 (0.00%) | 65 (92%) |
+| clean | 57 | 513 | 95.3% | 100.0% | 502 (97.9%) | 0 (0.00%) | 50 (88%) |
+| handwritten | 29 | 261 | 91.2% | 99.6% | 248 (95.0%) | 1 (0.40%) | 22 (76%) |
+| minimal | 62 | 558 | 94.8% | 100.0% | 547 (98.0%) | 0 (0.00%) | 55 (89%) |
+| photo | 83 | 747 | 89.6% | 99.2% | 721 (96.5%) | 1 (0.14%) | 66 (80%) |
+| scan | 57 | 513 | 95.9% | 100.0% | 510 (99.4%) | 0 (0.00%) | 54 (95%) |
+| thermal | 35 | 315 | 88.9% | 98.4% | 305 (96.8%) | 0 (0.00%) | 28 (80%) |
+
+By value
+
+| Value | GST benchmark |
+|---|---|
+| supplier_gstin | 96% taken, 0 wrong; plain 81% right |
+| buyer_gstin | 91% taken, 0 wrong; plain 73% right |
+| invoice_no | 98% taken, 1 wrong; plain 98% right |
+| invoice_date | 100% taken, 0 wrong; plain 100% right |
+| taxable_value | 99% taken, 0 wrong; plain 100% right |
+| cgst | 99% taken, 0 wrong; plain 98% right |
+| sgst | 99% taken, 0 wrong; plain 98% right |
+| igst | 99% taken, 0 wrong; plain 89% right |
+| grand_total | 99% taken, 0 wrong; plain 100% right |
+
+Pass marks
+  GST benchmark: values taken 97.74%  pass
+  GST benchmark: wrong among the taken 0.06%  pass
+  GST benchmark: bills without a question 86.29%  pass
+  GST benchmark: seconds per page, middle 20.9, longest 33.3
+asked gst syn_0_00059 invoice_no got 202627/01584 label 202627/01584
+asked gst syn_0_00074 buyer_gstin got 33LWSPH4936F4ZZ label 33LWSPH4936F4ZZ
+asked gst syn_0_00074 invoice_no got TI-4317 label TI-4317
+asked gst syn_0_00127 buyer_gstin got 19TWRFL4504T4ZI label 19TWRFL4504T4ZI
+asked gst syn_0_00344 supplier_gstin got 24GTCJ9157N9C label 24GTLCJ9157N9ZC
+asked gst syn_0_00344 buyer_gstin got None label 33TAECL6888I2ZH
+asked gst syn_0_00344 invoice_no got ST-4070 label ST-4070
+asked gst syn_0_00397 supplier_gstin got 19FVHCR7089T2Z0 label 19FVHCR7089T2ZO
+asked gst syn_0_00397 buyer_gstin got 19NWCCC4624A1ZJ label 19NWCCC4624A1ZJ
+asked gst syn_0_00544 supplier_gstin got 07EMACJ8951I1ZH label 07EMACJ8951I1ZH
+asked gst syn_0_00642 buyer_gstin got 24MDFFV8529G9Z8 label 24MDFFV8529G9Z8
+asked gst syn_0_00681 buyer_gstin got None label 33XIIPN0713P2ZH
+asked gst syn_0_00826 buyer_gstin got None label 24JMHFT6776D1Z1
+asked gst syn_0_00921 buyer_gstin got 33SDFFA5642I1ZZ label 33SDFFA5642I1ZZ
+asked gst syn_0_00922 buyer_gstin got None label -
+asked gst syn_0_01016 buyer_gstin got 08AANCI8767W9ZQ label 08AANCI8767W9ZQ
+asked gst syn_0_01103 supplier_gstin got 29STUCS5546P1ZJ label 29STUCS5546P1ZJ
+asked gst syn_0_01103 taxable_value got 225.22 label 225.22
+asked gst syn_0_01103 cgst got 0.00 label 0.0
+asked gst syn_0_01103 sgst got 0.00 label 0.0
+asked gst syn_0_01103 igst got None label 0.0
+asked gst syn_0_01103 grand_total got 225.00 label 225.0
+asked gst syn_0_01128 supplier_gstin got 27XMRCE3719Z3ZW label 27XMRCE3719Z3ZW
+asked gst syn_0_01170 taxable_value got 1720.60 label 1720.6
+asked gst syn_0_01170 cgst got 0.00 label 0.0
+asked gst syn_0_01170 sgst got 0.00 label 0.0
+asked gst syn_0_01170 igst got None label 0.0
+asked gst syn_0_01170 grand_total got 1721.00 label 1721.0
+asked gst syn_0_01230 supplier_gstin got 09CYXFG8342K4Z1 label 09CYXFG8342K4Z1
+asked gst syn_0_01329 buyer_gstin got 08MGMFP8751F2Z4 label 08MGMFP8751F2Z4
+asked gst syn_0_01337 buyer_gstin got 08BUPCD8259O2ZF label 08BUPCD8259O2ZF
+asked gst syn_0_01338 supplier_gstin got 19XDPPD7238K2ZD label 19XDPPD7238K2ZD
+asked gst syn_0_01372 buyer_gstin got 32RPFPK1434T1Z6 label 32RPFPK1434T1Z6
+asked gst syn_0_01488 supplier_gstin got 29DLGCQ1626V1ZT label 29DLGCQ1626V1ZT
+asked gst syn_0_01531 buyer_gstin got None label -
+asked gst syn_0_01567 buyer_gstin got 08DPUFR5471Z1ZL label 08DPUFR5471Z1ZL
+asked gst syn_0_01748 buyer_gstin got 24GCOCF5716J1Z3 label 24GCOCF5716J1Z3
+asked gst syn_0_01912 buyer_gstin got 07LTVCF7092I4ZE label 07LTVCF7092I4ZE
+WRONG gst syn_0_01912 invoice_no got T1-1931 label TI-1931
+asked gst syn_0_01914 invoice_no got TI-4594 label TI-4594
+asked gst syn_0_01924 buyer_gstin got 07DZXCY4251K9ZT label 07DZXCY4251K9ZT
