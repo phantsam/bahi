@@ -5,12 +5,15 @@
 import json
 import pathlib
 import re
+import sys
 
 ROOT = pathlib.Path(__file__).parents[1]
+sys.path.insert(0, str(ROOT))
+from evaluate import SIZES  # noqa: E402
+
 SETS = {"real": "Real bills A", "new": "Real bills B", "last": "Real bills C", "gst": "GST benchmark", "scripts": "Hindi and Kannada"}
 FOR = {"real": "1", "new": "2", "last": "3", "gst": "3", "scripts": "3", "attacks": "3"}  # the version that each set was meant to test
 BOLD = "**"
-SIZES = {"Q3_K_M": "3 bits", "Q4_K_M": "4 bits (used)", "Q5_K_M": "5 bits", "Q6_K": "6 bits", "Q8_0": "8 bits"}
 WHAT = {"taken": "values taken, at least", "wrong": "wrong among the taken, at most", "free": "bills without a question, at least"}
 
 
@@ -133,7 +136,7 @@ def between(text, name, new):
 def new_bills(res):
     """The one sentence about real bills that every text has to say."""
     if s := res["sets"].get("last"):
-        return f"Version 3 has one clean test on real bills: {s['bills']} bills (C) of the same public collection, drawn by chance and labelled before Patram read them."
+        return f"Version 3 has one clean test on real bills: {s['bills']} bills (C) of the same public collection, drawn by chance and labelled before Patram read them." + ("" if s["versions"]["3"]["wrong_pct"] <= 0.5 else f" It got {s['versions']['3']['wrong_pct']:.2f}% of the taken values wrong and missed our mark of 0.5%.")
     return "Version 3 has no clean test on real bills: it learned from all that we have."
 
 
@@ -143,7 +146,7 @@ def lines(res):
         if s := res["sets"].get(n):
             v = max(v for v, x in s["versions"].items() if x["test"])
             x = s["versions"][v]
-            out.append(f"- {SETS[n]} ({s['bills']}), version {v}: {x['taken_pct']:.1f}% of the values taken without a question, {x['sure_wrong']} of {x['sure']} wrong ({x['wrong_pct']:.2f}%). Plain Patram, asked once: {100 - s['plain_pct']:.1f}% wrong.")
+            out.append(f"- {SETS[n]} ({s['bills']}), version {v}{' (a repeat)' if n in ('gst', 'scripts') else ''}: {x['taken_pct']:.1f}% of the values taken without a question, {x['sure_wrong']} of {x['sure']} wrong ({x['wrong_pct']:.2f}%). Plain Patram, asked once: {100 - s['plain_pct']:.1f}% wrong.")
     if s := res["sets"].get("attacks"):
         out.append(f"- {s['bills']} bills that try to trick the reader: {s['versions']['3']['fooled']} got a wrong value past Bahi, {s['plain_fooled']} past plain Patram.")
     return "\n".join(out)

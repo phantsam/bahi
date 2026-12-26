@@ -105,3 +105,7 @@ Five more changes, found on the learning bills:
 - The last real bills (C, `bench/last`), 160 more pictures of the same collection, are the clean test: rules committed first, then version 3 frozen, then the labels, then the reading, one score for each version, the same pass marks.
 
 All versions and all their scores stay in every table.
+
+## What came out
+
+Version 3 took 89.5% of the values of the 70 last bills (C), 4 of 562 were wrong (0.71%, allowed 0.5%), and 59% of the bills needed no question. So it passes two marks and misses the one for wrong values, like the versions before it: on the same bills, version 1 got 0.97% wrong and took 81.7%, version 2 got 1.37% wrong and took 81.5%. The causes stand in `runs/third/README.md`. The program was not changed after this score.

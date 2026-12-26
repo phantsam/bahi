@@ -8,7 +8,9 @@ Entry for Track 4, *Built for Bharat*, of the Patram Innovision Hackathon.
 
 ## Results
 
-Locked test sets: the program, the labels and the pass marks were fixed ([PLAN.md](PLAN.md), git tag `frozen`) before Patram read a page of them. The first version missed its most important mark on the real bills. So there is a version 2, frozen (tag `frozen-2`) before any score of the other sets was seen. Both versions are scored everywhere, and `runs/first/` keeps the first output as it was.
+Locked test sets: the program, the labels and the pass marks were fixed ([PLAN.md](PLAN.md), git tag `frozen`) before Patram read a page of them. For real bills the marks are: at least 85% of the values taken without a question, at most 0.5% of the taken values wrong, at least 50% of the bills without a question.
+
+All three versions missed the mark for wrong values on real bills. After each miss we looked for the causes, froze a new version (tags `frozen-2`, `frozen-3`) and gave it real bills that it had never seen: A was the test of version 1, B of version 2, C of version 3. **Version 3 takes most and errs least, but 0.71% is still above 0.5%.** It was not changed after that. All versions are scored on everything, and `runs/first/`, `runs/second/` and `runs/third/` keep the first outputs as they were.
 
 <!-- results -->
 |  | Real bills (101): taken | wrong among the taken |
@@ -112,7 +114,7 @@ The language part of Patram runs in the official llama.cpp build, which does not
   Version 2 has no clean test on real bills yet: it learned from the 101 that we have. Its tests are the public benchmark, the Indian scripts and the attacks.
 <!-- end of newbills -->
 - The real bills come from one pharmacy and about 25 suppliers. For new kinds of forms, expect more questions.
-- If Patram and the small OCR misread a digit in the same way in a bill number, nothing catches it. This happened once in 101 bills.
+- If Patram and the small OCR misread a character in the same way in a bill number or a date, nothing catches it. This happened on 3 of 231 real bills.
 - The labels of the real bills were made by a model that looked at each picture, with a script checking the sums. No person has checked them a second time (`bench/real/README.md`).
 - Real handwriting was not tested. The benchmark has a bill book layout, but in a handwriting font.
 - The GSTR-2B comparison was built from the published file format and tested with made-up files, not with a real file of the portal.
@@ -120,6 +122,6 @@ The language part of Patram runs in the official llama.cpp build, which does not
 
 ## Data and licences
 
-Real bills: [Indian pharmacy invoices](https://huggingface.co/datasets/rajdeepsingh67/indian-pharmacy-invoices) by rajdeepsingh67, CC BY 4.0, with images from the "Medical Bills Dataset" by dhruvasingh on Kaggle, exported from the Roboflow project "docparse", CC BY 4.0. New real bills: 60 more pictures straight from that [Medical Bills Dataset](https://www.kaggle.com/datasets/dhruvasingh/medical-bills-dataset), MIT according to its page. Benchmark: [Indian GST invoices](https://huggingface.co/datasets/Divya52/indian-gst-invoices) by Divya52, CC BY 4.0. The pictures are not copied here; `tools/get_bills.py` fetches them. In the saved replies of Patram, phone, account and e-mail details are blanked. All bills in `demo/` are made up, with GST numbers that belong to nobody.
+Real bills: [Indian pharmacy invoices](https://huggingface.co/datasets/rajdeepsingh67/indian-pharmacy-invoices) by rajdeepsingh67, CC BY 4.0, with images from the "Medical Bills Dataset" by dhruvasingh on Kaggle, exported from the Roboflow project "docparse", CC BY 4.0. New real bills (B and C): 130 more pictures straight from that [Medical Bills Dataset](https://www.kaggle.com/datasets/dhruvasingh/medical-bills-dataset), MIT according to its page. Benchmark: [Indian GST invoices](https://huggingface.co/datasets/Divya52/indian-gst-invoices) by Divya52, CC BY 4.0. The pictures are not copied here; `tools/get_bills.py` fetches them. In the saved replies of Patram, phone, account and e-mail details are blanked. All bills in `demo/` are made up, with GST numbers that belong to nobody.
 
 Model: [Patram 1.5 7B](https://huggingface.co/bharatgenai/Patram1.5-7B) by BharatGen, Apache 2.0. Engine: [llama.cpp](https://github.com/ggml-org/llama.cpp), MIT. Second witness: PP-OCRv4 through RapidOCR, Apache 2.0. The code of Bahi: MIT.

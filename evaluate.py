@@ -14,7 +14,7 @@ from collections import defaultdict
 from bahi.checker import FIELDS, check
 from bench.first import checker as first
 from bench.second import checker as second
-from bench.score import public_labels, readings, right, score_all, side_by_side, summary, table_labels
+from bench.score import public_labels, readings, right, score, score_all, side_by_side, summary, table_labels
 
 HERE = pathlib.Path(__file__).parent
 VERSIONS = {"version 1": first.check, "version 2": second.check, "version 3": check}
@@ -43,6 +43,32 @@ def line(name, s):
 
 HEAD = ("| Set | Bills | Values | Plain Patram right | Bahi right | Taken by itself | Wrong among the taken | Bills without a question |\n"
         "|---|---|---|---|---|---|---|---|")
+
+
+SIZES = {"Q3_K_M": "3 bits", "Q4_K_M": "4 bits (used)", "Q5_K_M": "5 bits", "Q6_K": "6 bits", "Q8_0": "8 bits"}
+REST, RUPEES = 45, 10  # assumed: watts of the laptop without the graphics card, price of a kilowatt hour
+
+
+def seconds(rows):
+    t = sorted(r["sec"]["all"] + r.get("closer_sec", 0) for r in rows)
+    return {"middle": statistics.median(t), "mean": statistics.fmean(t), "longest": t[-1], "slow_tenth": t[int(len(t) * 0.9)], "pages_per_minute": 60 / statistics.fmean(t)}
+
+
+def cost(note, sec):
+    kwh = (note["watt"] + REST) * sec["mean"] / 3600  # for 1,000 pages: watts x seconds x 1000 / 3,600,000
+    return {"kwh_1000": kwh, "rupees_1000": kwh * RUPEES, "hours_1000": sec["mean"] / 3.6, "memory_gb": note["memory_mb"] / 1024}
+
+
+def sizes(folder):
+    """The same 40 pages with the language part of Patram compressed in different ways, nothing else running on the computer (tools/sizes.py)."""
+    labels = {**labels_of("real"), **labels_of("gst")}
+    print("\nSpeed, cost and compression, version 3, on 40 fixed pages\n\n| Language part | Pages | Values right | Taken | Wrong among the taken | Middle, seconds a page | Pages a minute | Rupees of electricity for 1,000 pages | File | Layers on the card |\n|" + "---|" * 10)
+    for name, title in SIZES.items():
+        path = folder / f"{name}.jsonl"
+        if path.with_suffix(".json").exists():
+            rows, note = readings(path), json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
+            s, t = summary(score(rows, labels)), seconds(rows)
+            print(f"| {title} | {len(rows)} | {share(s['right'], s['values']):.1f}% | {share(s['sure'], s['values']):.1f}% | {s['sure_wrong']} of {s['sure']} | {t['middle']:.1f} | {t['pages_per_minute']:.1f} | {cost(note, t)['rupees_1000']:.0f} | {note['file_gb']:.1f} GB | {note['layers_on_card']} |")
 
 
 def as_a_shop(rows, labels, check=check):
@@ -117,9 +143,9 @@ def main():
             for what, got, ok in (("values taken", share(s["sure"], s["values"]), share(s["sure"], s["values"]) >= taken), ("wrong among the taken", share(s["sure_wrong"], s["sure"]), share(s["sure_wrong"], s["sure"]) <= wrong),
                                   ("bills without a question", share(s["bills_no_question"], s["bills"]), share(s["bills_no_question"], s["bills"]) >= free)):
                 print(f"  {SETS[n]}, {v}{note(n, v)}: {what} {got:.2f}%  {'pass' if ok else 'MISSED'}")
-    for n in rows:
-        t = [r["sec"]["all"] + r.get("closer_sec", 0) for r in rows[n]]
-        print(f"  {SETS[n]}: seconds per page with version 3, middle {statistics.median(t):.1f}, longest {max(t):.1f}")
+    if "real" in rows:
+        print(f"  Real bills A: half of the pages in 35 seconds or less: {seconds(rows['real'])['middle']:.1f} seconds  {'pass' if seconds(rows['real'])['middle'] <= 35 else 'MISSED'}")
+    sizes(runs / "sizes")
     if a.v:
         for n in scored:
             for i, s in scored[n].items():

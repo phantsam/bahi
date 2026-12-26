@@ -37,8 +37,9 @@ The whole screen also works in Hindi.
 
 [results]
 We fixed the bills, the right values and the pass marks before Patram read a page.
-On 101 real bills, the first version got {{real.first.wrong_pct|1}} percent of its values wrong. That missed our mark of half a percent.
-RESULTS3
+Our mark: at most half a percent of the values may be wrong. Version one missed it, version two too. Each time we built a new version and gave it new bills.
+On the last {{last.bills}} real bills, version three takes {{last.taken_pct|0}} percent of the values without a question, and {{last.wrong_pct|1}} percent of them are wrong. Close, but still a miss.
+Patram alone, asked once, gets {{last.plain_wrong|0}} percent wrong.
 
 [speed]
 One page takes {{sizes.Q4_K_M.seconds.middle|0}} seconds in the middle, on this laptop.
