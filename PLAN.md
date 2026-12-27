@@ -149,7 +149,9 @@ Three more came from the pharmacy bills and from a stress test (`tools/misread.p
 - A printed amount counts before a computed one that lies a few paise beside it.
 - If the second reader sees another day than Patram, the date is asked.
 
-These rules cost questions: on the pharmacy bills version 4 takes slightly fewer values than version 3.
+In the stress test a wrong amount passes version 4 on 5 of 275 bills if only Patram misreads the digit (version 3: 37), and on 43 if both readers misread it in the same way (version 3: 62).
+
+On the learning bills, no test: version 4 has 1 wrong value among 2,326 taken ones, version 3 has 16 among 2,234. On the pharmacy bills it takes about as many values as version 3 (91.1%, 92.7% and 88.1% of A, B and C), on the groceries 93.8% instead of 74.0%.
 
 ## What counts as a test now
 
