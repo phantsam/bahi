@@ -15,7 +15,7 @@ from bahi.checker import FIELDS, check
 from bench.first import checker as first
 from bench.second import checker as second
 from bench.third import checker as third
-from bench.score import public_labels, readings, right, score, score_all, side_by_side, summary, table_labels
+from bench.score import public_labels, readings, right, score_all, side_by_side, summary, table_labels
 
 HERE = pathlib.Path(__file__).parent
 VERSIONS = {"version 1": first.check, "version 2": second.check, "version 3": third.check, "version 4": check}
@@ -72,11 +72,12 @@ def same(folder, a="Q4_K_M", b="bf16"):
         return None
     one, two = ({r["id"]: r for r in readings(folder / f"{n}.jsonl", "version 3")} for n in (a, b))
     out = {"texts": 0, "texts_same": 0, "values": 0, "values_same": 0}
-    for i in one:
+    checked = side_by_side([(third.check, r[i]) for i in one for r in (one, two)])
+    for n, i in enumerate(one):
         for k in one[i]["asks"].keys() & two[i]["asks"].keys():
             out["texts"] += 1
             out["texts_same"] += one[i]["asks"][k]["reply"] == two[i]["asks"][k]["reply"]
-        x, y = third.check(one[i])["fields"], third.check(two[i])["fields"]
+        x, y = checked[2 * n]["fields"], checked[2 * n + 1]["fields"]
         for f in x:
             out["values"] += 1
             out["values_same"] += (x[f]["value"], x[f]["sure"]) == (y[f]["value"], y[f]["sure"])
@@ -87,11 +88,12 @@ def sizes(folder):
     """The same 40 pages with the language part of Patram compressed in different ways, nothing else running on the computer (tools/sizes.py)."""
     labels = {**labels_of("real"), **labels_of("gst")}
     print("\nSpeed, cost and compression, version 3, on 40 fixed pages\n\n| Language part | Pages | Values right | Taken | Wrong among the taken | Middle, seconds a page | Pages a minute | Rupees of electricity for 1,000 pages | File | Layers on the card |\n|" + "---|" * 10)
+    have = {n: readings(folder / f"{n}.jsonl", "version 3") for n in SIZES if (folder / f"{n}.json").exists()}
+    scored = score_all({n: (rows, labels, third.check) for n, rows in have.items()})
     for name, title in SIZES.items():
-        path = folder / f"{name}.jsonl"
-        if path.with_suffix(".json").exists():
-            rows, note = readings(path, "version 3"), json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
-            s = summary(score(rows, labels, check=third.check))
+        if name in have:
+            rows, note = have[name], json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
+            s = summary(scored[name])
             t = seconds(rows) if "watt" in note else None  # uncompressed Patram was only checked layer by layer (tools/uncompressed.py), so there is no speed
             speed = f"{t['middle']:.1f} | {t['pages_per_minute']:.1f} | {cost(note, t)['rupees_1000']:.0f} | {note['file_gb']:.1f} GB | {note['layers_on_card']}" if t else f"- | - | - | {note['file_gb']:.1f} GB | does not fit"
             print(f"| {title} | {len(rows)} | {share(s['right'], s['values']):.1f}% | {share(s['sure'], s['values']):.1f}% | {s['sure_wrong']} of {s['sure']} | {speed} |")

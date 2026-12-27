@@ -108,8 +108,9 @@ photo -> upright, cut into two halves     -> Patram 1.5: five answers -> arithme
   On the real bills A its copy holds 93% of the printed values, its direct answer names 84%. For the taxable value it is 83% against 52%.
 <!-- end of why -->
   A direct answer often picks the wrong amount: a line total, an old balance, the tax of one rate.
-- **The bill proves itself.** `bahi/books.py` searches all numbers that Patram copied for the one set in which rate × taxable value = tax, the parts add up, and the rounded total is right. A value counts as proven only if no other set fits nearly as well, if the total is named for the whole page, and if the second witness sees no other digit where the arithmetic cannot tell.
-- **Names and numbers have no arithmetic.** GST numbers carry a check digit. Bill numbers and dates must be read the same way several times, and a small classic OCR (15 MB, on the processor) must see the same characters. If one reading of a bill number is longer than another, or the readings do not agree whose GST number it is, Bahi asks. A number behind "phone" or "licence" is no bill number, and a supplier's GST number on the buyer's side of the bill is asked. The second witness never fills in a value. Where it sees another digit, its reading is offered as a choice.
+- **The bill proves itself.** `bahi/books.py` searches all numbers that Patram copied for the one set in which rate × taxable value = tax, the parts add up, and the rounded total is right. A value counts as proven only if no other set fits nearly as well, if the total is named for the whole page, and if the second witness sees no other digit in a printed amount.
+- **Names and numbers have no arithmetic.** GST numbers carry a check digit. Bill numbers and dates must be read the same way several times, and a small classic OCR (15 MB, on the processor) must see the same characters. If one reading of a bill number is longer than another, or the readings do not agree whose GST number it is, Bahi asks. It also asks if Patram itself is less than 75% certain of a character, or if the second witness wavers between a digit and a letter (1 and I). A number behind "phone" or "licence" is no bill number, and a day behind "printed on" is not the day of the bill. The second witness fills in no amount, no bill number and no date. A GST number may come from it in one case: its own check digit is right, and Patram's reading is one character off and fails the check.
+- **A page may say that it is not the end.** If it ends with "continued" and shows no total, Bahi leaves the amounts empty and asks for the next page.
 - **In doubt, Patram looks closer.** The spot is cut out, enlarged and read once more, by Patram and by the small OCR. This is one more witness, under the same rules.
 - **Everything else becomes a question.**
 
@@ -175,7 +176,7 @@ From 4 bits up, every size takes the same number of values, and none of them is 
   Version 3 has two clean tests on real bills, both drawn by chance and labelled before Patram read them. On 70 more bills of the pharmacy (C) it got 0.71% of the taken values wrong, on 54 bills of a grocery shop 3.09%. Both miss our mark of 0.5%.
 <!-- end of newbills -->
 - The real bills come from two shops, a pharmacy (about 25 suppliers) and a grocery shop (13 suppliers). For new kinds of forms, expect more questions and more wrong values, as the grocery bills show.
-- A photo of one page of a longer bill is read on its own. If the totals are on the next page, Bahi asks for them.
+- Every photo is read on its own. The lines of a bill with several pages are not put together: the page with the total counts.
 - If Patram and the small OCR misread a character in the same way in a bill number or a date, nothing catches it. This happened on 3 of the 231 pharmacy bills and on 4 of the 54 grocery bills.
 - The labels of the real bills were made by a model that looked at each picture, with a script checking the sums. No person has checked them a second time (`bench/real/README.md`, `bench/grocery/README.md`).
 - Real handwriting was not tested. The benchmark has a bill book layout, but in a handwriting font.

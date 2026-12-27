@@ -357,3 +357,18 @@ def test_printed_amount_beats_a_difference_beside_it():
     low = "Amount | 678.00\nDiscount | 13.57\nNet Taxable Amt | 664.44\n18% | 664.44 | 59.80 | 59.80\nCGST | 59.80\nSGST | 59.80\nInvoice Amount | 784.00\nRupees Seven Hundred Eighty Four Only"
     x = check(reading(low=low, taxable_value="664.44", cgst="59.80", sgst="59.80", grand_total="784.00"))["fields"]["taxable_value"]
     assert x["value"] == "664.44" and x["sure"]
+
+
+@pytest.mark.parametrize("own,taken", [(None, True), ("27ZZOPM8765L1ZM", False)])
+def test_second_reader_may_settle_a_gst_number_that_patram_read_one_character_off(own, taken):
+    bad = BUY[:3] + BUY[3:4] + BUY[3:]  # one letter written twice, so 16 characters
+    r = reading(top=TOP.replace(BUY, bad), buyer_gstin=bad)
+    r["small"]["top"] = reading()["small"]["top"]
+    x = check(r, own)["fields"]["buyer_gstin"]
+    assert x["value"] == BUY and x["sure"] == taken  # a number of another firm has to be read by Patram itself
+
+
+def test_second_reader_alone_settles_nothing():
+    r = reading(top=TOP.replace(BUY, "27ZZSXX4321K1Z2"), buyer_gstin="27ZZSXX4321K1Z2")  # two characters off
+    r["small"]["top"] = reading()["small"]["top"]
+    assert not check(r)["fields"]["buyer_gstin"]["sure"]

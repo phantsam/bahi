@@ -141,7 +141,7 @@ Version 3 was made with the bills of one pharmacy. On the bills of a grocery sho
 | Dates like 29.Oct2025 | 6 | The date rule knows them |
 | Two rates with one taxable value printed, or several deductions | 10 | Both are tried |
 
-Three smaller ones: marks that Patram puts around print that is hard to read are taken off, a sound GST number from the second reader counts more when Patram's own reading differs in one character and is not sound, and the amount in words is also found in the small OCR's glued text.
+Three smaller ones: marks that Patram puts around print that is hard to read are taken off, a GST number with a right check digit from the second reader is taken when Patram's own reading is one character off and fails the check (a single wrong character always does), unless it names another firm than the user's, and the amount in words is also found in the small OCR's glued text.
 
 Three more came from the pharmacy bills and from a stress test (`tools/misread.py`), which changes one digit of one amount in the saved readings of every real bill:
 

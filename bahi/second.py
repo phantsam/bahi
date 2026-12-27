@@ -1,4 +1,4 @@
-"""A small classic OCR (PP-OCRv4, 15 MB, runs on the processor) next to Patram. It never supplies a value. It does two jobs:
+"""A small classic OCR (PP-OCRv4, 15 MB, runs on the processor) next to Patram. It supplies no amount, no bill number and no date. It does two jobs:
 its text is offered to Patram as guesses, which Patram accepts or refuses token by token, and its digits are a second witness."""
 import os
 import re

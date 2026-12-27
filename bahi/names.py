@@ -191,7 +191,8 @@ def gst_numbers(row, answers, own=None, known=()):
     rest = [g for g in valid if g not in (sup, own)]
     buy = own if own in valid else max(rest, key=lambda g: (role["buyer_gstin"][g], votes[g]), default=None)
     if buy:
-        found["buyer_gstin"] = (buy, votes[buy] + (1 if buy == own else 0), say(buy), [])
+        foreign = own and buy != own and (buy, "almost") in how  # "this bill is made out to another firm" needs Patram's own reading
+        found["buyer_gstin"] = (buy, votes[buy] + (1 if buy == own else -1 if foreign else 0), say(buy), [])
     else:
         first = found["supplier_gstin"][0]
         hint = [s for s in (bare(a.get("buyer_gstin")) for a in answers.values()) if len(s) in (14, 15, 16)] + [s for s in broken if s in bare(copies)]
