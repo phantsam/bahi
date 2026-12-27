@@ -11,8 +11,8 @@ ROOT = pathlib.Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT))
 from evaluate import SIZES  # noqa: E402
 
-SETS = {"real": "Real bills A", "new": "Real bills B", "last": "Real bills C", "gst": "GST benchmark", "scripts": "Hindi and Kannada"}
-FOR = {"real": "1", "new": "2", "last": "3", "gst": "3", "scripts": "3", "attacks": "3"}  # the version that each set was meant to test
+SETS = {"real": "Real bills A", "new": "Real bills B", "last": "Real bills C", "grocery": "Grocery bills", "gst": "GST benchmark", "scripts": "Hindi and Kannada"}
+FOR = {"real": "1", "new": "2", "last": "3", "grocery": "3", "gst": "3", "scripts": "3", "attacks": "3"}  # the version that each set was meant to test
 BOLD = "**"
 WHAT = {"taken": "values taken, at least", "wrong": "wrong among the taken, at most", "free": "bills without a question, at least"}
 
@@ -29,9 +29,9 @@ def lead(res, only=(*SETS, "attacks")):
             v = FOR[n]
             x, c = s["versions"][v], s["certain"]
             missed = any(what == "wrong" and not ok for what, _, _, ok in x.get("marks", []))
-            row = [f"{SETS.get(n, 'Trick bills')} ({s['bills']})", f"{100 - s['plain_pct']:.1f}%", f"{c['taken_pct']:.1f}%, {c['wrong_pct']:.2f}%", v + ("" if n in ("real", "new", "last") else "+"),
+            row = [f"{SETS.get(n, 'Trick bills')} ({s['bills']})", f"{100 - s['plain_pct']:.1f}%", f"{c['taken_pct']:.1f}%, {c['wrong_pct']:.2f}%", v + ("" if n in ("real", "new", "last", "grocery") else "+"),
                    f"{x['taken_pct']:.1f}%", f"{x['sure_wrong']} of {x['sure']} ({x['wrong_pct']:.2f}%)" + (", missed" if missed else ""), f"{x['free_pct']:.0f}%"]
-            rows.append([BOLD + c + BOLD for c in row] if n == "last" else row)
+            rows.append([BOLD + c + BOLD for c in row] if n in ("last", "grocery") else row)
     return rows
 
 
@@ -66,9 +66,9 @@ def results(res, only=tuple(SETS), short=False):
                 return f"{x['taken_pct']:.1f}% taken, {x['wrong_pct']:.2f}% wrong{mark}"
             row = [f"{SETS[n]} ({s['bills']})", f"{100 - s['plain_pct']:.1f}%", cell(s["certain"])]
             for v in "123":
-                x = s["versions"][v]
-                text = cell(x, "*" if not x["test"] else "+" if v == "3" and n in ("gst", "scripts") else "")
-                row.append(BOLD + text + BOLD if v == "3" and n == "last" else text)
+                x = s["versions"].get(v)
+                text = "not run" if x is None else cell(x, "*" if not x["test"] else "+" if v == "3" and n in ("gst", "scripts") else "")
+                row.append(BOLD + text + BOLD if v == "3" and n in ("last", "grocery") else text)
             rows.append(row)
     return rows
 
@@ -79,10 +79,9 @@ STAR = "* No test: this version was changed after its makers had seen the result
 def marks(res):
     """Every pass mark for every version, except where that version has learned from the bills."""
     out, say = [], lambda ok: "passed" if ok else "MISSED"
-    for n in ("real", "new", "last", "gst"):
+    for n in ("real", "new", "last", "grocery", "gst"):
         if s := res["sets"].get(n):
-            for v in "123":
-                x = s["versions"][v]
+            for v, x in s["versions"].items():
                 if x["test"]:
                     got = {what: (ok, limit, f"{y:.{2 if what == 'wrong' else 1}f}%") for what, limit, y, ok in x["marks"]}
                     out.append(f"{SETS[n]}, version {v}: {got['taken'][2]} taken ({say(got['taken'][0])}), {x['sure_wrong']} of {x['sure']} wrong = {got['wrong'][2]} ({say(got['wrong'][0])}), {got['free'][2]} of the bills without a question ({say(got['free'][0])})")

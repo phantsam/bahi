@@ -1,9 +1,10 @@
 """Fetches the public bills from the place where they were published and lays them out as data/test and data/learn.
 
-python tools/get_bills.py        573 pages, no extra package needed
+python tools/get_bills.py        627 pages, no extra package needed
 
 Real bills:  huggingface.co/datasets/rajdeepsingh67/indian-pharmacy-invoices, CC BY 4.0
 New bills:   kaggle.com/datasets/dhruvasingh/medical-bills-dataset, MIT (130 of its pictures, listed in bench/new/pages.tsv and bench/last/pages.tsv)
+Groceries:   kaggle.com/datasets/surajitsadhukhan/indian-grocery-tax-invoice-image-dataset, CC BY 4.0 (54 of its photos, listed in bench/grocery/pages.tsv, 205 MB)
 GST bills:   huggingface.co/datasets/Divya52/indian-gst-invoices, CC BY 4.0
 All as we used them: the two on Hugging Face at a fixed version, the ones on Kaggle checked by fingerprint. The pictures are not part of this repository, because the real ones show phone and account numbers of the suppliers.
 """
@@ -12,7 +13,6 @@ import json
 import pathlib
 import sys
 import time
-import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -20,7 +20,8 @@ ROOT = pathlib.Path(__file__).parents[1]
 REAL = "https://huggingface.co/datasets/rajdeepsingh67/indian-pharmacy-invoices/resolve/f839f1440dbc4ac688d93730a81c1d4d27494c78/images/"
 GST = "https://huggingface.co/datasets/Divya52/indian-gst-invoices/resolve/fece40b9a96ac3949934fc05c714853a5283d730/"
 
-NEW = "https://www.kaggle.com/api/v1/datasets/download/dhruvasingh/medical-bills-dataset/"
+NEW = "https://www.kaggle.com/api/v1/datasets/download/dhruvasingh/medical-bills-dataset/archived%2Ftrain%2Fimages%2F"
+GROCERY = "https://www.kaggle.com/api/v1/datasets/download/surajitsadhukhan/indian-grocery-tax-invoice-image-dataset/Photos%2FPhotos%2F"
 PRINTS = {}  # place on disk: SHA-256
 
 
@@ -32,9 +33,9 @@ def pages():
     ids = [x.split("\t")[0] for x in (ROOT / "bench/real/labels.tsv").read_text(encoding="utf-8").splitlines()[1:]]
     out = [(REAL + f"{i}.jpg", f"test/real/{i}.jpg") for i in ids]
     out += [(REAL + f"{r['id']}.jpg", f"learn/real/{r['id']}.jpg") for r in rows("runs/learn_real.jsonl")]
-    for part in ("new", "last"):
+    for part, where in (("new", NEW), ("last", NEW), ("grocery", GROCERY)):
         for i, file, sha in (x.split("\t") for x in (ROOT / f"bench/{part}/pages.tsv").read_text(encoding="utf-8").splitlines()[1:]):
-            out.append((NEW + urllib.parse.quote(f"archived/train/images/{file}", safe=""), f"test/{part}/{i}.jpg"))
+            out.append((where + file, f"test/{part}/{i}.jpg"))
             PRINTS[f"test/{part}/{i}.jpg"] = sha
     for name, part in (("gst", "synthetic"), ("scripts", "regional"), ("attacks", "injection")):
         out += [(f"{GST}{part}/{r['file_name']}", f"test/{name}/{r['file_name'].split('/')[-1]}") for r in rows(f"bench/public/{name}.jsonl")]

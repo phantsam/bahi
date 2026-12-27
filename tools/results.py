@@ -15,7 +15,7 @@ from bahi.names import bare, copies_of, in_text, token  # noqa: E402
 from bahi.reply import to_dict  # noqa: E402
 from bahi.rules import page_numbers, parse_date  # noqa: E402
 from bench.score import readings, right, score, score_all, side_by_side, summary  # noqa: E402
-from evaluate import AIM, LEARNED, MARKS, NOW, OWN, REAL, REST, RUPEES, SETS, SIZES, same, VERSIONS, as_a_shop, cost, labels_of, seconds, share  # noqa: E402
+from evaluate import AIM, LEARNED, MARKS, NOW, OWN, OWNS, REAL, REST, RUPEES, SETS, SIZES, same, VERSIONS, as_a_shop, cost, labels_of, seconds, share, versions_of  # noqa: E402
 from parts import measure  # noqa: E402
 
 
@@ -72,16 +72,17 @@ def main():
         if not path.exists() or len(rows := readings(path)) < len(labels := labels_of(name)):
             print("not complete yet:", name)
             continue
-        seen = {v: rows if v == NOW else readings(path, second=True) for v in VERSIONS}
-        got = score_all({v: (seen[v], labels, c) for v, c in VERSIONS.items()})
+        versions = versions_of(name)
+        seen = {v: rows if v == NOW else readings(path, second=True) for v in versions}
+        got = score_all({v: (seen[v], labels, c) for v, c in versions.items()})
         scored = got[NOW]
-        r = out["sets"][name] = {**numbers(scored), "versions": {v[-1]: {**numbers(got[v]), "test": (name, v) not in LEARNED} for v in VERSIONS}, "certain": by_certainty(rows, labels), "copies": in_copies(rows, labels), "seconds": seconds(rows), "fields": {f: summary(scored, [f]) for f in FIELDS}}
+        r = out["sets"][name] = {**numbers(scored), "versions": {v[-1]: {**numbers(got[v]), "test": (name, v) not in LEARNED} for v in versions}, "certain": by_certainty(rows, labels), "copies": in_copies(rows, labels), "seconds": seconds(rows), "fields": {f: summary(scored, [f]) for f in FIELDS}}
         if name in MARKS:
             taken, wrong, free = MARKS[name]
             for x in r["versions"].values():
                 x["marks"] = [["taken", taken, x["taken_pct"], x["taken_pct"] >= taken], ["wrong", wrong, x["wrong_pct"], x["wrong_pct"] <= wrong], ["free", free, x["free_pct"], x["free_pct"] >= free]]
         if name in REAL:
-            for v, x in zip(VERSIONS, side_by_side([(as_a_shop, seen[v], labels, c) for v, c in VERSIONS.items()])):
+            for v, x in zip(versions, side_by_side([(as_a_shop, seen[v], labels, c, OWNS.get(name, OWN)) for v, c in versions.items()])):
                 r["versions"][v[-1]]["shop"] = numbers(x)
             out["own"] = OWN
         if name == "attacks":

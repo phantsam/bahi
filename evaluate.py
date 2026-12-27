@@ -19,13 +19,19 @@ from bench.score import public_labels, readings, right, score, score_all, side_b
 HERE = pathlib.Path(__file__).parent
 VERSIONS = {"version 1": first.check, "version 2": second.check, "version 3": check}
 NOW = "version 3"
-SETS = {"real": "Real bills A", "new": "Real bills B", "last": "Real bills C", "gst": "GST benchmark", "scripts": "Indian scripts", "attacks": "Attacks"}
-MARKS = {"real": (85, 0.5, 50), "new": (85, 0.5, 50), "last": (85, 0.5, 50), "gst": (90, 0.5, 70)}
+SETS = {"real": "Real bills A", "new": "Real bills B", "last": "Real bills C", "grocery": "Grocery bills", "gst": "GST benchmark", "scripts": "Indian scripts", "attacks": "Attacks"}
+MARKS = {"real": (85, 0.5, 50), "new": (85, 0.5, 50), "last": (85, 0.5, 50), "grocery": (85, 0.5, 50), "gst": (90, 0.5, 70)}
 OWN = "24AACFH2247J1ZL"  # printed on some of the pharmacy's bills
+OWNS = {"grocery": "19CPQPS9464F1ZX"}  # the shop that bought the groceries
+ONLY = {"grocery": {NOW}}  # tested with version 3 alone
 LEARNED = {("real", "version 2"), ("real", "version 3"), ("new", "version 3")}  # changed after seeing these bills, so no test
 REPEAT = {(n, "version 3") for n in ("gst", "scripts", "attacks")}  # scored with the versions before, but no rule comes from these pages
-REAL = ("real", "new", "last")  # labelled by us
+REAL = ("real", "new", "last", "grocery")  # labelled by us
 AIM = {"totals.grand_total": ["grand_total"], "supplier.gstin": ["supplier_gstin"], "totals.cgst": ["cgst"], "supply_type": ["cgst", "sgst", "igst"]}
+
+
+def versions_of(name):
+    return {v: c for v, c in VERSIONS.items() if v in ONLY.get(name, VERSIONS)}
 
 
 def labels_of(name):
@@ -92,11 +98,11 @@ def sizes(folder):
         print(f"\n4 bits and uncompressed: {x['values_same']} of {x['values']} values and decisions are the same, {x['texts_same']} of {x['texts']} texts are the same letter by letter")
 
 
-def as_a_shop(rows, labels, check=check):
+def as_a_shop(rows, labels, check=check, own=OWN):
     """In file order, with the firm's own number and the suppliers that Bahi was sure of before."""
     known, out = set(), {}
     for row in sorted(rows, key=lambda r: r["id"]):
-        got, want = check(row, OWN, sorted(known)), labels[row["id"]]
+        got, want = check(row, own, sorted(known)), labels[row["id"]]
         s = got["fields"]["supplier_gstin"]
         if s["sure"] and s["value"]:
             known.add(s["value"])
@@ -122,14 +128,14 @@ def main():
         rows[name], rows_before[name] = readings(runs / f"{name}.jsonl"), readings(runs / f"{name}.jsonl", second=True)
         labels = labels_of(name)
         assert len(rows[name]) == len(labels) or a.v, f"{name}: {len(rows[name])} of {len(labels)} pages were read"
-    results = score_all({(n, v): (rows[n] if v == NOW else rows_before[n], labels_of(n), c) for n in rows for v, c in VERSIONS.items()})
+    results = score_all({(n, v): (rows[n] if v == NOW else rows_before[n], labels_of(n), c) for n in rows for v, c in versions_of(n).items()})
     scored = {n: results[n, NOW] for n in rows}
     note = lambda n, v: " (no test: changed after these bills)" if (n, v) in LEARNED else " (a repeat)" if (n, v) in REPEAT else ""
     for n in rows:
-        for v in VERSIONS:
+        for v in versions_of(n):
             print(line(f"{SETS[n]}, {v}{note(n, v)}", summary(results[n, v])))
-    shops = [(n, v) for n in REAL if n in rows for v in VERSIONS]
-    for (n, v), got in zip(shops, side_by_side([(as_a_shop, rows[n] if v == NOW else rows_before[n], labels_of(n), VERSIONS[v]) for n, v in shops])):
+    shops = [(n, v) for n in REAL if n in rows for v in versions_of(n)]
+    for (n, v), got in zip(shops, side_by_side([(as_a_shop, rows[n] if v == NOW else rows_before[n], labels_of(n), VERSIONS[v], OWNS.get(n, OWN)) for n, v in shops])):
         print(line(f"{SETS[n]}, as a shop, {v}{note(n, v)}", summary(got)).replace("| 0.0% |", "| |", 1))
     print("\nEvery version was frozen before its score on a set was known. Two exceptions: \"no test\" means that the version was changed after its makers had seen the results of these bills. "
           "\"A repeat\" means that the pages had been scored with the versions before, but no rule comes from them.")
@@ -158,7 +164,7 @@ def main():
     print("\nPass marks")
     for v in VERSIONS:
         for n, (taken, wrong, free) in MARKS.items():
-            if n not in rows or (n, v) in LEARNED:
+            if n not in rows or v not in versions_of(n) or (n, v) in LEARNED:
                 continue
             s = summary(results[n, v])
             for what, got, ok in (("values taken", share(s["sure"], s["values"]), share(s["sure"], s["values"]) >= taken), ("wrong among the taken", share(s["sure_wrong"], s["sure"]), share(s["sure_wrong"], s["sure"]) <= wrong),
