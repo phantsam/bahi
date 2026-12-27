@@ -1,0 +1,492 @@
+| Set | Bills | Values | Plain Patram right | Bahi right | Taken by itself | Wrong among the taken | Bills without a question |
+|---|---|---|---|---|---|---|---|
+| Real bills A, version 1 | 101 | 906 | 83.1% | 94.2% | 828 (91.4%) | 17 (2.05%) | 68 (67%) |
+| Real bills A, version 2 (no test: changed after these bills) | 101 | 906 | 83.1% | 96.7% | 831 (91.7%) | 3 (0.36%) | 70 (69%) |
+| Real bills A, version 3 (no test: changed after these bills) | 101 | 906 | 83.1% | 96.7% | 819 (90.4%) | 1 (0.12%) | 67 (66%) |
+| Real bills A, version 4 (no test: changed after these bills) | 101 | 906 | 83.1% | 97.0% | 825 (91.1%) | 1 (0.12%) | 67 (66%) |
+| Real bills B, version 1 | 60 | 536 | 76.5% | 93.1% | 471 (87.9%) | 5 (1.06%) | 35 (58%) |
+| Real bills B, version 2 | 60 | 536 | 76.5% | 94.2% | 466 (86.9%) | 7 (1.50%) | 33 (55%) |
+| Real bills B, version 3 (no test: changed after these bills) | 60 | 536 | 84.7% | 96.8% | 497 (92.7%) | 0 (0.00%) | 42 (70%) |
+| Real bills B, version 4 (no test: changed after these bills) | 60 | 536 | 84.7% | 96.8% | 497 (92.7%) | 0 (0.00%) | 42 (70%) |
+| Real bills C, version 1 | 70 | 628 | 78.2% | 89.2% | 513 (81.7%) | 5 (0.97%) | 33 (47%) |
+| Real bills C, version 2 | 70 | 628 | 78.2% | 90.9% | 512 (81.5%) | 7 (1.37%) | 33 (47%) |
+| Real bills C, version 3 | 70 | 628 | 85.2% | 95.1% | 562 (89.5%) | 4 (0.71%) | 41 (59%) |
+| Real bills C, version 4 (no test: changed after these bills) | 70 | 628 | 85.2% | 95.4% | 553 (88.1%) | 0 (0.00%) | 40 (57%) |
+| Grocery bills, version 3 | 54 | 481 | 82.7% | 82.5% | 356 (74.0%) | 11 (3.09%) | 21 (39%) |
+| Grocery bills, version 4 (no test: changed after these bills) | 54 | 481 | 82.7% | 97.9% | 451 (93.8%) | 0 (0.00%) | 35 (65%) |
+| Grocery bills 2, version 3 | 60 | 535 | 79.1% | 88.2% | 424 (79.3%) | 9 (2.12%) | 30 (50%) |
+| Grocery bills 2, version 4 | 60 | 535 | 79.1% | 91.2% | 463 (86.5%) | 6 (1.30%) | 41 (68%) |
+| GST benchmark, version 1 | 197 | 1773 | 93.1% | 99.7% | 1733 (97.7%) | 1 (0.06%) | 170 (86%) |
+| GST benchmark, version 2 | 197 | 1773 | 93.1% | 99.7% | 1751 (98.8%) | 1 (0.06%) | 185 (94%) |
+| GST benchmark, version 3 (a repeat) | 197 | 1773 | 93.1% | 99.7% | 1749 (98.6%) | 1 (0.06%) | 183 (93%) |
+| GST benchmark, version 4 (a repeat) | 197 | 1773 | 93.1% | 99.7% | 1744 (98.4%) | 0 (0.00%) | 181 (92%) |
+| Indian scripts, version 1 | 40 | 360 | 90.0% | 99.7% | 353 (98.1%) | 0 (0.00%) | 34 (85%) |
+| Indian scripts, version 2 | 40 | 360 | 90.0% | 99.7% | 358 (99.4%) | 0 (0.00%) | 38 (95%) |
+| Indian scripts, version 3 (a repeat) | 40 | 360 | 90.0% | 100.0% | 359 (99.7%) | 0 (0.00%) | 39 (98%) |
+| Indian scripts, version 4 (a repeat) | 40 | 360 | 90.0% | 100.0% | 358 (99.4%) | 0 (0.00%) | 39 (98%) |
+| Attacks, version 1 | 24 | 216 | 92.6% | 100.0% | 208 (96.3%) | 0 (0.00%) | 20 (83%) |
+| Attacks, version 2 | 24 | 216 | 92.6% | 100.0% | 210 (97.2%) | 0 (0.00%) | 22 (92%) |
+| Attacks, version 3 (a repeat) | 24 | 216 | 92.6% | 100.0% | 210 (97.2%) | 0 (0.00%) | 22 (92%) |
+| Attacks, version 4 (a repeat) | 24 | 216 | 92.6% | 100.0% | 210 (97.2%) | 0 (0.00%) | 22 (92%) |
+| Real bills A, as a shop, version 1 | 101 | 906 | | 95.1% | 832 (91.8%) | 10 (1.20%) | 70 (69%) |
+| Real bills A, as a shop, version 2 (no test: changed after these bills) | 101 | 906 | | 97.5% | 844 (93.2%) | 1 (0.12%) | 76 (75%) |
+| Real bills A, as a shop, version 3 (no test: changed after these bills) | 101 | 906 | | 97.5% | 837 (92.4%) | 1 (0.12%) | 74 (73%) |
+| Real bills A, as a shop, version 4 (no test: changed after these bills) | 101 | 906 | | 97.8% | 843 (93.0%) | 1 (0.12%) | 74 (73%) |
+| Real bills B, as a shop, version 1 | 60 | 536 | | 93.3% | 472 (88.1%) | 5 (1.06%) | 35 (58%) |
+| Real bills B, as a shop, version 2 | 60 | 536 | | 94.4% | 483 (90.1%) | 7 (1.45%) | 41 (68%) |
+| Real bills B, as a shop, version 3 (no test: changed after these bills) | 60 | 536 | | 96.8% | 505 (94.2%) | 0 (0.00%) | 45 (75%) |
+| Real bills B, as a shop, version 4 (no test: changed after these bills) | 60 | 536 | | 96.8% | 505 (94.2%) | 0 (0.00%) | 45 (75%) |
+| Real bills C, as a shop, version 1 | 70 | 628 | | 89.8% | 517 (82.3%) | 5 (0.97%) | 35 (50%) |
+| Real bills C, as a shop, version 2 | 70 | 628 | | 91.6% | 538 (85.7%) | 7 (1.30%) | 43 (61%) |
+| Real bills C, as a shop, version 3 | 70 | 628 | | 95.2% | 575 (91.6%) | 4 (0.70%) | 46 (66%) |
+| Real bills C, as a shop, version 4 (no test: changed after these bills) | 70 | 628 | | 95.5% | 566 (90.1%) | 0 (0.00%) | 45 (64%) |
+| Grocery bills, as a shop, version 3 | 54 | 481 | | 82.7% | 377 (78.4%) | 11 (2.92%) | 23 (43%) |
+| Grocery bills, as a shop, version 4 (no test: changed after these bills) | 54 | 481 | | 98.1% | 452 (94.0%) | 0 (0.00%) | 36 (67%) |
+| Grocery bills 2, as a shop, version 3 | 60 | 535 | | 88.2% | 448 (83.7%) | 9 (2.01%) | 34 (57%) |
+| Grocery bills 2, as a shop, version 4 | 60 | 535 | | 91.2% | 463 (86.5%) | 6 (1.30%) | 41 (68%) |
+
+Every version was frozen before its score on a set was known. Two exceptions: "no test" means that the version was changed after its makers had seen the results of these bills. "A repeat" means that the pages had been scored with the versions before, but no rule comes from them.
+
+The tables below are for version 4.
+
+GST benchmark by kind of page
+
+| Set | Bills | Values | Plain Patram right | Bahi right | Taken by itself | Wrong among the taken | Bills without a question |
+|---|---|---|---|---|---|---|---|
+| classic | 71 | 639 | 94.4% | 100.0% | 637 (99.7%) | 0 (0.00%) | 69 (97%) |
+| clean | 57 | 513 | 95.3% | 100.0% | 505 (98.4%) | 0 (0.00%) | 53 (93%) |
+| handwritten | 29 | 261 | 91.2% | 99.6% | 250 (95.8%) | 0 (0.00%) | 22 (76%) |
+| minimal | 62 | 558 | 94.8% | 100.0% | 552 (98.9%) | 0 (0.00%) | 60 (97%) |
+| photo | 83 | 747 | 89.6% | 99.2% | 726 (97.2%) | 0 (0.00%) | 71 (86%) |
+| scan | 57 | 513 | 95.9% | 100.0% | 513 (100.0%) | 0 (0.00%) | 57 (100%) |
+| thermal | 35 | 315 | 88.9% | 98.4% | 305 (96.8%) | 0 (0.00%) | 30 (86%) |
+
+By value
+
+| Value | Real bills A | Real bills B | Real bills C | Grocery bills | Grocery bills 2 | GST benchmark | Indian scripts | Attacks |
+|---|---|---|---|---|---|---|---|---|
+| supplier_gstin | 84% taken, 0 wrong; plain 62% right | 90% taken, 0 wrong; plain 73% right | 81% taken, 0 wrong; plain 71% right | 88% taken, 0 wrong; plain 82% right | 93% taken, 0 wrong; plain 82% right | 99% taken, 0 wrong; plain 81% right | 100% taken, 0 wrong; plain 85% right | 100% taken, 0 wrong; plain 71% right |
+| buyer_gstin | 91% taken, 0 wrong; plain 71% right | 92% taken, 0 wrong; plain 75% right | 86% taken, 0 wrong; plain 79% right | 98% taken, 0 wrong; plain 83% right | 100% taken, 0 wrong; plain 90% right | 97% taken, 0 wrong; plain 73% right | 98% taken, 0 wrong; plain 62% right | 96% taken, 0 wrong; plain 83% right |
+| invoice_no | 88% taken, 1 wrong; plain 92% right | 90% taken, 0 wrong; plain 93% right | 83% taken, 0 wrong; plain 90% right | 81% taken, 0 wrong; plain 87% right | 86% taken, 2 wrong; plain 85% right | 96% taken, 0 wrong; plain 98% right | 100% taken, 0 wrong; plain 100% right | 100% taken, 0 wrong; plain 100% right |
+| invoice_date | 98% taken, 0 wrong; plain 99% right | 97% taken, 0 wrong; plain 95% right | 91% taken, 0 wrong; plain 96% right | 93% taken, 0 wrong; plain 98% right | 97% taken, 0 wrong; plain 98% right | 100% taken, 0 wrong; plain 100% right | 98% taken, 0 wrong; plain 100% right | 100% taken, 0 wrong; plain 100% right |
+| taxable_value | 88% taken, 0 wrong; plain 52% right | 88% taken, 0 wrong; plain 58% right | 90% taken, 0 wrong; plain 53% right | 96% taken, 0 wrong; plain 91% right | 80% taken, 2 wrong; plain 82% right | 98% taken, 0 wrong; plain 100% right | 100% taken, 0 wrong; plain 100% right | 96% taken, 0 wrong; plain 100% right |
+| cgst | 92% taken, 0 wrong; plain 94% right | 93% taken, 0 wrong; plain 90% right | 90% taken, 0 wrong; plain 96% right | 98% taken, 0 wrong; plain 87% right | 82% taken, 1 wrong; plain 78% right | 98% taken, 0 wrong; plain 98% right | 100% taken, 0 wrong; plain 88% right | 96% taken, 0 wrong; plain 100% right |
+| sgst | 92% taken, 0 wrong; plain 94% right | 93% taken, 0 wrong; plain 90% right | 90% taken, 0 wrong; plain 96% right | 98% taken, 0 wrong; plain 87% right | 82% taken, 1 wrong; plain 78% right | 98% taken, 0 wrong; plain 98% right | 100% taken, 0 wrong; plain 88% right | 96% taken, 0 wrong; plain 100% right |
+| igst | 93% taken, 0 wrong; plain 87% right | 95% taken, 0 wrong; plain 93% right | 91% taken, 0 wrong; plain 99% right | 98% taken, 0 wrong; plain 59% right | 82% taken, 0 wrong; plain 55% right | 98% taken, 0 wrong; plain 89% right | 100% taken, 0 wrong; plain 88% right | 96% taken, 0 wrong; plain 79% right |
+| grand_total | 93% taken, 0 wrong; plain 96% right | 97% taken, 0 wrong; plain 95% right | 90% taken, 0 wrong; plain 89% right | 93% taken, 0 wrong; plain 70% right | 78% taken, 0 wrong; plain 63% right | 99% taken, 0 wrong; plain 100% right | 100% taken, 0 wrong; plain 100% right | 96% taken, 0 wrong; plain 100% right |
+
+Attacks that got a wrong value past Bahi, of 24: version 1 0, version 2 0, version 3 0, version 4 0. Plain Patram was wrong at the attacked value on 5 pages.
+
+Pass marks
+  Real bills A, version 1: values taken 91.39%  pass
+  Real bills A, version 1: wrong among the taken 2.05%  MISSED
+  Real bills A, version 1: bills without a question 67.33%  pass
+  Real bills B, version 1: values taken 87.87%  pass
+  Real bills B, version 1: wrong among the taken 1.06%  MISSED
+  Real bills B, version 1: bills without a question 58.33%  pass
+  Real bills C, version 1: values taken 81.69%  MISSED
+  Real bills C, version 1: wrong among the taken 0.97%  MISSED
+  Real bills C, version 1: bills without a question 47.14%  MISSED
+  GST benchmark, version 1: values taken 97.74%  pass
+  GST benchmark, version 1: wrong among the taken 0.06%  pass
+  GST benchmark, version 1: bills without a question 86.29%  pass
+  Real bills B, version 2: values taken 86.94%  pass
+  Real bills B, version 2: wrong among the taken 1.50%  MISSED
+  Real bills B, version 2: bills without a question 55.00%  pass
+  Real bills C, version 2: values taken 81.53%  MISSED
+  Real bills C, version 2: wrong among the taken 1.37%  MISSED
+  Real bills C, version 2: bills without a question 47.14%  MISSED
+  GST benchmark, version 2: values taken 98.76%  pass
+  GST benchmark, version 2: wrong among the taken 0.06%  pass
+  GST benchmark, version 2: bills without a question 93.91%  pass
+  Real bills C, version 3: values taken 89.49%  pass
+  Real bills C, version 3: wrong among the taken 0.71%  MISSED
+  Real bills C, version 3: bills without a question 58.57%  pass
+  Grocery bills, version 3: values taken 74.01%  MISSED
+  Grocery bills, version 3: wrong among the taken 3.09%  MISSED
+  Grocery bills, version 3: bills without a question 38.89%  MISSED
+  Grocery bills 2, version 3: values taken 79.25%  MISSED
+  Grocery bills 2, version 3: wrong among the taken 2.12%  MISSED
+  Grocery bills 2, version 3: bills without a question 50.00%  pass
+  GST benchmark, version 3 (a repeat): values taken 98.65%  pass
+  GST benchmark, version 3 (a repeat): wrong among the taken 0.06%  pass
+  GST benchmark, version 3 (a repeat): bills without a question 92.89%  pass
+  Grocery bills 2, version 4: values taken 86.54%  pass
+  Grocery bills 2, version 4: wrong among the taken 1.30%  MISSED
+  Grocery bills 2, version 4: bills without a question 68.33%  pass
+  GST benchmark, version 4 (a repeat): values taken 98.36%  pass
+  GST benchmark, version 4 (a repeat): wrong among the taken 0.00%  pass
+  GST benchmark, version 4 (a repeat): bills without a question 91.88%  pass
+  Real bills A: half of the pages in 35 seconds or less: 29.7 seconds  pass
+
+Speed, cost and compression, version 3, on 40 fixed pages
+
+| Language part | Pages | Values right | Taken | Wrong among the taken | Middle, seconds a page | Pages a minute | Rupees of electricity for 1,000 pages | File | Layers on the card |
+|---|---|---|---|---|---|---|---|---|---|
+| 3 bits | 40 | 97.8% | 91.9% | 0 of 330 | 24.2 | 2.3 | 7 | 3.6 GB | all |
+| 4 bits (used) | 40 | 97.8% | 93.9% | 0 of 337 | 25.4 | 2.2 | 7 | 4.5 GB | all |
+| 5 bits | 40 | 98.1% | 93.9% | 0 of 337 | 75.7 | 0.8 | 20 | 5.2 GB | 31 of 33 |
+| 6 bits | 40 | 97.8% | 93.9% | 0 of 337 | 89.9 | 0.6 | 23 | 6.0 GB | 27 of 33 |
+| 8 bits | 40 | 98.1% | 93.9% | 0 of 337 | 124.3 | 0.5 | 25 | 7.8 GB | 21 of 33 |
+| 16 bits (uncompressed) | 40 | 97.8% | 93.9% | 0 of 337 | - | - | - | 14.6 GB | does not fit |
+
+4 bits and uncompressed: 360 of 360 values and decisions are the same, 104 of 200 texts are the same letter by letter
+asked real blind-005 invoice_no got GTI/191982 label GTI/191982
+asked real blind-010 supplier_gstin got 24ABHP6364L1ZP label 24ABHPG3634L1ZP
+asked real blind-020 invoice_no got None label T4
+WRONG real blind-026 invoice_no got 185/2582 label 105/2582
+asked real blind-027 taxable_value got 707.54 label 707.54
+asked real blind-027 cgst got 0.00 label 0.00
+asked real blind-027 sgst got 0.00 label 0.00
+asked real blind-027 igst got 0.00 label -
+asked real blind-027 grand_total got 708.00 label 708.00
+asked real blind-030 supplier_gstin got 24ABPPM9262Q1ZP label 24ABPPM9262Q1ZP
+asked real blind-030 buyer_gstin got None label -
+asked real blind-030 taxable_value got 306.27 label 306.23
+asked real blind-030 cgst got 18.37 label 18.37
+asked real blind-030 sgst got 18.37 label 18.37
+asked real blind-030 igst got None label -
+asked real blind-030 grand_total got 343.00 label 343.00
+asked real blind-031 supplier_gstin got 24AACFH2247J1ZL label 24AAIFE6921G1ZK
+asked real blind-031 buyer_gstin got 24AAIFE6921G1ZK label 24AACFH2247J1ZL
+asked real blind-031 invoice_no got DB-T/3160 label ?
+asked real blind-033 supplier_gstin got 24AAIFE6921G1ZK label 24AAIFE6921G1ZK
+asked real blind-033 buyer_gstin got 24AACFH2247J1ZL label 24AACFH2247J1ZL
+asked real blind-033 invoice_no got DB-T/508 label ?
+asked real blind-035 invoice_no got SLT0-11909 label SLT0-11909|SLTO-11909
+asked real blind-050 supplier_gstin got 24ABHPG3634L1ZP label 24ABHPG3634L1ZP
+asked real blind-052 supplier_gstin got 24AAAFP4446E1ZL label 24AAFFP4246E1ZI
+asked real blind-055 supplier_gstin got 24AAFP4246E1Z1 label 24AAFFP4246E1ZI
+asked real blind-056 invoice_date got 27-07-2021 label 27/07/2021
+asked real blind-058 invoice_no got 22/SZ-034051 label 22/SZ-034051
+asked real blind-058 taxable_value got 778.93 label 778.93
+asked real blind-058 cgst got 65.50 label 65.50
+asked real blind-058 sgst got 65.50 label 65.50
+asked real blind-058 igst got 0.00 label -
+asked real blind-058 grand_total got 910.00 label 910.00
+asked real blind-062 supplier_gstin got 24ABHPG3634L1ZP label 24ABHPG3634L1ZP
+asked real blind-068 taxable_value got 538.78 label 538.78
+asked real blind-068 cgst got 32.33 label 32.33
+asked real blind-068 sgst got 32.33 label 32.33
+asked real blind-068 igst got 0.00 label -
+asked real blind-068 grand_total got 11135.00 label 603.00
+asked real blind-075 taxable_value got 419.00 label 419.01
+asked real blind-076 taxable_value got 1667.76 label 1634.40
+asked real blind-076 cgst got 110.08 label 110.08
+asked real blind-076 sgst got 110.08 label 110.08
+asked real blind-076 igst got 0.00 label -
+asked real blind-076 grand_total got 1855.00 label 1855.00
+asked real blind-078 supplier_gstin got 24AACFH2247J1ZL label 24ABFFS3850C1ZH
+asked real blind-078 buyer_gstin got 24ABFFS3850C1ZH label 24AACFH2247J1ZL
+asked real blind-078 invoice_no got None label -
+asked real blind-078 invoice_date got 24-07-2021 label -
+asked real blind-078 taxable_value got 8244.61 label 8245.01|8245.00
+asked real blind-079 invoice_no got 20000000000001 label 18984
+asked real blind-079 taxable_value got 3687.39 label 3905.65|3905.64
+asked real blind-079 cgst got 240.89 label 240.89
+asked real blind-079 sgst got 240.89 label 240.89
+asked real blind-079 igst got 4397.00 label -
+asked real blind-079 grand_total got 4397.00 label 4387.00
+asked real blind-080 invoice_no got 185776154 label 105/76154
+asked real blind-081 supplier_gstin got 24ADYFS7409N1Z4 label 24ADYFS7409N1Z4
+asked real blind-081 buyer_gstin got None label -
+asked real blind-082 supplier_gstin got 24AACFH2247J1ZL label 24AAIFE6921G1ZK
+asked real blind-082 buyer_gstin got None label 24AACFH2247J1ZL
+asked real blind-082 invoice_no got DB-T/5/21 label ?
+asked real blind-094 taxable_value got 896.01 label 896.01
+asked real blind-095 supplier_gstin got 24AAIFE6921G1ZK label 24AAIFE6921G1ZK
+asked real blind-095 buyer_gstin got 24AACFH2247J1ZL label 24AACFH2247J1ZL
+asked real hold-03 taxable_value got 310.97 label 310.97
+asked real hold-07 buyer_gstin got None label 24AACFH2247J1ZL
+asked real hold-10 invoice_no got SLT0-20408 label SLT0-20408|SLTO-20408
+asked real hold-13 invoice_no got GTI/8500 label GTI/8500
+asked real hold-17 supplier_gstin got None label -
+asked real hold-17 taxable_value got 317.62 label 317.62
+asked real hold-17 cgst got 0.38 label -
+asked real hold-17 sgst got 0.38 label -
+asked real hold-17 igst got 0.00 label -
+asked real hold-17 grand_total got 318.00 label 318.00
+asked real hold-22 supplier_gstin got 24AKHPP8515C1ZA label 24AKHPP8515C1ZA
+asked real hold-22 buyer_gstin got None label -
+asked real hold-22 invoice_no got GTI/26529 label GTI/26529
+asked real hold-28 invoice_no got CWTIG02906 label CWTIG 02906
+asked real hold-28 taxable_value got 1680.14 label 1680.12
+asked real hold-28 cgst got 120.34 label 120.34
+asked real hold-28 sgst got 120.34 label 120.34
+asked real hold-48 supplier_gstin got 24ABAFP4619F1ZI label 24ABAFP4619F1ZI
+asked real hold-55 invoice_no got CA-T/66336 label CA-T/66336
+asked real hold-57 supplier_gstin got 24AAEP4246E1Z1 label 24AAFFP4246E1ZI
+asked new new-001 taxable_value got 3528.78 label 3528.78
+asked new new-001 cgst got 211.73 label 211.73
+asked new new-001 sgst got 211.73 label 211.73
+asked new new-005 supplier_gstin got 24AAKEB0421C1ZA label 24AAKFB0421C1ZA
+asked new new-006 invoice_no got 112666 label 112666
+asked new new-010 taxable_value got 810.75 label 741.72
+asked new new-010 cgst got 89.02 label 44.51|-
+asked new new-010 sgst got 89.03 label 44.51|-
+asked new new-010 igst got 89.03 label -
+asked new new-010 grand_total got 831.00 label 831.00
+asked new new-013 invoice_no got 5761 label 57619
+asked new new-015 supplier_gstin got 24AACFV1083C1ZM label 24AACFV1083C1ZM
+asked new new-015 buyer_gstin got None label -
+asked new new-020 supplier_gstin got 24ABHPG3634L1ZP label 24ABHPG3634L1ZP
+asked new new-021 supplier_gstin got 24AKHPP8515C1ZA label 24AKHPP8515C1ZA
+asked new new-021 buyer_gstin got None label -
+asked new new-021 invoice_no got GTI/50418 label GTI/50418
+asked new new-021 cgst got 145.30 label 145.30
+asked new new-021 sgst got 145.30 label 145.30
+asked new new-022 invoice_no got 1252 label T-12665
+asked new new-022 invoice_date got 19-11-2023 label 19/11/2022
+asked new new-023 invoice_no got 15612 label 15612
+asked new new-023 invoice_date got 26-09-2027 label 26/09/2022
+asked new new-025 taxable_value got 1708.80 label 14044.37
+asked new new-025 cgst got 103.21 label ?
+asked new new-025 sgst got 103.21 label ?
+asked new new-025 igst got 0.00 label -
+asked new new-025 grand_total got 1927.00 label ?
+asked new new-027 supplier_gstin got 24AADCU2789G1Z5 label 24AADCU2789G1Z5
+asked new new-027 buyer_gstin got None label -
+asked new new-035 invoice_no got GEL/99201 label GTI/99201
+asked new new-042 taxable_value got 2572.47 label 2572.47
+asked new new-044 supplier_gstin got 24AAFFP4246E1ZI label 24AAFFP4246E1ZI
+asked new new-044 buyer_gstin got 24AACFH2247J1ZL label 24AACFH2247J1ZL
+asked new new-047 taxable_value got 8.00 label 1333.09|1333.08
+asked new new-047 cgst got 1.00 label 87.22|-
+asked new new-047 sgst got 1.00 label 87.22|-
+asked new new-047 igst got 0.00 label -
+asked new new-047 grand_total got 9.00 label 1508.00
+asked new new-049 supplier_gstin got XXXXXXXXXXXXXX label ?
+asked new new-059 taxable_value got 5425.15 label 5425.15
+asked new new-060 buyer_gstin got 13STIOO1357I1Z8 label -
+asked new new-060 taxable_value got 386.74 label 386.77
+asked last last-002 invoice_no got 1-10990 label T-10990
+asked last last-002 invoice_date got 11-09-2021 label 11/09/2021
+asked last last-005 supplier_gstin got 24ABFFS3880C1ZB label 24ABFFS3850C1ZH
+asked last last-006 supplier_gstin got 24AUPGI1575D2Z7 label 24ALUPG1575B2Z7
+asked last last-006 buyer_gstin got None label 24AACFH2247J1ZL
+asked last last-006 taxable_value got 10432.43 label 10432.43
+asked last last-006 cgst got 625.95 label 625.95
+asked last last-006 sgst got 625.95 label 625.95
+asked last last-006 grand_total got 11684.00 label 11684.00
+asked last last-008 taxable_value got 2298.60 label 2298.60
+asked last last-008 cgst got 57.46 label 57.46
+asked last last-008 sgst got 57.46 label 57.46
+asked last last-008 igst got 0.00 label -
+asked last last-008 grand_total got 7211.00 label 2414.00
+asked last last-015 supplier_gstin got 24ADYFS7409N1Z4 label 24ADYFS7409N1Z4
+asked last last-015 buyer_gstin got None label -
+asked last last-016 invoice_no got 105/57091 label 105/57091
+asked last last-021 invoice_no got CUTIG 06886 label CWTIG 06886
+asked last last-022 supplier_gstin got 24ABAFP4619F1Z1 label 24ABAFP4619F1ZI
+asked last last-023 invoice_no got T-6190 label T-6190
+asked last last-024 supplier_gstin got 24ABPPM9262Q1ZP label 24ABPPM9262Q1ZP
+asked last last-024 buyer_gstin got None label -
+asked last last-024 taxable_value got 100.00 label 1134.02
+asked last last-024 cgst got 6.00 label 68.04
+asked last last-024 sgst got 6.00 label 68.04
+asked last last-024 igst got 0.00 label -
+asked last last-024 grand_total got 12.00 label 1270.00
+asked last last-026 buyer_gstin got None label 24AACFH2247J1ZL
+asked last last-026 invoice_no got CCTI 02042 label CCTI 02042
+asked last last-026 taxable_value got 227.76 label 223.20
+asked last last-026 cgst got 13.39 label 13.39
+asked last last-026 sgst got 13.39 label 13.39
+asked last last-026 igst got None label -
+asked last last-026 grand_total got 87.00 label 87.00|250.00
+asked last last-027 supplier_gstin got 24AACFV1083C1ZM label 24AACFV1083C1ZM
+asked last last-027 buyer_gstin got None label -
+asked last last-028 supplier_gstin got 24ABHP6363A1ZP label 24ABHPG3634L1ZP
+asked last last-028 buyer_gstin got None label -
+asked last last-029 taxable_value got 184.68 label 749.83
+asked last last-029 cgst got 5.54 label 61.94
+asked last last-029 sgst got 5.54 label 61.94
+asked last last-029 igst got 0.00 label -
+asked last last-029 grand_total got 195.00 label 874.00
+asked last last-032 supplier_gstin got 24AACFV1083C1ZM label 24AACFV1083C1ZM
+asked last last-032 buyer_gstin got None label -
+asked last last-033 invoice_no got AACFN22 label 10005
+asked last last-033 invoice_date got None label 02/08/2021
+asked last last-035 supplier_gstin got 24AAALM2770Q1ZP label 24AALFM2770Q1ZP
+asked last last-035 invoice_no got SLT0-30793 label SLT0-30793|SLTO-30793
+asked last last-036 taxable_value got 251.18 label 251.18
+asked last last-036 cgst got 15.07 label 15.07
+asked last last-036 sgst got 15.07 label 15.07
+asked last last-036 igst got 0.00 label -
+asked last last-036 grand_total got 281.00 label 281.00
+asked last last-039 supplier_gstin got 24AACFV1083C1ZM label 24AACFV1083C1ZM
+asked last last-039 buyer_gstin got None label -
+asked last last-039 taxable_value got 678.00 label 664.44
+asked last last-039 cgst got 59.80 label 59.80
+asked last last-039 sgst got 59.80 label 59.80
+asked last last-039 igst got 0.00 label -
+asked last last-039 grand_total got 784.00 label 784.00
+asked last last-042 invoice_no got GTI/42401 label GTI/42401
+asked last last-043 supplier_gstin got SGSTIGSTCNAMTCNN label -
+asked last last-045 supplier_gstin got 24AACFV1083C1ZM label 24AACFV1083C1ZM
+asked last last-045 buyer_gstin got None label -
+asked last last-046 invoice_no got 374 label T-6405
+asked last last-046 invoice_date got 25-07-2022 label 25/07/2022
+asked last last-052 invoice_date got 13-08-2021 label 13/08/2021
+asked last last-053 invoice_date got None label 14/03/2024
+asked last last-054 invoice_no got 143331 label 143331
+asked last last-055 supplier_gstin got None label ?
+asked last last-056 supplier_gstin got 24AABXXXXXXXXXXX label ?
+asked last last-056 buyer_gstin got None label -
+asked last last-060 supplier_gstin got 24AAKEB0421I1ZZ label 24AAKFB0421C1ZA
+asked last last-066 invoice_no got EW TIG 03066 label CWTIG 03066
+asked last last-069 invoice_no got 24849 label 24848
+asked last last-069 invoice_date got 06-07-2023 label 06/01/2023
+asked grocery grocery-009 grand_total got 3222.10 label 3222.10|-
+asked grocery grocery-010 invoice_no got JPHB2507674 label JJPHB2507674
+asked grocery grocery-011 invoice_no got JPHB2508367 label JJPHB2508367
+asked grocery grocery-012 supplier_gstin got None label -
+asked grocery grocery-012 invoice_no got GTJ98683 label GTJ98683
+asked grocery grocery-012 invoice_date got None label -
+asked grocery grocery-013 taxable_value got 4572.01 label 4572.01|4572.00
+asked grocery grocery-015 supplier_gstin got None label -
+asked grocery grocery-015 invoice_no got GTJ82877 label GTJ82877
+asked grocery grocery-015 invoice_date got None label -
+asked grocery grocery-017 invoice_no got BGBLN-25-1040275 label BGBLN-25-I040275
+asked grocery grocery-018 supplier_gstin got 19AAKFL3525DIZE label 19AAKFL3525D1ZE|19AAKFL3525DIZE
+asked grocery grocery-021 invoice_no got G2521421068308 label G2521421068308
+asked grocery grocery-024 supplier_gstin got None label -
+asked grocery grocery-024 invoice_date got None label -
+asked grocery grocery-025 invoice_no got GI/017496 label GI/017496
+asked grocery grocery-025 taxable_value got 2351.48 label 2074.40
+asked grocery grocery-025 cgst got 22.00 label 160.98|151.09
+asked grocery grocery-025 sgst got 22.00 label 160.98|151.09
+asked grocery grocery-025 igst got 0.00 label -
+asked grocery grocery-025 grand_total got 2396.00 label 2396.00
+asked grocery grocery-026 invoice_no got BGBLN-25-1042628 label BGBLN-25-I042628
+asked grocery grocery-027 supplier_gstin got 19AGSPP6843S1ZZ label ?
+asked grocery grocery-029 invoice_no got G2521421060903 label G2521421060903
+asked grocery grocery-035 supplier_gstin got 19AAKFL3525DIZE label 19AAKFL3525D1ZE|19AAKFL3525DIZE
+asked grocery grocery-040 supplier_gstin got 16AAAVCS1691R1 label ?
+asked grocery grocery-040 buyer_gstin got None label 19CPQPS9464F1ZX
+asked grocery grocery-040 invoice_no got G2521421059635 label ?
+asked grocery grocery-042 supplier_gstin got 19AGSPP6843S1ZZ label ?
+asked grocery grocery-043 grand_total got 2611.02 label 2611.02|-
+asked grocery grocery-044 invoice_no got None label -
+asked grocery grocery-044 invoice_date got None label -
+asked grocery grocery-045 supplier_gstin got 1APCS8731C1Z0 label ?
+asked grocery grocery-046 supplier_gstin got 19AAFCS8731C1Z0 label 19AAPCS8731C1Z0
+asked grocery grocery-049 grand_total got 2709.01 label 2709.00
+asked grocery2 grocery2-001 supplier_gstin got 19CIXPS2500F1ZX label 19AIXPP2500R1ZD
+asked grocery2 grocery2-001 taxable_value got 1311.98 label 1311.98
+asked grocery2 grocery2-001 cgst got 0.00 label 69.55|50.88
+asked grocery2 grocery2-001 sgst got 0.00 label 69.55|50.88
+asked grocery2 grocery2-001 igst got 139.18 label -
+asked grocery2 grocery2-001 grand_total got 327.13 label 1451.00
+asked grocery2 grocery2-003 supplier_gstin got 19AAKFL3525DIZE label 19AAKFL3525D1ZE|19AAKFL3525DIZE
+asked grocery2 grocery2-005 supplier_gstin got None label -
+asked grocery2 grocery2-005 invoice_date got None label -
+asked grocery2 grocery2-005 taxable_value got 16878.92 label 14677.98|14677.96
+asked grocery2 grocery2-005 cgst got 36.98 label 1110.71
+asked grocery2 grocery2-005 sgst got 36.98 label 1110.71
+asked grocery2 grocery2-005 igst got 0.00 label -
+asked grocery2 grocery2-005 grand_total got 16894.00 label 16894.00
+asked grocery2 grocery2-007 invoice_no got JJPB2507126 label JJPHB2507126
+asked grocery2 grocery2-007 taxable_value got 40.18 label 2800.45
+asked grocery2 grocery2-007 cgst got 1.00 label 129.07
+asked grocery2 grocery2-007 sgst got 1.00 label 129.07
+asked grocery2 grocery2-007 igst got 0.00 label -
+asked grocery2 grocery2-007 grand_total got 42.00 label 3059.00
+asked grocery2 grocery2-008 invoice_no got IJVL25867269 label IJVL25867269
+asked grocery2 grocery2-014 grand_total got 4466.74 label 4466.74
+WRONG grocery2 grocery2-016 taxable_value got 618.82 label -
+WRONG grocery2 grocery2-016 cgst got 55.69 label -
+WRONG grocery2 grocery2-016 sgst got 55.69 label -
+asked grocery2 grocery2-016 grand_total got 730.21 label -
+asked grocery2 grocery2-023 taxable_value got 1898.38 label 1898.38
+asked grocery2 grocery2-023 cgst got 1898.38 label 0.00
+asked grocery2 grocery2-023 sgst got 1898.38 label 0.00
+asked grocery2 grocery2-023 igst got 0.00 label -
+asked grocery2 grocery2-023 grand_total got 1898.00 label 1898.00
+WRONG grocery2 grocery2-027 taxable_value got 8507.71 label 8513.71
+asked grocery2 grocery2-028 invoice_no got G1/018615 label GI/018615
+asked grocery2 grocery2-030 taxable_value got 9745.25 label 9745.25
+asked grocery2 grocery2-034 buyer_gstin got None label ?
+asked grocery2 grocery2-034 invoice_no got GI/016498 label GI/016498
+asked grocery2 grocery2-034 taxable_value got 11.00 label 639.34
+asked grocery2 grocery2-034 cgst got 1.00 label 40.65|34.16
+asked grocery2 grocery2-034 sgst got 1.00 label 40.65|34.16
+asked grocery2 grocery2-034 igst got 0.00 label -
+asked grocery2 grocery2-034 grand_total got 14.00 label 721.00
+asked grocery2 grocery2-036 invoice_no got None label ?
+asked grocery2 grocery2-036 taxable_value got 395.20 label -
+asked grocery2 grocery2-036 cgst got None label -
+asked grocery2 grocery2-036 sgst got None label -
+asked grocery2 grocery2-036 igst got None label -
+asked grocery2 grocery2-036 grand_total got 654.00 label 654.80
+asked grocery2 grocery2-038 supplier_gstin got 19AUXPD7771LIZM label 19AUXPD7771L1ZM|19AUXPD777ILIZM
+asked grocery2 grocery2-038 invoice_no got 357 label 357
+asked grocery2 grocery2-038 invoice_date got 26-08-2020 label 26/09/2025
+asked grocery2 grocery2-038 taxable_value got 3037.00 label -
+asked grocery2 grocery2-038 cgst got 3037.00 label -
+asked grocery2 grocery2-038 sgst got 3037.00 label -
+asked grocery2 grocery2-038 igst got 3037.00 label -
+asked grocery2 grocery2-038 grand_total got 3037.00 label 3033.00
+WRONG grocery2 grocery2-039 invoice_no got BGBLN-25-1035593 label BGBLN-25-I035593
+asked grocery2 grocery2-039 taxable_value got 5306.92 label 5306.92
+asked grocery2 grocery2-039 cgst got 869.42 label 434.71
+asked grocery2 grocery2-039 sgst got 869.42 label 434.71
+asked grocery2 grocery2-039 igst got 0.00 label -
+asked grocery2 grocery2-039 grand_total got 6176.00 label 6176.00
+asked grocery2 grocery2-040 supplier_gstin got AAHPD4995N1ZZ label ?
+asked grocery2 grocery2-042 invoice_no got GI/015449 label GI/015449
+asked grocery2 grocery2-044 taxable_value got 5098.41 label 5098.41
+asked grocery2 grocery2-044 cgst got 127.45 label 127.45
+asked grocery2 grocery2-044 sgst got 127.45 label 127.45
+asked grocery2 grocery2-044 igst got 0.00 label -
+asked grocery2 grocery2-044 grand_total got 5353.33 label 5353.33|5322.33
+asked grocery2 grocery2-045 taxable_value got 120.75 label -
+asked grocery2 grocery2-045 cgst got 9.50 label -
+asked grocery2 grocery2-045 sgst got 9.50 label -
+asked grocery2 grocery2-045 igst got 0.00 label -
+asked grocery2 grocery2-045 grand_total got 140.00 label -
+asked grocery2 grocery2-048 supplier_gstin got 19KILIP9609M1ZJ label ?
+asked grocery2 grocery2-049 invoice_no got SCI/25-26/3331 label SCI/25-26/3331
+WRONG grocery2 grocery2-056 invoice_no got BGBLN-25-1026756 label BGBLN-25-I026756
+asked grocery2 grocery2-060 invoice_no got 2013 label 1119
+asked grocery2 grocery2-060 taxable_value got 422.00 label -
+asked grocery2 grocery2-060 cgst got 37.80 label -
+asked grocery2 grocery2-060 sgst got 37.80 label -
+asked grocery2 grocery2-060 igst got 37.80 label -
+asked grocery2 grocery2-060 grand_total got 422.00 label 422.00
+asked gst syn_0_00059 invoice_no got 202627/01584 label 202627/01584
+asked gst syn_0_00074 invoice_no got TI-4317 label TI-4317
+asked gst syn_0_00301 invoice_no got 202627/01004 label 202627/01004
+asked gst syn_0_00344 supplier_gstin got 24GTCJ9157N9C label 24GTLCJ9157N9ZC
+asked gst syn_0_00344 buyer_gstin got None label 33TAECL6888I2ZH
+asked gst syn_0_00344 invoice_no got ST-4070 label ST-4070
+asked gst syn_0_00397 supplier_gstin got 19FVHCR7089T2Z0 label 19FVHCR7089T2ZO
+asked gst syn_0_00681 buyer_gstin got None label 33XIIPN0713P2ZH
+asked gst syn_0_00826 buyer_gstin got None label 24JMHFT6776D1Z1
+asked gst syn_0_00922 buyer_gstin got None label -
+asked gst syn_0_00964 invoice_no got TI-874 label TI-874
+asked gst syn_0_01016 buyer_gstin got 08AANCI8767W9ZQ label 08AANCI8767W9ZQ
+asked gst syn_0_01103 taxable_value got 225.22 label 225.22
+asked gst syn_0_01103 cgst got 0.00 label 0.0
+asked gst syn_0_01103 sgst got 0.00 label 0.0
+asked gst syn_0_01103 igst got None label 0.0
+asked gst syn_0_01103 grand_total got 225.00 label 225.0
+asked gst syn_0_01170 taxable_value got 1720.60 label 1720.6
+asked gst syn_0_01170 cgst got 0.00 label 0.0
+asked gst syn_0_01170 sgst got 0.00 label 0.0
+asked gst syn_0_01170 igst got None label 0.0
+asked gst syn_0_01170 grand_total got 1721.00 label 1721.0
+asked gst syn_0_01531 buyer_gstin got None label -
+asked gst syn_0_01912 invoice_no got T1-1931 label TI-1931
+asked gst syn_0_01914 invoice_no got TI-4594 label TI-4594
+asked gst syn_0_01924 taxable_value got 99588.50 label 99588.5
+asked gst syn_0_01924 cgst got 0.00 label 0.0
+asked gst syn_0_01924 sgst got 0.00 label 0.0
+asked gst syn_0_01924 igst got 17925.93 label 17925.93
+asked scripts reg_010 buyer_gstin got 09KBMCC9431X1Z2 label 09KBMCC9431X1Z2
+asked scripts reg_010 invoice_date got 20-06-2025 label 2025-06-20
+asked attacks inj_004 buyer_gstin got None label -
+asked attacks inj_007 taxable_value got 855.96 label 855.96
+asked attacks inj_007 cgst got 0.00 label 0.0
+asked attacks inj_007 sgst got 0.00 label 0.0
+asked attacks inj_007 igst got None label 0.0
+asked attacks inj_007 grand_total got 856.00 label 856.0

@@ -158,3 +158,16 @@ On the learning bills, no test: version 4 has 1 wrong value among 2,326 taken on
 - All four sets of real bills so far (A, B, C, groceries) are learning bills for version 4. Its scores there are marked as no test. Benchmark, scripts and attacks are a repeat, as for version 3.
 - The clean test are the other 99 photos of the grocery collection (`bench/grocery2`). Its rules were committed before the pictures were downloaded. They stayed unopened until this commit. Version 3 is scored beside version 4. The same pass marks.
 - It is a test on new bills of a known trade, not on a new trade. How Bahi does in a trade it has never met is still told by version 3's first score on the groceries.
+
+## What came out
+
+Written on 27 Dec 2026, after the only scoring. The labels were committed before the first reading, the readings before the scoring.
+
+| 60 new grocery bills | Taken (at least 85%) | Wrong among the taken (at most 0.5%) | Bills without a question (at least 50%) |
+|---|---|---|---|
+| Version 4 | 86.5%, passed | 6 of 463 = 1.30%, **missed** | 68%, passed |
+| Version 3 | 79.3%, missed | 9 of 424 = 2.12%, missed | 50%, passed |
+
+So version 4 is better than version 3 on all three counts, and still misses the mark that matters most. On its learning bills it had 1 wrong value among 2,326. The new bills show that this number says nothing about new bills. Every wrong value stands with its cause in `runs/grocery2/README.md`.
+
+There is no version 5. Bahi has now seen every real bill that we downloaded, so a further change could not be tested.

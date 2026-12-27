@@ -20,6 +20,8 @@ Every excluded picture is listed with its reason in `excluded.tsv`. A bill is ne
 
 **What this test can show and what not.** The bills are new, but they come from the same shop and mostly from suppliers whose forms version 4 has learned from. So it shows whether the changes hold on new bills of a trade that Bahi has met, not how it does in a third trade. For that, the first score of version 3 on `bench/grocery` stays the only evidence.
 
+**The result** stands in `runs/grocery2/README.md`.
+
 ## What the 99 photos were (written on 27 Dec, before any reading)
 
 60 bills count, 39 photos do not: 28 show a bill that was already in the first draw, 8 show another page or copy of a bill counted here, 3 are handwritten slips of firms without a GST number. 3 of the 60 are first pages without totals. 5 values are printed but cannot be read (a punch hole, a page lying over the number) and are not scored.

@@ -1,6 +1,6 @@
 """One command for every number in the write-up.
 
-python evaluate.py                 scores the saved readings (no graphics card, a few seconds)
+python evaluate.py                 scores the saved readings (no graphics card, about two minutes)
 python evaluate.py --read real     reads the pictures again with Patram first (needs the model and a graphics card)
 """
 import argparse
@@ -66,13 +66,13 @@ def cost(note, sec):
     return {"kwh_1000": kwh, "rupees_1000": kwh * RUPEES, "hours_1000": sec["mean"] / 3.6, "memory_gb": note["memory_mb"] / 1024}
 
 
-def same(folder, a="Q4_K_M", b="bf16"):
+def same(folder, a="Q4_K_M", b="bf16", version="version 3"):
     """What compression changes: texts that are equal letter by letter, and values with the same content and the same decision to take them or to ask."""
     if not all((folder / f"{n}.json").exists() for n in (a, b)):
         return None
-    one, two = ({r["id"]: r for r in readings(folder / f"{n}.jsonl", "version 3")} for n in (a, b))
+    one, two = ({r["id"]: r for r in readings(folder / f"{n}.jsonl", version)} for n in (a, b))
     out = {"texts": 0, "texts_same": 0, "values": 0, "values_same": 0}
-    checked = side_by_side([(third.check, r[i]) for i in one for r in (one, two)])
+    checked = side_by_side([(VERSIONS[version], r[i]) for i in one for r in (one, two)])
     for n, i in enumerate(one):
         for k in one[i]["asks"].keys() & two[i]["asks"].keys():
             out["texts"] += 1
@@ -97,8 +97,9 @@ def sizes(folder):
             t = seconds(rows) if "watt" in note else None  # uncompressed Patram was only checked layer by layer (tools/uncompressed.py), so there is no speed
             speed = f"{t['middle']:.1f} | {t['pages_per_minute']:.1f} | {cost(note, t)['rupees_1000']:.0f} | {note['file_gb']:.1f} GB | {note['layers_on_card']}" if t else f"- | - | - | {note['file_gb']:.1f} GB | does not fit"
             print(f"| {title} | {len(rows)} | {share(s['right'], s['values']):.1f}% | {share(s['sure'], s['values']):.1f}% | {s['sure_wrong']} of {s['sure']} | {speed} |")
-    if x := same(folder):
-        print(f"\n4 bits and uncompressed: {x['values_same']} of {x['values']} values and decisions are the same, {x['texts_same']} of {x['texts']} texts are the same letter by letter")
+    for v in ("version 3", "version 4") if same(folder) else ():
+        x = same(folder, version=v)
+        print(f"\n4 bits and uncompressed, {v}: {x['values_same']} of {x['values']} values and decisions are the same, {x['texts_same']} of {x['texts']} texts are the same letter by letter")
 
 
 def as_a_shop(rows, labels, check=check, own=OWN):

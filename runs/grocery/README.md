@@ -1,6 +1,6 @@
 `all.txt` is the output of `python evaluate.py -v` right after the 54 grocery bills had been read, the first and only time that they were scored before the texts were written.
 
-Version 3 took 356 of 481 values (74.0%), 11 of them wrong (3.09%), and 21 of 54 bills (39%) needed no question. **All three marks are missed** (85%, 0.5%, 50%). Plain Patram, asked once, gets 18.5% of the values wrong on the same photos.
+Version 3 took 356 of 481 values (74.0%), 11 of them wrong (3.09%), and 21 of 54 bills (39%) needed no question. **All three marks are missed** (85%, 0.5%, 50%). Plain Patram, asked once, gets 18.5% of the values wrong on the same photos. (Since version 4 the scorer also reads dates like `8.Oct2025`, so the tables now show 17.3% for plain Patram. The numbers of version 3 did not change.)
 
 ## The 11 wrong values, on 8 bills
 
