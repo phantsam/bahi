@@ -31,4 +31,6 @@ Every excluded picture is listed with its reason in `excluded.tsv`. A bill is ne
 - On `grocery-012`, `-013`, `-015`, `-024` and `-034` the taxable value is printed twice with a paisa or two between them, both count. `grocery-025` prints 151.09 as the tax and a total from which 160.98 follows, both count.
 - `grocery-015`, `-023` and `-024` set off a credit, so their amount to pay is less than value plus tax. `grocery-035` is struck through by hand; its values can be read and count.
 
+**The result** stands in `runs/grocery/README.md`.
+
 **What this test can show and what not.** Another trade, another city, other printed forms and worse photos than before. But again it is one shop that buys, its bills come from 13 suppliers, and 17 of the 54 are from one of them.

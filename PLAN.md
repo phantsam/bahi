@@ -109,3 +109,7 @@ All versions and all their scores stay in every table.
 ## What came out
 
 Version 3 took 89.5% of the values of the 70 last bills (C), 4 of 562 were wrong (0.71%, allowed 0.5%), and 59% of the bills needed no question. So it passes two marks and misses the one for wrong values, like the versions before it: on the same bills, version 1 got 0.97% wrong and took 81.7%, version 2 got 1.37% wrong and took 81.5%. The causes stand in `runs/third/README.md`. Reading and checking were not changed after this score; only the screen now shows the bill while Patram reads (`bahi/shop.py`, `bahi/live.py`, `bahi/web/`).
+
+## Grocery bills
+
+All real bills so far came from one pharmacy. On 27 Dec 2026 version 3, unchanged, got the bills of a grocery shop: rules, labels and readings were committed in this order before the score (`bench/grocery/README.md`), with the same pass marks. It took 74.0% of the values of the 54 bills, 11 of 356 were wrong (3.09%), and 39% of the bills needed no question. All three marks are missed. The causes stand in `runs/grocery/README.md`. Nothing was changed after it.

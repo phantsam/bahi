@@ -7,8 +7,7 @@ td{white-space:nowrap}th,td{padding:.75mm 1.1mm;border-bottom:.3pt solid #cfc9bb
 
 <h2>The problem</h2>
 <p>India has about <a href="https://pib.gov.in/PressReleasePage.aspx?PRID=2279318">1.65 crore firms with a GST number</a>. A small chemist gets paper bills from two dozen suppliers, each with its own form. To claim back the tax on them,
-somebody types nine values from every bill, and the tax office only accepts them if the supplier reported the same ones. A wrong digit costs the credit or brings a notice. Reading tools that are
-right nine times out of ten do not help: somebody must still check everything, because nobody knows which value is the tenth.</p>
+somebody types nine values from every bill, and the tax office only accepts them if the supplier reported the same ones. A wrong digit costs the credit or brings a notice. A tool that is right nine times out of ten does not help: nobody knows which value is the tenth.</p>
 
 <h2>What Bahi does</h2>
 <p>The shopkeeper drops photos, scans or PDF files. Patram 1.5 reads them on the shop's own laptop. Bahi writes the values that the bill itself proves into the purchase register and asks about the others, with the spot on the bill,
@@ -19,21 +18,21 @@ bills with another firm's GST number, and old tax rates. The result is an Excel 
 <ol>
 <li><b>Patram reads five times.</b> The page is turned upright first. Then Patram answers the question for the nine values on the whole page and on each enlarged half, and copies both halves as text.</li>
 <li><b>The arithmetic decides about amounts.</b> Patram's copy of a bill is better than its answers. On the real bills A the copy holds {{real.copies.copied_pct|0}}% of the printed values, the direct answer names {{real.copies.named_pct|0}}%; for the taxable value it is {{real.copies.by.taxable_value.copied_pct|0}}% against {{real.copies.by.taxable_value.named_pct|0}}%, because an answer often picks one line, one tax rate or an old balance.
-Bahi searches the copied numbers for the one set in which rate × taxable value = tax, all parts add up, and the rounded total is right. If a second set fits nearly as well, it asks. There is no template for any supplier.</li>
-<li><b>Numbers without arithmetic need witnesses.</b> GST numbers have a check digit. Bill numbers and dates must be read the same way several times, and a small classic OCR must see the same characters. It is only a witness: a value goes into the books only if Patram read it.</li>
+Bahi searches the copied numbers for the one set in which rate × taxable value = tax, all parts add up, and the rounded total is right. If a second set fits nearly as well, it asks. No templates.</li>
+<li><b>Numbers without arithmetic need witnesses.</b> GST numbers have a check digit. Bill numbers and dates must be read the same way several times, and a small classic OCR must see the same characters. Only values that Patram read are taken.</li>
 <li><b>In doubt, Patram looks closer.</b> The spot is cut out, enlarged and read once more, as one more witness. Only then does Bahi ask the person.</li>
 <li><b>Fast on a small card.</b> We found no ready-made small version of Patram, so we converted its language part to 4 bits for the unchanged llama.cpp. The picture part stays in PyTorch. The small OCR's text is offered to Patram as a guess;
 Patram accepts or refuses every piece, so one step can write many.</li>
 </ol>
 
 <h2>Results on locked test sets</h2>
-<p>Program, labels and pass marks stood in the git history before Patram read a test page. After each missed mark we wrote a new version, froze it, and gave it real bills that it had never seen: A for version 1, B for version 2, C for version 3. The old scores stay. <i>Taken</i>: written into the register without a question. <i>Plain Patram</i>: the same model asked once, everything believed.</p>
+<p>Program, labels and pass marks stood in the git history before Patram read a test page. After each missed mark we froze a new version and gave it real bills that it had never seen: A for version 1, B for version 2, C for version 3. A to C come from one pharmacy; at the end version 3, unchanged, also read the bills of a grocery shop, from 13 suppliers new to it. The old scores stay. <i>Taken</i>: written into the register without a question. <i>Plain Patram</i>: the same model asked once, everything believed.</p>
 RESULTS
-<p>Pass marks for real bills, written down before the first page was read: at least 85% taken, at most 0.5% of them wrong, at least 50% of the bills without a question. For the benchmark: 90%, 0.5%, 70%. No trick bill may get a wrong value past Bahi. The old and new versions on all sets stand in the README.</p>
+<p>Pass marks for real bills, written down before the first page was read: at least 85% taken, at most 0.5% of them wrong, at least 50% of the bills without a question. For the benchmark: 90%, 0.5%, 70%.</p>
 BYVALUE
-<p><b>What the misses taught.</b> Version 1 got {{real.versions.1.sure_wrong}} of {{real.versions.1.sure}} taken values wrong on bills A. Seven times the shop's own GST number was taken for the supplier's, because the supplier's was tiny or cut off. Four times one line passed for the whole bill.
-Three times a last digit was misread where the arithmetic cannot see it: 18% of 651.12 and of 651.14 is the same tax. Three bill numbers were a phone number, a licence number, and 185 for 105. Version 2 asks there, and looks closer first. On bills B it still got {{new.versions.2.sure_wrong}} of {{new.versions.2.sure}} wrong:
-a photo lying on its side let one line pass for the whole bill, and three bill numbers were cut short or printed over. Version 3 turns every page upright and asks when two readings of a bill number differ. On bills C it got {{last.versions.3.sure_wrong}} of {{last.versions.3.sure}} wrong and still misses the mark: a pale tax amount read one paisa too high (two values), a letter under a table line, and a month under a pen stroke. We did not change its rules after that.</p>
+<p><b>What the misses taught.</b> Version 1 got {{real.versions.1.sure_wrong}} of {{real.versions.1.sure}} wrong on bills A: mostly the shop's own GST number taken for the supplier's, one line taken for the whole bill, and last digits that the arithmetic cannot see (18% of 651.12 and of 651.14 is the same tax). Version 2 asks there, and looks closer first.
+On bills B it got {{new.versions.2.sure_wrong}} of {{new.versions.2.sure}} wrong: a photo on its side, and bill numbers cut short or printed over. Version 3 turns every page upright and asks when two readings of a bill number differ. On bills C it got {{last.versions.3.sure_wrong}} of {{last.versions.3.sure}} wrong: a pale tax amount one paisa too high (two values), a letter under a table line, a month under a pen stroke.</p>
+<p><b>A new trade is harder.</b> On the grocery bills Bahi got {{grocery.sure_wrong}} of {{grocery.sure}} wrong, on {{grocery.bills_wrong}} of {{grocery.bills}} bills, and missed all three marks: four bill numbers (two touching J read as one, a letter I read as 1), three amounts off by one paisa, a worn print where a wrong set of numbers fitted by chance (three values), and a printing date taken for the torn-off bill date. 45 of its 125 questions are amounts that stand on a page nobody photographed. We did not change its rules after that.</p>
 
 <p><b>What each part adds.</b> The same checker with one reader taken away:</p>
 PARTS
@@ -46,8 +45,8 @@ SIZES
 
 <h2>Honest limits</h2>
 <ul><li>NEWBILLS</li>
-<li>The real bills come from one pharmacy and about 25 suppliers. For other trades and new forms, expect more questions.</li>
-<li>A model that looked at each picture made the labels of the real bills, and a script checked the sums. No person has checked them a second time.</li>
-<li>If Patram and the small OCR misread a character in the same way in a bill number or date, nothing catches it. This happened on 3 of 231 real bills.</li>
-<li>Real handwriting was not tested. The GSTR-2B comparison follows the published format but has not seen a real file of the portal.</li></ul>
+<li>The real bills come from two shops and about 38 suppliers. A new trade means more questions and more errors.</li>
+<li>A model labelled the real bills from the pictures and a script checked the sums. No person checked them.</li>
+<li>If Patram and the small OCR misread a bill number or date in the same way, nothing catches it: 7 of 285 real bills.</li>
+<li>Not tested: real handwriting, and a real GSTR-2B file (the comparison follows the published format).</li></ul>
 </html>

@@ -10,7 +10,11 @@ Entry for Track 4, *Built for Bharat*, of the Patram Innovision Hackathon.
 
 Locked test sets: the program, the labels and the pass marks were fixed ([PLAN.md](PLAN.md), git tag `frozen`) before Patram read a page of them. For real bills the marks are: at least 85% of the values taken without a question, at most 0.5% of the taken values wrong, at least 50% of the bills without a question.
 
-All three versions missed the mark for wrong values on real bills. After each miss we looked for the causes, froze a new version (tags `frozen-2`, `frozen-3`) and gave it real bills that it had never seen: A was the test of version 1, B of version 2, C of version 3. **On the same bills C, version 3 takes the most values and gets the fewest wrong, but 0.71% is still above 0.5%.** Its reading and checking were not changed after that. All versions are scored on everything, and `runs/first/`, `runs/second/` and `runs/third/` keep the first outputs as they were.
+All three versions missed the mark for wrong values on real bills. After each miss we looked for the causes, froze a new version (tags `frozen-2`, `frozen-3`) and gave it real bills that it had never seen: A was the test of version 1, B of version 2, C of version 3. **On the same bills C, version 3 takes the most values and gets the fewest wrong, but 0.71% is still above 0.5%.** Its reading and checking were not changed after that.
+
+**In another trade it does worse.** At the end version 3 got the bills of a grocery shop in Kolkata: 54 photos, many of them crumpled, punched or lying on their side, from 13 suppliers whose forms it had never met. It took 74.0% of the values, 3.09% of them wrong, and misses all three marks. That is still far fewer wrong values than plain Patram has there, but a shop in a new trade has to check more. The causes stand in `runs/grocery/README.md`.
+
+All versions are scored on everything except the grocery bills, which only version 3 has read. `runs/first/`, `runs/second/`, `runs/third/` and `runs/grocery/` keep the first outputs as they were.
 
 <!-- results -->
 | Test set | Plain Patram: wrong | Patram, if at least 95% certain: taken, wrong | Version of Bahi | Taken | Wrong among the taken | Bills without a question |
@@ -18,6 +22,7 @@ All three versions missed the mark for wrong values on real bills. After each mi
 | Real bills A (101) | 16.9% | 51.8%, 0.85% | 1 | 91.4% | 17 of 828 (2.05%), missed | 67% |
 | Real bills B (60) | 15.3% | 49.8%, 1.50% | 2 | 86.9% | 7 of 466 (1.50%), missed | 55% |
 | **Real bills C (70)** | **14.8%** | **48.7%, 1.63%** | **3** | **89.5%** | **4 of 562 (0.71%), missed** | **59%** |
+| **Grocery bills (54)** | **18.5%** | **48.6%, 10.26%** | **3** | **74.0%** | **11 of 356 (3.09%), missed** | **39%** |
 | GST benchmark (197) | 6.9% | 56.6%, 1.10% | 3+ | 98.6% | 1 of 1749 (0.06%) | 93% |
 | Hindi and Kannada (40) | 10.0% | 54.7%, 1.02% | 3+ | 99.7% | 0 of 359 (0.00%) | 98% |
 | Trick bills (24) | 7.4% | 59.7%, 1.55% | 3+ | 97.2% | 0 of 210 (0.00%) | 92% |
@@ -43,6 +48,7 @@ All three versions missed the mark for wrong values on real bills. After each mi
 | Real bills A (101) | 16.9% | 51.8% taken, 0.85% wrong | 91.4% taken, 2.05% wrong | 91.7% taken, 0.36% wrong\* | 90.4% taken, 0.12% wrong\* |
 | Real bills B (60) | 15.3% | 49.8% taken, 1.50% wrong | 87.9% taken, 1.06% wrong | 86.9% taken, 1.50% wrong | 92.7% taken, 0.00% wrong\* |
 | Real bills C (70) | 14.8% | 48.7% taken, 1.63% wrong | 81.7% taken, 0.97% wrong | 81.5% taken, 1.37% wrong | **89.5% taken, 0.71% wrong** |
+| Grocery bills (54) | 18.5% | 48.6% taken, 10.26% wrong | not run | not run | **74.0% taken, 3.09% wrong** |
 | GST benchmark (197) | 6.9% | 56.6% taken, 1.10% wrong | 97.7% taken, 0.06% wrong | 98.8% taken, 0.06% wrong | 98.6% taken, 0.06% wrong+ |
 | Hindi and Kannada (40) | 10.0% | 54.7% taken, 1.02% wrong | 98.1% taken, 0.00% wrong | 99.4% taken, 0.00% wrong | 99.7% taken, 0.00% wrong+ |
 
@@ -54,6 +60,7 @@ All three versions missed the mark for wrong values on real bills. After each mi
 - Real bills C, version 1: 81.7% taken (MISSED), 5 of 513 wrong = 0.97% (MISSED), 47.1% of the bills without a question (MISSED)
 - Real bills C, version 2: 81.5% taken (MISSED), 7 of 512 wrong = 1.37% (MISSED), 47.1% of the bills without a question (MISSED)
 - Real bills C, version 3: 89.5% taken (passed), 4 of 562 wrong = 0.71% (MISSED), 58.6% of the bills without a question (passed)
+- Grocery bills, version 3: 74.0% taken (MISSED), 11 of 356 wrong = 3.09% (MISSED), 38.9% of the bills without a question (MISSED)
 - GST benchmark, version 1: 97.7% taken (passed), 1 of 1733 wrong = 0.06% (passed), 86.3% of the bills without a question (passed)
 - GST benchmark, version 2: 98.8% taken (passed), 1 of 1751 wrong = 0.06% (passed), 93.9% of the bills without a question (passed)
 - GST benchmark, version 3: 98.6% taken (passed), 1 of 1749 wrong = 0.06% (passed), 92.9% of the bills without a question (passed)
@@ -71,7 +78,7 @@ All three versions missed the mark for wrong values on real bills. After each mi
 | Every number above, from the saved replies of Patram | `python evaluate.py` | Python 3.11 or newer, about a minute |
 | The program with made-up bills | `python -m bahi.server --demo` | the same |
 | **Your own bills** | `python tools/setup_model.py --home models`, then `python -m bahi.server` | NVIDIA card with 8 GB, 40 GB of disk while it sets up, a Hugging Face sign-in that has accepted the terms of Patram 1.5 |
-| The locked sets read again by Patram | `python tools/get_bills.py`, then `python evaluate.py --read all --runs again` | the same card, about two hours |
+| The locked sets read again by Patram | `python tools/get_bills.py`, then `python evaluate.py --read all --runs again` | the same card, about five hours |
 
 ```
 git clone <this repository> bahi && cd bahi
@@ -144,7 +151,7 @@ Laptop with an NVIDIA RTX 4060 (8 GB), one page after the other, nothing else on
 | Memory of the card | 7.7 GB |
 | 1,000 pages | 7.6 hours, 0.7 kWh, about ₹7 of electricity |
 
-The card's power was measured (53 W on average). 45 W for the rest of the laptop and ₹10 per kWh are assumed. For comparison: a cloud service for invoices, Google's Invoice Parser, costs [10 US dollars for 1,000 pages](https://cloud.google.com/document-ai/pricing), and the bills leave the shop.
+The large grocery photos took 51 seconds on average, with other programs open. The card's power was measured (53 W on average). 45 W for the rest of the laptop and ₹10 per kWh are assumed. For comparison: a cloud service for invoices, Google's Invoice Parser, costs [10 US dollars for 1,000 pages](https://cloud.google.com/document-ai/pricing), and the bills leave the shop.
 
 What compression does, measured on the same 40 pages (15 real bills A, 25 of the benchmark, chosen in PLAN.md before the first page was read). This compares the sizes and is no further test of version 3. The vision part always stays at 16 bits:
 
@@ -165,17 +172,18 @@ From 4 bits up, every size takes the same number of values, and none of them is 
 ## Limits
 
 - <!-- newbills -->
-  Version 3 has one clean test on real bills: 70 bills (C) of the same public collection, drawn by chance and labelled before Patram read them. It got 0.71% of the taken values wrong and missed our mark of 0.5%.
+  Version 3 has two clean tests on real bills, both drawn by chance and labelled before Patram read them. On 70 more bills of the pharmacy (C) it got 0.71% of the taken values wrong, on 54 bills of a grocery shop 3.09%. Both miss our mark of 0.5%.
 <!-- end of newbills -->
-- The real bills come from one pharmacy and about 25 suppliers. For new kinds of forms, expect more questions.
-- If Patram and the small OCR misread a character in the same way in a bill number or a date, nothing catches it. This happened on 3 of 231 real bills.
-- The labels of the real bills were made by a model that looked at each picture, with a script checking the sums. No person has checked them a second time (`bench/real/README.md`).
+- The real bills come from two shops, a pharmacy (about 25 suppliers) and a grocery shop (13 suppliers). For new kinds of forms, expect more questions and more wrong values, as the grocery bills show.
+- A photo of one page of a longer bill is read on its own. If the totals are on the next page, Bahi asks for them.
+- If Patram and the small OCR misread a character in the same way in a bill number or a date, nothing catches it. This happened on 3 of the 231 pharmacy bills and on 4 of the 54 grocery bills.
+- The labels of the real bills were made by a model that looked at each picture, with a script checking the sums. No person has checked them a second time (`bench/real/README.md`, `bench/grocery/README.md`).
 - Real handwriting was not tested. The benchmark has a bill book layout, but in a handwriting font.
 - The GSTR-2B comparison was built from the published file format and tested with made-up files, not with a real file of the portal.
 - Bahi does not decide whether a purchase may be claimed at all, for example for own use.
 
 ## Data and licences
 
-Real bills: [Indian pharmacy invoices](https://huggingface.co/datasets/rajdeepsingh67/indian-pharmacy-invoices) by rajdeepsingh67, CC BY 4.0, with images from the "Medical Bills Dataset" by dhruvasingh on Kaggle, exported from the Roboflow project "docparse", CC BY 4.0. New real bills (B and C): 130 more pictures straight from that [Medical Bills Dataset](https://www.kaggle.com/datasets/dhruvasingh/medical-bills-dataset), MIT according to its page. Benchmark: [Indian GST invoices](https://huggingface.co/datasets/Divya52/indian-gst-invoices) by Divya52, CC BY 4.0. The pictures are not copied here; `tools/get_bills.py` fetches them. In the saved replies of Patram, phone, account and e-mail details are blanked. All bills in `demo/` are made up, with GST numbers that belong to nobody.
+Real bills: [Indian pharmacy invoices](https://huggingface.co/datasets/rajdeepsingh67/indian-pharmacy-invoices) by rajdeepsingh67, CC BY 4.0, with images from the "Medical Bills Dataset" by dhruvasingh on Kaggle, exported from the Roboflow project "docparse", CC BY 4.0. New real bills (B and C): 130 more pictures straight from that [Medical Bills Dataset](https://www.kaggle.com/datasets/dhruvasingh/medical-bills-dataset), MIT according to its page. Grocery bills: 54 photos of the [Indian Grocery Tax Invoice Image Dataset](https://www.kaggle.com/datasets/surajitsadhukhan/indian-grocery-tax-invoice-image-dataset) by Surajit Sadhukhan, CC BY 4.0. Benchmark: [Indian GST invoices](https://huggingface.co/datasets/Divya52/indian-gst-invoices) by Divya52, CC BY 4.0. The pictures are not copied here; `tools/get_bills.py` fetches them. In the saved replies of Patram, phone, account and e-mail details are blanked. All bills in `demo/` are made up, with GST numbers that belong to nobody.
 
 Model: [Patram 1.5 7B](https://huggingface.co/bharatgenai/Patram1.5-7B) by BharatGen, Apache 2.0. Engine: [llama.cpp](https://github.com/ggml-org/llama.cpp), MIT. Second witness: PP-OCRv4 through RapidOCR, Apache 2.0. The code of Bahi: MIT.

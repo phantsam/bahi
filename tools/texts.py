@@ -135,7 +135,9 @@ def between(text, name, new):
 def new_bills(res):
     """The one sentence about real bills that every text has to say."""
     if s := res["sets"].get("last"):
-        return f"Version 3 has one clean test on real bills: {s['bills']} bills (C) of the same public collection, drawn by chance and labelled before Patram read them." + ("" if s["versions"]["3"]["wrong_pct"] <= 0.5 else f" It got {s['versions']['3']['wrong_pct']:.2f}% of the taken values wrong and missed our mark of 0.5%.")
+        g = res["sets"]["grocery"]
+        return (f"Version 3 has two clean tests on real bills, both drawn by chance and labelled before Patram read them. On {s['bills']} more bills of the pharmacy (C) it got {s['wrong_pct']:.2f}% of the taken values wrong, "
+                f"on {g['bills']} bills of a grocery shop {g['wrong_pct']:.2f}%. Both miss our mark of 0.5%.")
     return "Version 3 has no clean test on real bills: it learned from all that we have."
 
 

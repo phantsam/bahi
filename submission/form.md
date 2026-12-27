@@ -18,18 +18,19 @@ Track 4: Built for Bharat
 
 **Why it works.** Patram's copy of a bill is better than its answers: on the real bills A the copy holds 93% of the printed values, the direct answer names 84%. So Patram reads five times, looks closer where something is in doubt, and Bahi searches the copied numbers for the one set in which rate × value = tax, the parts add up and the rounded total is right. GST numbers have a check digit; bill numbers and dates must be read the same way several times. There is no template for any supplier.
 
-**Results on locked test sets**, fixed before Patram read a page of them. Our mark for wrong values was at most 0.5% of the taken ones. All three versions missed it on real bills, version 3 by the least. After each miss we froze a new version and gave it bills that it had never seen. The old scores stay:
+**Results on locked test sets**, fixed before Patram read a page of them. Our mark for wrong values was at most 0.5% of the taken ones. All three versions missed it on real bills. After each miss we froze a new version and gave it bills that it had never seen. Bills A to C are from a pharmacy. At the end version 3 also read the bills of a grocery shop, a trade that it had never met, and did worse there. All scores stay:
 
 - Real bills A (101), version 1: 91.4% of the values taken without a question, 17 of 828 wrong (2.05%). Plain Patram, asked once: 16.9% wrong.
 - Real bills B (60), version 2: 86.9% of the values taken without a question, 7 of 466 wrong (1.50%). Plain Patram, asked once: 15.3% wrong.
 - Real bills C (70), version 3: 89.5% of the values taken without a question, 4 of 562 wrong (0.71%). Plain Patram, asked once: 14.8% wrong.
+- Grocery bills (54), version 3: 74.0% of the values taken without a question, 11 of 356 wrong (3.09%). Plain Patram, asked once: 18.5% wrong.
 - GST benchmark (197), version 3 (a repeat): 98.6% of the values taken without a question, 1 of 1749 wrong (0.06%). Plain Patram, asked once: 6.9% wrong.
 - Hindi and Kannada (40), version 3 (a repeat): 99.7% of the values taken without a question, 0 of 359 wrong (0.00%). Plain Patram, asked once: 10.0% wrong.
 - 24 bills that try to trick the reader: 0 got a wrong value past Bahi, 5 past plain Patram.
 
 **Speed.** On a laptop with an RTX 4060 (8 GB): 27 seconds a page on average, 2.2 pages a minute, 1,000 pages for about ₹7 of electricity. Patram's language part is compressed to 4 bits. On 40 pages this changes 0 of 360 values and decisions compared with uncompressed Patram.
 
-**Limits.** Version 3 has one clean test on real bills: 70 bills (C) of the same public collection, drawn by chance and labelled before Patram read them. It got 0.71% of the taken values wrong and missed our mark of 0.5%. The real bills come from one pharmacy and about 25 suppliers. Real handwriting and a real GSTR-2B file were not tested.
+**Limits.** Version 3 has two clean tests on real bills, both drawn by chance and labelled before Patram read them. On 70 more bills of the pharmacy (C) it got 0.71% of the taken values wrong, on 54 bills of a grocery shop 3.09%. Both miss our mark of 0.5%. The real bills come from two shops, a pharmacy and a grocery shop, and about 38 suppliers. Real handwriting and a real GSTR-2B file were not tested.
 
 **Check it yourself.** Every reply of Patram is saved in the repository. `python evaluate.py` prints every number in about a minute, without a graphics card. The demo runs in the browser.
 

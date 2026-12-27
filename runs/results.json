@@ -1167,6 +1167,285 @@
     }
    }
   },
+  "grocery": {
+   "bills": 54,
+   "values": 481,
+   "right": 397,
+   "plain_right": 392,
+   "sure": 356,
+   "sure_wrong": 11,
+   "bills_no_question": 21,
+   "bills_wrong": 8,
+   "bills_plain_right": 10,
+   "taken_pct": 74.01247401247402,
+   "wrong_pct": 3.0898876404494384,
+   "free_pct": 38.888888888888886,
+   "plain_pct": 81.4968814968815,
+   "plain_wrong": 18.5031185031185,
+   "right_pct": 82.53638253638253,
+   "versions": {
+    "3": {
+     "bills": 54,
+     "values": 481,
+     "right": 397,
+     "plain_right": 392,
+     "sure": 356,
+     "sure_wrong": 11,
+     "bills_no_question": 21,
+     "bills_wrong": 8,
+     "bills_plain_right": 10,
+     "taken_pct": 74.01247401247402,
+     "wrong_pct": 3.0898876404494384,
+     "free_pct": 38.888888888888886,
+     "plain_pct": 81.4968814968815,
+     "plain_wrong": 18.5031185031185,
+     "right_pct": 82.53638253638253,
+     "test": true,
+     "marks": [
+      [
+       "taken",
+       85,
+       74.01247401247402,
+       false
+      ],
+      [
+       "wrong",
+       0.5,
+       3.0898876404494384,
+       false
+      ],
+      [
+       "free",
+       50,
+       38.888888888888886,
+       false
+      ]
+     ],
+     "shop": {
+      "bills": 54,
+      "values": 481,
+      "right": 398,
+      "plain_right": 0,
+      "sure": 377,
+      "sure_wrong": 11,
+      "bills_no_question": 23,
+      "bills_wrong": 8,
+      "bills_plain_right": 0,
+      "taken_pct": 78.37837837837837,
+      "wrong_pct": 2.9177718832891246,
+      "free_pct": 42.592592592592595,
+      "plain_pct": 0.0,
+      "plain_wrong": 100.0,
+      "right_pct": 82.74428274428274
+     }
+    }
+   },
+   "certain": {
+    "values": 481,
+    "sure": 234,
+    "sure_wrong": 24,
+    "taken_pct": 48.648648648648646,
+    "wrong_pct": 10.256410256410257
+   },
+   "copies": {
+    "values": 377,
+    "copied": 331,
+    "named": 322,
+    "copied_pct": 87.79840848806366,
+    "named_pct": 85.41114058355437,
+    "by": {
+     "supplier_gstin": {
+      "values": 47,
+      "copied": 43,
+      "named": 39,
+      "copied_pct": 91.48936170212765,
+      "named_pct": 82.97872340425532
+     },
+     "buyer_gstin": {
+      "values": 50,
+      "copied": 47,
+      "named": 42,
+      "copied_pct": 94.0,
+      "named_pct": 84.0
+     },
+     "invoice_no": {
+      "values": 52,
+      "copied": 46,
+      "named": 46,
+      "copied_pct": 88.46153846153847,
+      "named_pct": 88.46153846153847
+     },
+     "invoice_date": {
+      "values": 50,
+      "copied": 44,
+      "named": 44,
+      "copied_pct": 88.0,
+      "named_pct": 88.0
+     },
+     "taxable_value": {
+      "values": 45,
+      "copied": 38,
+      "named": 42,
+      "copied_pct": 84.44444444444444,
+      "named_pct": 93.33333333333333
+     },
+     "cgst": {
+      "values": 45,
+      "copied": 39,
+      "named": 40,
+      "copied_pct": 86.66666666666667,
+      "named_pct": 88.88888888888889
+     },
+     "sgst": {
+      "values": 45,
+      "copied": 39,
+      "named": 40,
+      "copied_pct": 86.66666666666667,
+      "named_pct": 88.88888888888889
+     },
+     "igst": {
+      "values": 0,
+      "copied": 0,
+      "named": 0,
+      "copied_pct": 0.0,
+      "named_pct": 0.0
+     },
+     "grand_total": {
+      "values": 43,
+      "copied": 35,
+      "named": 29,
+      "copied_pct": 81.3953488372093,
+      "named_pct": 67.44186046511628
+     }
+    }
+   },
+   "seconds": {
+    "middle": 42.805,
+    "mean": 50.8474074074074,
+    "longest": 130.39,
+    "slow_tenth": 77.42999999999999,
+    "pages_per_minute": 1.1800011654332498
+   },
+   "fields": {
+    "supplier_gstin": {
+     "bills": 54,
+     "values": 50,
+     "right": 49,
+     "plain_right": 41,
+     "sure": 32,
+     "sure_right": 32,
+     "sure_wrong": 0,
+     "asked": 18,
+     "bills_no_question": 36,
+     "bills_wrong": 0,
+     "bills_plain_right": 45
+    },
+    "buyer_gstin": {
+     "bills": 54,
+     "values": 54,
+     "right": 53,
+     "plain_right": 45,
+     "sure": 43,
+     "sure_right": 43,
+     "sure_wrong": 0,
+     "asked": 11,
+     "bills_no_question": 43,
+     "bills_wrong": 0,
+     "bills_plain_right": 45
+    },
+    "invoice_no": {
+     "bills": 54,
+     "values": 53,
+     "right": 48,
+     "plain_right": 46,
+     "sure": 48,
+     "sure_right": 44,
+     "sure_wrong": 4,
+     "asked": 5,
+     "bills_no_question": 49,
+     "bills_wrong": 4,
+     "bills_plain_right": 47
+    },
+    "invoice_date": {
+     "bills": 54,
+     "values": 54,
+     "right": 47,
+     "plain_right": 47,
+     "sure": 45,
+     "sure_right": 44,
+     "sure_wrong": 1,
+     "asked": 9,
+     "bills_no_question": 45,
+     "bills_wrong": 1,
+     "bills_plain_right": 47
+    },
+    "taxable_value": {
+     "bills": 54,
+     "values": 54,
+     "right": 37,
+     "plain_right": 49,
+     "sure": 37,
+     "sure_right": 36,
+     "sure_wrong": 1,
+     "asked": 17,
+     "bills_no_question": 37,
+     "bills_wrong": 1,
+     "bills_plain_right": 49
+    },
+    "cgst": {
+     "bills": 54,
+     "values": 54,
+     "right": 36,
+     "plain_right": 47,
+     "sure": 37,
+     "sure_right": 35,
+     "sure_wrong": 2,
+     "asked": 17,
+     "bills_no_question": 37,
+     "bills_wrong": 2,
+     "bills_plain_right": 47
+    },
+    "sgst": {
+     "bills": 54,
+     "values": 54,
+     "right": 36,
+     "plain_right": 47,
+     "sure": 37,
+     "sure_right": 35,
+     "sure_wrong": 2,
+     "asked": 17,
+     "bills_no_question": 37,
+     "bills_wrong": 2,
+     "bills_plain_right": 47
+    },
+    "igst": {
+     "bills": 54,
+     "values": 54,
+     "right": 53,
+     "plain_right": 32,
+     "sure": 39,
+     "sure_right": 39,
+     "sure_wrong": 0,
+     "asked": 15,
+     "bills_no_question": 39,
+     "bills_wrong": 0,
+     "bills_plain_right": 32
+    },
+    "grand_total": {
+     "bills": 54,
+     "values": 54,
+     "right": 38,
+     "plain_right": 38,
+     "sure": 38,
+     "sure_right": 37,
+     "sure_wrong": 1,
+     "asked": 16,
+     "bills_no_question": 38,
+     "bills_wrong": 1,
+     "bills_plain_right": 38
+    }
+   }
+  },
   "gst": {
    "bills": 197,
    "values": 1773,
