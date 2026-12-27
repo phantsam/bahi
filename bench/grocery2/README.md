@@ -19,3 +19,15 @@ Every excluded picture is listed with its reason in `excluded.tsv`. A bill is ne
 **Pass marks**, unchanged: at least 85% of the values taken, at most 0.5% of the taken values wrong, at least 50% of the bills without a question.
 
 **What this test can show and what not.** The bills are new, but they come from the same shop and mostly from suppliers whose forms version 4 has learned from. So it shows whether the changes hold on new bills of a trade that Bahi has met, not how it does in a third trade. For that, the first score of version 3 on `bench/grocery` stays the only evidence.
+
+## What the 99 photos were (written on 27 Dec, before any reading)
+
+60 bills count, 39 photos do not: 28 show a bill that was already in the first draw, 8 show another page or copy of a bill counted here, 3 are handwritten slips of firms without a GST number. 3 of the 60 are first pages without totals. 5 values are printed but cannot be read (a punch hole, a page lying over the number) and are not scored.
+
+The labels were written by eye from the photos. Three programs then looked for slips of mine: the check digit of every GST number, the sum of every bill, and whether each value also appears in the rough text of a small OCR. Every difference was decided by looking at the photo again; all of them were discounts and credits printed on the bill, or mistakes of the OCR, so no label changed.
+
+Decisions that the general rules leave open, taken before the reading:
+
+- Where a credit note or a wallet amount is taken off after the bill amount and both amounts are printed, both are right (2 bills).
+- A bill of supply without tax counts as a bill (1). Handwritten bills with a printed GST number count, too (3); where their tax boxes are empty, "not printed" is right.
+- One supplier prints only the 6% and 9% tax by name and the whole tax as one sum. There, half of the sum and the printed amount are both right (as in the first draw).
