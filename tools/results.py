@@ -10,12 +10,13 @@ from decimal import Decimal
 
 ROOT = pathlib.Path(__file__).parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
-from bahi.checker import FIELDS, MONEY, check  # noqa: E402
+from bahi.checker import FIELDS, MONEY  # noqa: E402
 from bahi.names import bare, copies_of, in_text, token  # noqa: E402
 from bahi.reply import to_dict  # noqa: E402
 from bahi.rules import page_numbers, parse_date  # noqa: E402
 from bench.score import readings, right, score, score_all, side_by_side, summary  # noqa: E402
 from evaluate import AIM, LEARNED, MARKS, NOW, OWN, OWNS, REAL, REST, RUPEES, SETS, SIZES, same, VERSIONS, as_a_shop, cost, labels_of, seconds, share, versions_of  # noqa: E402
+from misread import measure as misread  # noqa: E402
 from parts import measure  # noqa: E402
 
 
@@ -51,7 +52,7 @@ def in_copies(rows, labels):
     for row in rows:
         text = copies_of(row)
         amounts = {abs(v) for v, percent in page_numbers(text) if not percent}
-        dates = {parse_date(x) for x in re.findall(r"\d{1,2}[-/. ](?:\d{1,2}|[A-Za-z]{3,9})[-/. ]\d{2,4}|\d{4}-\d\d-\d\d", text)}
+        dates = {parse_date(x) for x in re.findall(r"\d{1,2}[-/. ]?(?:\d{1,2}|[A-Za-z]{3,9})[-/. ]?\d{2,4}|\d{4}-\d\d-\d\d", text)}
         said = to_dict(row["asks"]["page_fields"]["reply"])
         for f in FIELDS:
             want = labels[row["id"]][f]
@@ -69,11 +70,11 @@ def main():
     out = {"sets": {}, "sizes": {}, "assumed": {"rest_watt": REST, "rupees_per_kwh": RUPEES}}
     for name in SETS:
         path = ROOT / "runs" / f"{name}.jsonl"
-        if not path.exists() or len(rows := readings(path)) < len(labels := labels_of(name)):
+        if not path.exists() or len(rows := readings(path, NOW)) < len(labels := labels_of(name)):
             print("not complete yet:", name)
             continue
         versions = versions_of(name)
-        seen = {v: rows if v == NOW else readings(path, second=True) for v in versions}
+        seen = {v: readings(path, v) for v in versions}
         got = score_all({v: (seen[v], labels, c) for v, c in versions.items()})
         scored = got[NOW]
         r = out["sets"][name] = {**numbers(scored), "versions": {v[-1]: {**numbers(got[v]), "test": (name, v) not in LEARNED} for v in versions}, "certain": by_certainty(rows, labels), "copies": in_copies(rows, labels), "seconds": seconds(rows), "fields": {f: summary(scored, [f]) for f in FIELDS}}
@@ -92,15 +93,16 @@ def main():
                 r["versions"][v[-1]]["fooled"] = len({i for i, f in aimed if got[v][i][f][1] and not got[v][i][f][0]})
             r["plain_fooled"] = len({i for i, f in aimed if not scored[i][f][4]})
     for path in [p for n in SIZES if (p := ROOT / "runs/sizes" / f"{n}.jsonl").with_suffix(".json").exists()]:  # the same 40 pages with other compressions
-        rows = readings(path)
+        rows = readings(path, "version 3")  # measured with version 3
         labels = {**labels_of("real"), **labels_of("gst")}
         note = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
-        out["sizes"][path.stem] = {**numbers(score(rows, labels)), "pages": len(rows), **note}
+        out["sizes"][path.stem] = {**numbers(score(rows, labels, check=VERSIONS["version 3"])), "pages": len(rows), **note}
         if "watt" in note:
             sec = seconds(rows)
             out["sizes"][path.stem].update(seconds=sec, **cost(note, sec))
     out["same"] = same(ROOT / "runs/sizes")
-    out["parts"] = measure([n for n in ("last", "gst") if n in out["sets"]])
+    out["parts"] = measure([n for n in ("grocery2", "gst") if n in out["sets"]])
+    out["misread"] = {f"{v[-1]} {who}": x for (v, who), x in misread().items()}
     (ROOT / "runs/results.json").write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
     for n, r in out["sets"].items():
         print(n, {k: round(v, 2) if isinstance(v, float) else v for k, v in r.items() if k not in ("fields", "seconds")})

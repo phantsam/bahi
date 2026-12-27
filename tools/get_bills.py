@@ -1,6 +1,6 @@
 """Fetches the public bills from the place where they were published and lays them out as data/test and data/learn.
 
-python tools/get_bills.py        627 pages, no extra package needed
+python tools/get_bills.py        PAGES pages, no extra package needed
 
 Real bills:  huggingface.co/datasets/rajdeepsingh67/indian-pharmacy-invoices, CC BY 4.0
 New bills:   kaggle.com/datasets/dhruvasingh/medical-bills-dataset, MIT (130 of its pictures, listed in bench/new/pages.tsv and bench/last/pages.tsv)
@@ -33,7 +33,7 @@ def pages():
     ids = [x.split("\t")[0] for x in (ROOT / "bench/real/labels.tsv").read_text(encoding="utf-8").splitlines()[1:]]
     out = [(REAL + f"{i}.jpg", f"test/real/{i}.jpg") for i in ids]
     out += [(REAL + f"{r['id']}.jpg", f"learn/real/{r['id']}.jpg") for r in rows("runs/learn_real.jsonl")]
-    for part, where in (("new", NEW), ("last", NEW), ("grocery", GROCERY)):
+    for part, where in (("new", NEW), ("last", NEW), ("grocery", GROCERY), ("grocery2", GROCERY)):
         for i, file, sha in (x.split("\t") for x in (ROOT / f"bench/{part}/pages.tsv").read_text(encoding="utf-8").splitlines()[1:]):
             out.append((where + file, f"test/{part}/{i}.jpg"))
             PRINTS[f"test/{part}/{i}.jpg"] = sha

@@ -10,7 +10,7 @@ from dataclasses import dataclass, field, replace
 from decimal import ROUND_HALF_UP, Decimal
 from itertools import combinations
 
-from .rules import lines_of, near_misses, page_numbers, page_words
+from .rules import lines_of, near_misses, page_numbers, page_words, spelled, squash
 
 D = Decimal
 RATES = [D(r) for r in ("5", "12", "18", "28", "40")]  # 12 and 28 until September 2025, 40 since then
@@ -31,6 +31,7 @@ class Number:
     name: str  # printed words that belong to it
     part: int  # which half of the page
     money: bool = True  # printed with paise, or large; a bare 5 or 10 is a count
+    minus: bool = False
 
 
 def cells(line):
@@ -53,7 +54,7 @@ def numbers(texts):
                     before = re.split(r"\d[\d,.]*\s*$|" + re.escape(format(abs(v), "f")), c)[0][-40:]
                     above = next((r[j] for r in reversed(rows[max(0, i - 30):i]) if len(r) == len(row) and re.search(r"[A-Za-z]{2}", r[j])), "") if len(row) > 1 else ""
                     left = next((x for x in reversed(row[:j]) if re.search(r"[A-Za-z]{2}", x)), "")
-                    found.append(Number(abs(v), base + i, j, " ".join(x for x in (before, above, left[-40:]) if x).lower(), part, v.as_tuple().exponent < 0 or abs(v) >= 100))
+                    found.append(Number(abs(v), base + i, j, " ".join(x for x in (before, above, left[-40:]) if x).lower(), part, v.as_tuple().exponent < 0 or abs(v) >= 100, v < 0))
         base += len(rows) + 5
     return found
 
@@ -76,18 +77,26 @@ class Books:
     seen: bool = False  # a direct answer or the amount in words names the same total
     whole: bool = True  # set by the checker
     rough: bool = False  # the taxable value looks like a rounded one
-    loose: bool = False  # one more amount between sum and total, and no tax rate or printed taxable value either: that also happens by chance
+    loose: bool = False  # no tax rate fits, and the taxable value or the total needs one more amount: that also happens by chance
+    bent: bool = False  # half of the whole GST is no whole number of paise, and CGST is not printed
 
     def values(self):
         return dict(zip(MONEY, (self.taxable, self.half, self.half, self.igst, self.total)))
 
 
 class Bill:
-    def __init__(self, texts, answers=(), again=()):
-        """texts: the copied halves. again: copies of a closer look at some parts. answers: Patram's direct answers, as dictionaries of amounts."""
+    def __init__(self, texts, answers=(), again=(), seen=(), small=""):
+        """texts: the copied halves. again: copies of a closer look at some parts. answers: Patram's direct answers, as dictionaries of amounts.
+        seen: amounts that the second reader saw. What Patram names in an answer and the second reader sees too is printed, also when the copy
+        of a long page broke off before it. small: all its text, for the amount in words."""
+        self.spelled, self.known = squash("\n".join([*texts, small])), {}
         self.words = page_words("\n".join(texts))
         self.answers, self.first = answers, len(texts)
-        self.index(numbers([*texts, *again]))
+        nums = numbers([*texts, *again])
+        printed, row = {n.value for n in nums}, max((n.row for n in nums), default=0) + 50
+        for part, a in enumerate(answers, len(texts) + len(again)):
+            nums += [Number(a[k], row, col, k.replace("_", " "), part) for col, k in enumerate(MONEY) if a.get(k) and a[k] in seen and a[k] not in printed]
+        self.index(nums)
 
     def index(self, nums):
         self.nums, self.at = nums, {}
@@ -96,11 +105,20 @@ class Bill:
         self.sorted = sorted(self.at)
         self.money = [v for v in self.sorted if any(n.money for n in self.at[v])]
         less = [v for v in self.money if self.named(v, "less")]
+        minus = list({(n.value, n.row): n.value for n in self.nums if n.minus and n.value >= 1 and n.part < self.first}.values())
+        self.minus = sum(minus) if len(minus) > 1 else None  # several deductions below the goods
         self.net = {}  # amount before discount, less a printed discount, for bills that do not print the result
         for a in self.money:
             for d in less:
-                if d < a * D("0.6") and self.close(a, d) and a - d not in self.at:
+                if d < a * D("0.6") and self.close(a, d) and not self.near(a - d, D("0.05")):
                     self.net[a - d] = (a, d)
+
+    def says(self, n):
+        """The bill names this amount in words."""
+        n = int(n)
+        if n not in self.known:
+            self.known[n] = n in self.words or spelled(n, self.spelled)
+        return self.known[n]
 
     def times(self, v):
         """How often a number is printed. A closer look shows the same print again, so it is counted by itself."""
@@ -146,6 +164,10 @@ class Bill:
                 out.append((g, d, "rounded"))
             elif g == g.to_integral_value() and any(abs(abs(d) - a) <= CENT for a in self.at):
                 out.append((g, d, "rounded"))
+        if self.minus and self.minus < exact:
+            for g in self.near(exact - self.minus, D("0.52")):
+                if g == g.to_integral_value() or abs(g - exact + self.minus) <= D("0.02"):
+                    out.append((g, g - exact + self.minus, f"less {self.minus}"))
         for a in self.sorted:  # one more printed amount between the sum and the total: freight, credit note, TCS, discount
             if a >= 1 and a < exact and any(re.search(r"c\.?n\b|cr\w* ?note|credit|tcs|freight|other|less|adjust|packing|courier|cartage|cess|disc", n.name) for n in self.at[a]):
                 for s in (a, -a):
@@ -170,6 +192,13 @@ class Bill:
                     pool = sorted({(s[1], s[4]): s for s in by_rate[r]}.values(), key=lambda s: -s[1])[:8]
                     combos = [c + [s] for c in combos for s in pool if not c or c[0][4] == s[4]]
                 many += [(c, sum(s[1] for s in c), sum(s[3] for s in c)) for c in combos]
+        for t in [v for v in self.money if self.named(v, "taxable_value")]:  # two rates, but only one of them with its own taxable value: the rest is the other one
+            for s in slabs:
+                if s[0] in RATES and s[4] == "half" and s[1] < t:
+                    for r in RATES:
+                        for c in self.near((t - s[1]) * r / 200, D("0.02")) if r != s[0] else ():
+                            if self.named(c, "cgst") or self.named(c, "sgst"):
+                                many.append(([s, (r, t - s[1], c, 2 * c, "half")], t, s[3] + 2 * c))
         for used, t, full in single + many:
             for g, d, how in self.totals(t + full):
                 self.add(found, used, t, full, g, d, how)
@@ -187,8 +216,8 @@ class Bill:
             r = found.get((*b.key[:3], g))
             if r:
                 r.points = max(r.points, b.points + (2 if r.points >= b.points - 4 else -2))
-            elif g in self.words or any(a.get("grand_total") == g for a in self.answers):
-                found[(*b.key[:3], g)] = replace(b, total=g, points=b.points + 0.5, why=b.why[:-1] + [b.why[-1].replace(" is the printed total", f", rounded to {g}")])
+            elif self.says(g) or any(a.get("grand_total") == g for a in self.answers):
+                found[(*b.key[:3], g)] = replace(b, total=g, points=b.points + (2 if self.says(g) else 0.5), why=b.why[:-1] + [b.why[-1].replace(" is the printed total", f", rounded to {g}")])
         every = list(found.values())
         for a in every:  # a part of the bill also adds up in itself; the whole bill contains it
             part = set(a.slabs)
@@ -198,6 +227,11 @@ class Bill:
 
     def add(self, found, used, t, full, g, d, how, igst=None):
         half = (full / 2).quantize(CENT, ROUND_HALF_UP)
+        if not igst and half not in self.at:  # a sum of rounded parts can be a paisa off: what is printed counts
+            near = [c for c in self.near(half, CENT * max(1, len(used))) if self.named(c, "cgst") or self.named(c, "sgst") or any(a.get("cgst") == c for a in self.answers)]
+            if near:
+                half = min(near, key=lambda c: abs(c - half))
+                full = 2 * half
         if t in self.net and t not in self.at and (self.net[t][0] == g or self.net[t][1] in (full, half)):
             return  # total less tax, plus tax, is the total: that proves nothing
         if igst is None:
@@ -205,13 +239,17 @@ class Bill:
             igst = any(self.named(v, "igst") and not self.named(v, "cgst") for v in printed) and not (half in self.at and (self.named(half, "cgst") or self.named(half, "sgst")))
         b = Books(t, D(0) if igst else half, full if igst else D(0), g, [(s[0], s[1], s[3]) for s in used])
         say, p = b.why.append, 0.0
-        b.loose = how.startswith(("plus", "less")) and (not used or t in self.net and t not in self.at)
+        b.bent = not igst and half not in self.at and full * 100 % 2 == 1
+        tax, shown = full if igst else half, half in self.at or full in self.at
+        fits = shown and D("4.9") <= 100 * full / t <= D("40.1") and any(self.named(tax, k) for k in ("cgst", "sgst", "igst"))
+        agreed = any(a.get("taxable_value") == t or a.get("cgst") == tax for a in self.answers)
+        b.loose = t in self.net and t not in self.at and not used and not fits or how.startswith(("plus", "less")) and (not used or t in self.net and t not in self.at) \
+            or len(used) > 1 and t not in self.at and not shown and not agreed
         if used:
             p += 3 if all(s[0] in RATES for s in used) else 1
             if any(s[1] == s[1].to_integral_value() and abs(s[1] * s[0] / 100 - s[3]) > CENT for s in used):
                 p, b.rough = p - 2, True  # a rounded taxable value: the exact one stands somewhere else
             say("tax fits " + " and ".join(f"{s[0]}% of {s[1]}" for s in used))
-        tax = full if igst else half
         if tax in self.at:
             p += 1
             if self.named(tax, "igst" if igst else "cgst") or self.named(tax, "igst" if igst else "sgst"):
@@ -240,13 +278,13 @@ class Bill:
         else:
             p += 0.5
         say(f"{t} + {full} = {t + full}" + (f", {how}," if how.startswith(("plus", "less")) else "") + (f", rounded to {g}" if g != t + full else " is the printed total"))
-        if g.to_integral_value(ROUND_HALF_UP) in self.words or int(g) in self.words:
+        if self.says(g.to_integral_value(ROUND_HALF_UP)) or self.says(g):
             p += 3
             say("the total agrees with the amount in words")
         for a in self.answers:
             p += 1.0 * (a.get("grand_total") == g) + 0.5 * (a.get("taxable_value") == t) + 0.5 * (a.get("igst" if igst else "cgst") == tax)
         b.points = p
-        b.seen = any(a.get("grand_total") is not None and abs(a["grand_total"] - g) <= 1 for a in self.answers) or int(g) in self.words
+        b.seen = any(a.get("grand_total") is not None and abs(a["grand_total"] - g) <= 1 for a in self.answers) or self.says(g)
         if b.key not in found or found[b.key].points < p:
             found[b.key] = b
 
@@ -258,8 +296,8 @@ class Bill:
                 if m in self.at or m <= 0:
                     continue
                 b = Bill.__new__(Bill)
-                b.words, b.answers, b.first = self.words, self.answers, self.first
-                b.index([Number(m, x.row, x.col, x.name, x.part, x.money) if x.value == n else x for x in self.nums])
+                b.words, b.answers, b.first, b.spelled, b.known = self.words, self.answers, self.first, self.spelled, self.known
+                b.index([Number(m, x.row, x.col, x.name, x.part, x.money, x.minus) if x.value == n else x for x in self.nums])
                 for s in b.solutions()[:1]:
                     if m in s.key or any(m in (x[1], x[2]) for x in s.slabs):
                         out.append((s.points, n, m, s))

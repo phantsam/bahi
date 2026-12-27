@@ -12,7 +12,9 @@ ALIKE = ["0ODQ", "1I", "2Z", "5S", "6G", "8B", "MNHW", "EF", "PFR", "UVY", "CG",
 GST_WORD = r"g\s*\.?\s*s\s*\.?\s*t\s*\.?\s*(?:t?in|no|number|#)?"
 NUMBER_WORD = r"(?:inv(?:oice)?|bill|memo|doc(?:ument)?|receipt)\s*\.?\s*(?:no|num(?:ber)?|#)"
 DATE_WORD = r"(?:inv(?:oice)?|bill)?\s*\.?\s*(?<!due )(?<!exp )(?:date|dt)"
-DAY = r"(\d{1,2}[-/. ](?:\d{1,2}|[A-Za-z]{3,9})[-/. ]\d{2,4}|\d{4}-\d\d-\d\d)"
+DAY = r"(\d{1,2}[-/. ]\d{1,2}[-/. ]\d{2,4}|\d{1,2}[-/. ]?[A-Za-z]{3,9}[-/. ]?\d{2,4}|\d{4}-\d\d-\d\d)"
+OTHER_DAY = re.compile(r"(?i)(?:\bprint(?:ed)?|\bdue|\bexp(?:iry)?|\border|\bp\.?o|\bchallan|\back\w*|\be-?way\w*|\bdeliver\w*|\bvalid\w*|\bupto|\btill)\W*(?:bill|no)?\W*(?:[o0]n|date|dt|dated)?\W*$")  # days of something else
+CERTAIN = 0.75  # Patram's own certainty that a bill number or date needs, at its least certain character, in the best of its readings
 AFTER_DATE_WORD, AFTER_NUMBER_WORD = (re.compile(r"(?i)(?<![A-Za-z])" + word + r"\s*\.?\s*[:|\-.\s]{0,4}\s*" + what)
                                       for word, what in ((DATE_WORD, DAY), (NUMBER_WORD, r"([0-9A-Z][0-9A-Z/\-]*(?: ?[/\-] ?[0-9A-Z]+)*)")))
 
@@ -57,7 +59,7 @@ def after_word(text):
     for m in re.finditer(r"(?i)" + GST_WORD + r"[^0-9A-Za-z\n]{0,6}((?:[0-9A-Z] ?){13,24})", flat):
         s = bare(m.group(1))
         if all(DIGIT.get(c, c).isdigit() for c in s[:2]) and "PAN" not in s[2:6]:  # it starts with a state code
-            out.append(s if len(s) <= 16 and repaired(s[:15]) is None else s[:15])
+            out.append(s[:16] if repaired(s[:15]) is None else s[:15])
     return out
 
 
@@ -144,6 +146,8 @@ def gst_numbers(row, answers, own=None, known=()):
     for g in valid:  # the closer look saw this number, but for one character
         if (g, "closer") not in how and any(gap(s, g) == 1 for s in after_word(closer)):
             vote(g, "nearly", 1)
+        elif (g, "small") in how and not any((g, x) in how for x in (*answers, "copy", "closer")) and any(gap(bare(a.get(r)), g) == 1 for a in answers.values() for r in role):
+            vote(g, "almost", 1)  # a sound number from the second reader; Patram wrote one character too many, too few or wrong, and its number is not sound
     for a in answers.values():  # a faulty reading of the same number still tells whose it is
         for r in role:
             s = bare(a.get(r))
@@ -159,8 +163,8 @@ def gst_numbers(row, answers, own=None, known=()):
     found = {}
 
     def say(g):
-        n = [s for x, s in how if x == g and s != "nearly"]
-        return ["the check digit is right", f"read the same way {len(n)} times" if len(n) > 1 else "read only once"] + (["the second reader sees the same"] if "small" in n else []) + (["a closer look says the same"] if "closer" in n else ["a closer look differs in one character"] if (g, "nearly") in how else [])
+        n = [s for x, s in how if x == g and s not in ("nearly", "almost")]
+        return ["the check digit is right", f"read the same way {len(n)} times" if len(n) > 1 else "read only once"] + (["the second reader sees the same"] if "small" in n else []) + (["a closer look says the same"] if "closer" in n else ["a closer look differs in one character"] if (g, "nearly") in how else []) + (["Patram's reading differs in one character and has no right check digit"] if (g, "almost") in how else [])
 
     sup = max((g for g in valid if g != own), key=lambda g: (role["supplier_gstin"][g] - role["buyer_gstin"][g], votes[g], -order.index(g) if g in order else -99), default=None)
     if sup and role["buyer_gstin"][sup] > role["supplier_gstin"][sup]:  # the only number on the page belongs to the buyer
@@ -180,7 +184,8 @@ def gst_numbers(row, answers, own=None, known=()):
             s = Counter(repaired(b) or b for b in broken).most_common(1)
             v = s[0][0] if s else None
             found["supplier_gstin"] = (v, 0, [gstin_problem(v) if v else "no GST number of the supplier was found"], one_off(v)[:4] if v else [])
-    turned = sup and own is None and any(sup in bare(x[0]) and x[2][0] > 500 for r in (row.get("small") or {}).get("top", []) for x in r)
+    turned = sup and own is None and any(sup in bare(x[0]) and x[2][0] > 500 for r in (row.get("small") or {}).get("top", []) for x in r) \
+        and not any(under(stands(row, sup), stands(row, g)) for g in valid if g != sup)
     if turned:
         found["supplier_gstin"] = (sup, 0.5, say(sup) + ["it stands on the right, where most bills print the buyer"], [g for g in valid if g != sup])
     rest = [g for g in valid if g not in (sup, own)]
@@ -200,6 +205,20 @@ def gst_numbers(row, answers, own=None, known=()):
         v, _, why, choices = found["buyer_gstin"]
         found["buyer_gstin"] = (v, 0.5, why + ["the two GST numbers of this bill may be the other way round"], [sup, *choices])
     return found
+
+
+def stands(row, g):
+    """Box of a GST number in the upper half, as the second reader saw it, or None."""
+    for r in (row.get("small") or {}).get("top", []):
+        for x in (x for x in r if len(x) == 3):
+            s = bare(x[0])
+            if g in s or len(s) >= 14 and min(gap(s[i:i + 15], g) for i in range(max(1, len(s) - 14))) <= 2:
+                return x[2]
+
+
+def under(a, b):
+    """b stands two to twelve lines below a: from whom above, to whom below. Side by side, the supplier is on the left."""
+    return b is not None and 2 * (a[3] - a[1]) < b[1] - a[1] < 12 * (a[3] - a[1])
 
 
 def gap(a, b):
@@ -243,6 +262,20 @@ def no_bill_number(v, text):
     return bool(body) and re.search(r"(?i)" + kinds + body, text) is not None
 
 
+def other_day(v, text):
+    """Wherever this day stands on the page, the words before it say that it is not the day of the bill: printed on, due date."""
+    body = r"[\s/.\-]*".join(map(re.escape, re.findall(r"[0-9A-Z]+", re.sub(r"<[^<>]*>", "", v.upper()))))
+    found = [text[max(0, m.start() - 30):m.start()] for m in re.finditer(body, text.upper())] if body else []
+    return bool(found) and all(OTHER_DAY.search(x) for x in found)
+
+
+def certainty(v, row):
+    """How certain Patram was of v at its least certain character, in the best of its readings. 1 when that was not written down."""
+    body = r"[\s/.\-]*".join(map(re.escape, re.findall(r"[0-9A-Z]+", v.upper())))
+    asked = [a for a in [*row["asks"].values(), *(x for x in row.get("closer") or ())] if "unsure" in a] if body else []
+    return max((min((p for s, e, p in a["unsure"] if s < m.end() and e > m.start()), default=1.0) for a in asked for m in re.finditer(body, a["reply"].upper())), default=1.0)
+
+
 def longer(v, row, answers):
     """Other readings of a bill number that hold v and more: one of the two is cut short, by a line break, a stamp or the edge."""
     copies, small, k, out = copies_of(row), small_text(row), bare(v), []
@@ -276,7 +309,7 @@ def agreed(row, answers, field):
 
     def vote(v, weight, source):
         k = form(v) if v else None
-        if k and (day or re.search(r"\d", k) and not no_bill_number(str(v), copies + "\n" + small)):
+        if k and (not other_day(str(v), copies + "\n" + small) if day else re.search(r"\d", k) and not (re.fullmatch(DAY, str(v).strip()) and parse_date(v)) and not no_bill_number(str(v), copies + "\n" + small)):
             votes[k] += weight
             who.setdefault(k, []).append(source)
             if k not in first or len(number(v) or "") > len(first[k]):
@@ -308,8 +341,8 @@ def agreed(row, answers, field):
     k = max(best, key=lambda k: best[k][0])
     n, v, why = best[k]
     twins = [] if day else [x for x in like(small, v) if x not in copies]
-    if twins and token(v, small) == 0:  # 1 or I, 0 or O: the two readers differ in a character that looks the same
-        n -= 2
+    if twins:  # 1 or I, 0 or O: the two readers differ in a character that looks the same
+        n = min(n, 2)
         why.append("the second reader sees a similar character instead")
     others = sorted((b for q, b in best.items() if q != k), key=lambda b: -b[0])
     n -= 0.5 * others[0][0] if others else 0
@@ -317,7 +350,19 @@ def agreed(row, answers, field):
     if more:
         n = min(n, 2)
         why.append(f"another reading is longer: {more[0]}")
+    letters = [x for x in row.get("closer") or () if x["kind"] == "letters" and bare(x["value"]) == bare(v)] if not day else []
+    for one, other, p in (a for x in letters for a in x["alike"] if a[2] > 0.05):  # both readers write the digit, but the second one nearly wrote the letter
+        n = min(n, 2)
+        why.append(f"the second reader hesitates between {one} and {other}")
+    seen = {parse_date(x) for x in re.findall(DAY, small)} - {None} if day else set()
+    other = [d for d in seen if k not in seen and sum(a != b for a, b in zip(d, k)) == 1]
+    if other:
+        n = min(n, 2)
+        why.append(f"the second reader sees {other[0]} instead of {k}")
+    if (p := certainty(v, row)) < CERTAIN:
+        n = min(n, 2)
+        why.append(f"Patram itself is only {100 * p:.0f}% certain of one character")
     if not day and not same_seen(v, small):  # a bill number has no arithmetic and no check digit: two different readers must see the same
         n = min(n, 2)
         why.append("the second reader does not see the same characters")
-    return (k if day else v), n, why, more[:2] + [parse_date(b[1]) if day else b[1] for b in others[:3]] + twins[:2]
+    return (k if day else v), n, why, other + more[:2] + [parse_date(b[1]) if day else b[1] for b in others[:3]] + twins[:2]

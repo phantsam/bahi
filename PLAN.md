@@ -113,3 +113,46 @@ Version 3 took 89.5% of the values of the 70 last bills (C), 4 of 562 were wrong
 ## Grocery bills
 
 All real bills so far came from one pharmacy. On 27 Dec 2026 version 3, unchanged, got the bills of a grocery shop: rules, labels and readings were committed in this order before the score (`bench/grocery/README.md`), with the same pass marks. It took 74.0% of the values of the 54 bills, 11 of 356 were wrong (3.09%), and 39% of the bills needed no question. All three marks are missed. The causes stand in `runs/grocery/README.md`. Nothing was changed after it.
+
+---
+
+# Version 4
+
+Written on 27 Dec 2026, after version 3 had been scored on the 54 grocery bills, and before any picture of the next test was looked at. The commit with the tag `frozen-4` holds version 4. The texts above are unchanged.
+
+## Why there is a version 4
+
+Version 3 was made with the bills of one pharmacy. On the bills of a grocery shop it missed all three marks: 74.0% taken, 11 of 356 wrong, 39% of the bills without a question. Every wrong value and every question was compared with the picture (`runs/grocery/README.md`). The causes:
+
+| Cause | Wrong values | What version 4 does |
+|---|---|---|
+| Two touching letters read as one (JJ as J), by both readers | 2 | Patram writes down how certain it is of every piece. If even its best reading of a bill number or date is less than 75% certain at one character, the person is asked |
+| The letter I read as the digit 1 | 2 | The small OCR gives a probability for each character. If it leans to the letter with more than 5% where a 1 or 0 was read, or read the letter once, the person is asked |
+| Sums that fit by chance, without a tax rate, on a pale print | 3 | A taxable value that is not printed itself needs a tax rate that fits, or a printed tax between 5% and 40% of it |
+| CGST and SGST computed from the rates, one paisa beside the printed ones | 2 | The printed amount counts |
+| A total with paise (2709.01) that is paid as 2709 | 1 | Of 274 real bills with a total, 272 are paid in whole rupees. A total with paise is taken as rounded if the words say so, else asked |
+| The day of printing taken as the day of the bill | 1 | A day that stands only behind words like "printed on" or "due" is not the day of the bill |
+
+| Needless questions | Values | What version 4 does |
+|---|---|---|
+| First pages without a total | 45 | If a reader sees "continued" and none sees a line with a total, the page says so itself, and the note asks for the next page. In the register the page with the total counts |
+| The supplier's GST number stands on the right | 24 | If the buyer's number stands two or more lines below it, the upper one is the supplier's. Side by side, as on the bills where Patram had swapped them, it still asks |
+| Patram's copy of a long bill broke off before the sums | 25 | An amount that Patram names in a direct answer and the second reader sees too counts as printed. The closer look at the sums also works in the upper half |
+| Dates like 29.Oct2025 | 6 | The date rule knows them |
+| Two rates with one taxable value printed, or several deductions | 10 | Both are tried |
+
+Three smaller ones: marks that Patram puts around print that is hard to read are taken off, a sound GST number from the second reader counts more when Patram's own reading differs in one character and is not sound, and the amount in words is also found in the small OCR's glued text.
+
+Three more came from the pharmacy bills and from a stress test (`tools/misread.py`), which changes one digit of one amount in the saved readings of every real bill:
+
+- If the second reader sees one other digit in a printed amount, the person is asked. Version 3 did this only for the last paise. A taxable value may now differ by up to 50 rupees, a tax by 1, a total by 1,000.
+- A printed amount counts before a computed one that lies a few paise beside it.
+- If the second reader sees another day than Patram, the date is asked.
+
+These rules cost questions: on the pharmacy bills version 4 takes slightly fewer values than version 3.
+
+## What counts as a test now
+
+- All four sets of real bills so far (A, B, C, groceries) are learning bills for version 4. Its scores there are marked as no test. Benchmark, scripts and attacks are a repeat, as for version 3.
+- The clean test are the other 99 photos of the grocery collection (`bench/grocery2`). Its rules were committed before the pictures were downloaded. They stayed unopened until this commit. Version 3 is scored beside version 4. The same pass marks.
+- It is a test on new bills of a known trade, not on a new trade. How Bahi does in a trade it has never met is still told by version 3's first score on the groceries.

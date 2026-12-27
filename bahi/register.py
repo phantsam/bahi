@@ -145,10 +145,11 @@ class Register:
             self._save()
 
     def copies(self):
-        """{id: id of the first one} for bills that are in the register a second time. They are shown, but never counted."""
+        """{id: id of the first one} for bills that are in the register a second time. They are shown, but never counted.
+        Of two pages of one bill, the one with the total is the bill, whichever came first."""
         with self.lock:
             first, out = {}, {}
-            for b in self.bills:
+            for b in sorted(self.bills, key=lambda b: _value(b, "grand_total") is None):
                 key = _value(b, "supplier_gstin"), plain(_value(b, "invoice_no")), _value(b, "invoice_date")
                 if all(key):
                     if key in first:

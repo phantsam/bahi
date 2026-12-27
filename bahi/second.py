@@ -44,6 +44,15 @@ class Small:
         found, _ = self.ocr(np.asarray(img.convert("RGB"))[:, :, ::-1], use_det=False, use_cls=False)
         return sum(len(text) * score for text, score in ((x[-2], float(x[-1])) for x in found or []) if score > 0.8)
 
+    def letters(self, img):
+        """One line, character by character: [(character, {character: probability})]. It shows where the reader hesitates."""
+        r = self.ocr.text_rec
+        a = np.asarray(img.convert("RGB"))[:, :, ::-1]
+        shape = r.resize_norm_img(a, max(r.rec_image_shape[2] / r.rec_image_shape[1], a.shape[1] / a.shape[0]))
+        p, names = r.session(shape[None].astype(np.float32))[0][0], r.postprocess_op.character
+        k = p.argmax(1)
+        return [(names[k[i]], {names[j]: float(p[i][j]) for j in np.argsort(-p[i])[:8] if j}) for i in range(len(k)) if k[i] and (i == 0 or k[i] != k[i - 1])]
+
 
 def bare(s):
     """Letters and digits only, without tags, spaces and column marks."""

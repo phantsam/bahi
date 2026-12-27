@@ -51,6 +51,14 @@ def test_same_bill_twice(tmp_path):
     assert [row[-4] for row in r.table()[1]] == ["ready", "same bill as b0001, not counted", "ready"]
 
 
+def test_of_two_pages_the_one_with_the_total_counts(tmp_path):
+    r, first = Register(tmp_path), bill()
+    for k in ("taxable_value", "cgst", "sgst", "igst", "grand_total"):
+        first["fields"][k] = {**first["fields"][k], "value": None, "sure": True}
+    r.add(first), r.add(bill())
+    assert r.copies() == {"b0001": "b0002"} and r.totals()["ready"] == 1 and r.counted()[0]["id"] == "b0002"
+
+
 def test_unchecked_bills_are_not_counted(tmp_path):
     r = Register(tmp_path)
     b = bill()

@@ -10,7 +10,7 @@ from decimal import Decimal
 from .books import MONEY, RARE, Bill
 from .names import agreed, bare, gap, gst_numbers, small_text
 from .reply import to_dict
-from .rules import STATE_CODES, clean_id, parse_money
+from .rules import STATE_CODES, clean_id, lines_of, parse_money
 
 FIELDS = ("supplier_gstin", "buyer_gstin", "invoice_no", "invoice_date", *MONEY)
 # How many points a value needs. Set on the learning bills only (tools/learn.py), before any locked bill was read.
@@ -23,7 +23,8 @@ def money(v):
 
 
 def answers_of(row):
-    return {k[:-7]: to_dict(v["reply"]) for k, v in row["asks"].items() if k.endswith("_fields")}
+    untag = lambda v: re.sub(r"</?[a-z_]+>", "", v) if isinstance(v, str) else v  # Patram marks print that is hard to read
+    return {k[:-7]: {f: untag(v) for f, v in to_dict(a["reply"]).items()} for k, a in row["asks"].items() if k.endswith("_fields")}
 
 
 def texts_of(row):
@@ -63,12 +64,27 @@ def spot(row, value, field):
     return best and best[1]
 
 
+def amounts_in(text):
+    return {Decimal(x) for x in re.findall(r"(?<![\d.])\d+\.\d\d(?!\d)", text.replace(",", ""))}
+
+
+GOES_ON = re.compile(r"(?i)(?<![a-z])(?:contin\w*|cont'?d\b)(?!\W*(?:page\W*)?(\d+)\s*of\s*\1\b)|carried (?:over|forward)")
+SUMS = re.compile(r"(?i)(?:total|payable|rupees|round(?:ed)?\s*off|net\s*am\w*|amount in words)[^\n]*\d|\b(?:rupees|hundred|thousand)\b[^\n]*\bonly\b")
+
+
+def more_pages(row):
+    """The bill goes on behind this page and its sums are not here: a reader sees "continued", and none sees a line with a total."""
+    copies = [row["asks"][k]["reply"] for k in ("top_copy", "low_copy") if k in row["asks"]]
+    small = small_text(row)
+    return any(GOES_ON.search(t) for t in (*copies, small)) and not any(SUMS.search(x) for t in copies for x in lines_of(t)) and not SUMS.search(small)
+
+
 def doubts(row, best, bill):
     """Printed amounts of the winning set in which the second reader saw one other digit: {what Patram wrote: what the second reader saw}.
-    Only where the arithmetic cannot tell the two apart (651.12 or 651.14 at 18%). Then a person decides."""
+    The arithmetic has some play (651.12 or 651.14 at 18%; a sum rounded to a rupee), so then a person decides."""
     seen = set(re.findall(r"(?<!\d)\d+\.\d\d(?!\d)", small_text(row).replace(",", "")))
     out = {}
-    room = {best.half: "0.06", best.igst: "0.06", best.taxable: "0.5"} | {s[1]: "0.5" for s in best.slabs} | {s[2]: "0.06" for s in best.slabs}
+    room = {best.half: "1", best.igst: "1", best.taxable: "50", best.total: "1000"} | {s[1]: "50" for s in best.slabs} | {s[2]: "1" for s in best.slabs}
     for v, far in room.items():
         text = f"{v:.2f}"
         if (v in bill.at or v in bill.net) and text not in seen:
@@ -93,12 +109,18 @@ def check(row, own=None, known=()):
         v, points, why, choices = agreed(row, answers, f)
         put(f, v, points >= NEED[f], why, choices)
     direct = [{k: parse_money(a.get(k)) for k in MONEY} for a in answers.values()]
-    bill = Bill(texts, direct, [x["reply"] for x in row.get("closer") or () if x["kind"] == "sums"])
+    bill = Bill(texts, direct, [x["reply"] for x in row.get("closer") or () if x["kind"] == "sums"], amounts_in(small_text(row)), small_text(row))
+    if more_pages(row):
+        for k in MONEY:
+            put(k, None, True, ["this page ends with \"continued\" and carries no total"])
+        out["points"] = 0
+        out["notes"] = renote(out, own)
+        return out
     ways = bill.solutions()
     paid = {a["grand_total"] for n, a in zip(answers, direct) if n != "top" and a["grand_total"] is not None}
     page = next((a["grand_total"] for n, a in zip(answers, direct) if n == "page"), None)
     for w in ways:  # the total must be named for the whole page: the upper half alone may name the sum of one line
-        w.whole = any(abs(x - w.total) <= 1 for x in paid) or int(w.total) in bill.words
+        w.whole = any(abs(x - w.total) <= 1 for x in paid) or bill.says(w.total)
         w.points -= 0 if w.whole else 3
         if page in bill.at and page > w.total + 1:  # the whole page names a larger printed total: w may be one line, or the larger one an old balance
             w.whole = False
@@ -107,11 +129,13 @@ def check(row, own=None, known=()):
     if best and best.points >= NEED["books"] / 2:
         rates_known = all(s[0] not in RARE for s in best.slabs)
         odd = doubts(row, best, bill)
+        paise = best.total != best.total.to_integral_value()  # nearly every bill is paid in whole rupees
         for k, v in best.values().items():
             other = [w for w in ways[1:] if w.values()[k] != v]
             margin = best.points - other[0].points if other else 99
-            put(k, money(v), best.points >= NEED["books"] and margin >= NEED["margin"] and rates_known and best.whole and not best.loose and not (best.rough and k == "taxable_value") and not (odd and k not in ("igst", "grand_total") or money(v) in odd),
-                best.why + ([f"for the whole page Patram names another total: {page}"] if not best.whole and page in bill.at and page > best.total + 1 else []) + [f"the second reader sees {b} instead of {a}" for a, b in odd.items()], [odd.get(money(v))] + ([money(page)] if k == "grand_total" and not best.whole and page in bill.at else []) + ([money(w.values()[k]) for w in other[:3]] if margin < 4 or odd or not best.whole else []))
+            put(k, money(v), best.points >= NEED["books"] and margin >= NEED["margin"] and rates_known and best.whole and not best.loose and not (best.rough and k == "taxable_value") and not (best.bent and k in ("cgst", "sgst")) and not (paise and k == "grand_total") and not (odd and k not in ("igst", "grand_total") or money(v) in odd),
+                best.why + ([f"for the whole page Patram names another total: {page}"] if not best.whole and page in bill.at and page > best.total + 1 else []) + [f"the second reader sees {b} instead of {a}" for a, b in odd.items()] + (["nearly all bills are paid in whole rupees; this total has paise"] if paise and k == "grand_total" else []),
+                [odd.get(money(v))] + ([money(best.total.to_integral_value())] if paise and k == "grand_total" else []) + ([money(page)] if k == "grand_total" and not best.whole and page in bill.at else []) + ([money(w.values()[k]) for w in other[:3]] if margin < 4 or odd or not best.whole else []))
         out["slabs"] = [{"rate": str(r), "taxable": money(t), "tax": money(x)} for r, t, x in best.slabs]
         out["points"] = best.points
     else:
@@ -138,6 +162,8 @@ def renote(bill, own=None):
         note("other_buyer", f"The bill carries another firm's GST number, {f['buyer_gstin']}. Your firm gets no tax credit for it. Ask the supplier for a corrected bill.", tax)
     elif tax and not f["buyer_gstin"] and (bill["fields"].get("buyer_gstin") or {}).get("sure"):
         note("no_buyer_gstin", "The bill does not carry your GST number. The supplier will report it as a sale to an unregistered buyer, and the tax credit is lost. Ask for a corrected bill.", tax)
+    if f["grand_total"] is None and (bill["fields"].get("grand_total") or {}).get("sure"):
+        note("more_pages", "This is not the last page of the bill: it ends with \"continued\" and carries no total. Add the page with the total as well, or this bill counts with zero rupees.")
     s = f["supplier_gstin"]
     if s and s[:2] in STATE_CODES and f["buyer_gstin"]:
         same = s[:2] == f["buyer_gstin"][:2]

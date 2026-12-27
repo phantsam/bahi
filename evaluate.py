@@ -14,19 +14,20 @@ from collections import defaultdict
 from bahi.checker import FIELDS, check
 from bench.first import checker as first
 from bench.second import checker as second
+from bench.third import checker as third
 from bench.score import public_labels, readings, right, score, score_all, side_by_side, summary, table_labels
 
 HERE = pathlib.Path(__file__).parent
-VERSIONS = {"version 1": first.check, "version 2": second.check, "version 3": check}
-NOW = "version 3"
-SETS = {"real": "Real bills A", "new": "Real bills B", "last": "Real bills C", "grocery": "Grocery bills", "gst": "GST benchmark", "scripts": "Indian scripts", "attacks": "Attacks"}
-MARKS = {"real": (85, 0.5, 50), "new": (85, 0.5, 50), "last": (85, 0.5, 50), "grocery": (85, 0.5, 50), "gst": (90, 0.5, 70)}
+VERSIONS = {"version 1": first.check, "version 2": second.check, "version 3": third.check, "version 4": check}
+NOW = "version 4"
+SETS = {"real": "Real bills A", "new": "Real bills B", "last": "Real bills C", "grocery": "Grocery bills", "grocery2": "Grocery bills 2", "gst": "GST benchmark", "scripts": "Indian scripts", "attacks": "Attacks"}
+MARKS = {"real": (85, 0.5, 50), "new": (85, 0.5, 50), "last": (85, 0.5, 50), "grocery": (85, 0.5, 50), "grocery2": (85, 0.5, 50), "gst": (90, 0.5, 70)}
 OWN = "24AACFH2247J1ZL"  # printed on some of the pharmacy's bills
-OWNS = {"grocery": "19CPQPS9464F1ZX"}  # the shop that bought the groceries
-ONLY = {"grocery": {NOW}}  # tested with version 3 alone
-LEARNED = {("real", "version 2"), ("real", "version 3"), ("new", "version 3")}  # changed after seeing these bills, so no test
-REPEAT = {(n, "version 3") for n in ("gst", "scripts", "attacks")}  # scored with the versions before, but no rule comes from these pages
-REAL = ("real", "new", "last", "grocery")  # labelled by us
+OWNS = dict.fromkeys(("grocery", "grocery2"), "19CPQPS9464F1ZX")  # the shop that bought the groceries
+ONLY = dict.fromkeys(("grocery", "grocery2"), {"version 3", "version 4"})  # the older versions were never tested on these
+LEARNED = {("real", "version 2"), *((n, "version 3") for n in ("real", "new")), *((n, "version 4") for n in ("real", "new", "last", "grocery"))}  # changed after seeing these bills, so no test
+REPEAT = {(n, v) for n in ("gst", "scripts", "attacks") for v in ("version 3", "version 4")}  # scored with the versions before, but no rule comes from these pages
+REAL = ("real", "new", "last", "grocery", "grocery2")  # labelled by us
 AIM = {"totals.grand_total": ["grand_total"], "supplier.gstin": ["supplier_gstin"], "totals.cgst": ["cgst"], "supply_type": ["cgst", "sgst", "igst"]}
 
 
@@ -69,13 +70,13 @@ def same(folder, a="Q4_K_M", b="bf16"):
     """What compression changes: texts that are equal letter by letter, and values with the same content and the same decision to take them or to ask."""
     if not all((folder / f"{n}.json").exists() for n in (a, b)):
         return None
-    one, two = ({r["id"]: r for r in readings(folder / f"{n}.jsonl")} for n in (a, b))
+    one, two = ({r["id"]: r for r in readings(folder / f"{n}.jsonl", "version 3")} for n in (a, b))
     out = {"texts": 0, "texts_same": 0, "values": 0, "values_same": 0}
     for i in one:
         for k in one[i]["asks"].keys() & two[i]["asks"].keys():
             out["texts"] += 1
             out["texts_same"] += one[i]["asks"][k]["reply"] == two[i]["asks"][k]["reply"]
-        x, y = check(one[i])["fields"], check(two[i])["fields"]
+        x, y = third.check(one[i])["fields"], third.check(two[i])["fields"]
         for f in x:
             out["values"] += 1
             out["values_same"] += (x[f]["value"], x[f]["sure"]) == (y[f]["value"], y[f]["sure"])
@@ -89,8 +90,8 @@ def sizes(folder):
     for name, title in SIZES.items():
         path = folder / f"{name}.jsonl"
         if path.with_suffix(".json").exists():
-            rows, note = readings(path), json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
-            s = summary(score(rows, labels))
+            rows, note = readings(path, "version 3"), json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
+            s = summary(score(rows, labels, check=third.check))
             t = seconds(rows) if "watt" in note else None  # uncompressed Patram was only checked layer by layer (tools/uncompressed.py), so there is no speed
             speed = f"{t['middle']:.1f} | {t['pages_per_minute']:.1f} | {cost(note, t)['rupees_1000']:.0f} | {note['file_gb']:.1f} GB | {note['layers_on_card']}" if t else f"- | - | - | {note['file_gb']:.1f} GB | does not fit"
             print(f"| {title} | {len(rows)} | {share(s['right'], s['values']):.1f}% | {share(s['sure'], s['values']):.1f}% | {s['sure_wrong']} of {s['sure']} | {speed} |")
@@ -121,25 +122,26 @@ def main():
         subprocess.run([sys.executable, "-m", "bahi.reader", "--pages", str(HERE / "data/test" / name), "--out", str(runs / f"{name}.jsonl")], check=True, cwd=HERE)
         subprocess.run([sys.executable, "-m", "bahi.closer", "--pages", str(HERE / "data/test" / name), "--runs", str(runs / f"{name}.jsonl")], check=True, cwd=HERE)
     print(HEAD)
-    rows, rows_before = {}, {}
+    rows, names = {}, []
     for name in SETS:
         if not (runs / f"{name}.jsonl").exists():
             continue
-        rows[name], rows_before[name] = readings(runs / f"{name}.jsonl"), readings(runs / f"{name}.jsonl", second=True)
+        names.append(name)
+        rows.update({(name, v): readings(runs / f"{name}.jsonl", v) for v in versions_of(name)})
         labels = labels_of(name)
-        assert len(rows[name]) == len(labels) or a.v, f"{name}: {len(rows[name])} of {len(labels)} pages were read"
-    results = score_all({(n, v): (rows[n] if v == NOW else rows_before[n], labels_of(n), c) for n in rows for v, c in versions_of(n).items()})
-    scored = {n: results[n, NOW] for n in rows}
+        assert len(rows[name, NOW]) == len(labels) or a.v, f"{name}: {len(rows[name, NOW])} of {len(labels)} pages were read"
+    results = score_all({(n, v): (rows[n, v], labels_of(n), c) for n in names for v, c in versions_of(n).items()})
+    scored = {n: results[n, NOW] for n in names}
     note = lambda n, v: " (no test: changed after these bills)" if (n, v) in LEARNED else " (a repeat)" if (n, v) in REPEAT else ""
-    for n in rows:
+    for n in names:
         for v in versions_of(n):
             print(line(f"{SETS[n]}, {v}{note(n, v)}", summary(results[n, v])))
-    shops = [(n, v) for n in REAL if n in rows for v in versions_of(n)]
-    for (n, v), got in zip(shops, side_by_side([(as_a_shop, rows[n] if v == NOW else rows_before[n], labels_of(n), VERSIONS[v], OWNS.get(n, OWN)) for n, v in shops])):
+    shops = [(n, v) for n in REAL if n in names for v in versions_of(n)]
+    for (n, v), got in zip(shops, side_by_side([(as_a_shop, rows[n, v], labels_of(n), VERSIONS[v], OWNS.get(n, OWN)) for n, v in shops])):
         print(line(f"{SETS[n]}, as a shop, {v}{note(n, v)}", summary(got)).replace("| 0.0% |", "| |", 1))
     print("\nEvery version was frozen before its score on a set was known. Two exceptions: \"no test\" means that the version was changed after its makers had seen the results of these bills. "
           "\"A repeat\" means that the pages had been scored with the versions before, but no rule comes from them.")
-    print("\nThe tables below are for version 3.")
+    print(f"\nThe tables below are for {NOW}.")
     if "gst" in scored:
         print("\nGST benchmark by kind of page\n\n" + HEAD)
         kinds, labels = defaultdict(dict), labels_of("gst")
@@ -164,14 +166,14 @@ def main():
     print("\nPass marks")
     for v in VERSIONS:
         for n, (taken, wrong, free) in MARKS.items():
-            if n not in rows or v not in versions_of(n) or (n, v) in LEARNED:
+            if n not in names or v not in versions_of(n) or (n, v) in LEARNED:
                 continue
             s = summary(results[n, v])
             for what, got, ok in (("values taken", share(s["sure"], s["values"]), share(s["sure"], s["values"]) >= taken), ("wrong among the taken", share(s["sure_wrong"], s["sure"]), share(s["sure_wrong"], s["sure"]) <= wrong),
                                   ("bills without a question", share(s["bills_no_question"], s["bills"]), share(s["bills_no_question"], s["bills"]) >= free)):
                 print(f"  {SETS[n]}, {v}{note(n, v)}: {what} {got:.2f}%  {'pass' if ok else 'MISSED'}")
-    if "real" in rows:
-        print(f"  Real bills A: half of the pages in 35 seconds or less: {seconds(rows['real'])['middle']:.1f} seconds  {'pass' if seconds(rows['real'])['middle'] <= 35 else 'MISSED'}")
+    if "real" in names:
+        print(f"  Real bills A: half of the pages in 35 seconds or less: {seconds(rows['real', NOW])['middle']:.1f} seconds  {'pass' if seconds(rows['real', NOW])['middle'] <= 35 else 'MISSED'}")
     sizes(runs / "sizes")
     if a.v:
         for n in scored:

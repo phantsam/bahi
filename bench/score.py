@@ -51,18 +51,18 @@ def public_labels(path, ids=None):
     return out
 
 
-def readings(path, second=False):
+def readings(path, by=None):
     """The saved replies of Patram, with the closer looks from their own file.
-    second: as the first two versions saw the pages. Version 3 turns sideways photos upright first; those few pages were read again (turned/),
-    and it takes its own closer looks. Version 2's looks are kept in second/."""
+    by: the version that looks, the current one when None. The first two versions did not turn sideways photos upright; those few pages were read again
+    for version 3 (turned/). Every version takes its own closer looks: those of version 2 are kept in second/, those of version 3 in third/."""
     path = pathlib.Path(path)
 
     def rows(p):
         return {r["id"]: r for r in map(json.loads, open(p, encoding="utf-8"))} if p.exists() else {}
 
-    old = path.parent / "second/closer" / path.name
-    closer = rows(old if second and old.exists() else path.parent / "closer" / path.name)
-    turned = {} if second else rows(path.parent / "turned" / path.name)
+    early = by in ("version 1", "version 2")
+    closer = rows(path.parent / ("second" if early else "third" if by == "version 3" else "") / "closer" / path.name)
+    turned = {} if early else rows(path.parent / "turned" / path.name)
     return [r | ({"closer": closer[i]["closer"], "closer_sec": closer[i]["sec"]} if i in closer else {}) for i, r in (rows(path) | turned).items()]
 
 

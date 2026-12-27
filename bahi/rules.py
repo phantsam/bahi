@@ -67,7 +67,9 @@ def parse_date(s):
     """DD-MM-YYYY, reading numeric dates day first; None when impossible."""
     if not s:
         return None
-    t = re.sub(r"(?i)[\s,/|t]*\b\d{1,2}:\d\d(:\d\d)?\s*([ap]\.?m\.?)?$", "", str(s).strip())  # a time behind the date
+    t = re.sub(r"<[^<>]*>", "", str(s)).strip()  # Patram marks print that is hard to read with a tag
+    t = re.sub(r"(?i)[\s,/|t]*\b\d{1,2}:\d\d(:\d\d)?\s*([ap]\.?m\.?)?$", "", t)  # a time behind the date
+    t = re.sub(r"(?<=\d)(?=[A-Za-z]{3})|(?<=[A-Za-z]{3})(?=\d)", "-", t)  # 8.Oct2025
     t = re.sub(r"[\s./,-]+", "-", t).strip("-")
     for f in ("%d-%m-%Y", "%Y-%m-%d", "%d-%b-%Y", "%d-%B-%Y", "%d-%m-%y", "%d-%b-%y"):
         try:
@@ -120,8 +122,28 @@ def words_to_number(s):
     return total + part if seen else None
 
 
-NUMBER = re.compile(r"(?<![\w.,/-])[-(]?\s?(?:₹|Rs\.?|Rp\.?|INR)?\s?-?(\d[\d,.\u00a0]*\d|\.\d\d(?![\d.,]\d)(?!\d)|\d)(?:\s?%|/-|,-)?(?![\w/])")
 TAG = re.compile(r"</?[A-Za-z][^<>\n]*(?:>|$)", re.M)  # also a tag that the model did not finish, but never more than its line
+
+
+def squash(text):
+    """Letters only, without "and". The small OCR glues words together, and bills write FOURTY."""
+    return re.sub(r"[^A-Z]", "", TAG.sub(" ", text).upper()).replace("AND", "").replace("FOURTY", "FORTY")
+
+
+PARTS = [squash(w) for w in (*ONES, *TENS[2:], "Hundred", "Thousand", "Lakh", "Lac", "Crore")]
+
+
+def spelled(n, squashed):
+    """The whole number n (100 or more) stands in the text in words, and not as a part of a longer number."""
+    if n < 100:
+        return False
+    for m in re.finditer(squash(number_to_words(n)), squashed):
+        if not squashed[:m.start()].endswith(tuple(PARTS)) and not squashed[m.end():].startswith(tuple(PARTS)):
+            return True
+    return False
+
+
+NUMBER = re.compile(r"(?<![\w.,/-])[-(]?\s?(?:₹|Rs\.?|Rp\.?|INR)?\s?-?(\d[\d,.\u00a0]*\d|\.\d\d(?![\d.,]\d)(?!\d)|\d)(?:\s?%|/-|,-)?(?![\w/])")
 
 
 def value_of(text, decimal_comma=False):

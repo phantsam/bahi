@@ -9,7 +9,7 @@ from bahi.books import Bill
 from bahi.checker import FIELDS, check
 from bahi.names import in_text, one_off, together
 from bahi.private import blank
-from bahi.rules import gstin_check_digit, gstin_problem, parse_date, parse_money
+from bahi.rules import gstin_check_digit, gstin_problem, parse_date, parse_money, spelled, squash
 
 SUP, BUY = "27ZZTFT1234A1Z8", "27ZZSPS4321K1Z2"
 TOP = f"TULSI PHARMA\nGSTIN : {SUP}\nInvoice No. : TPD/412\nDate : 04-11-2025\nTo : SANJIVANI\nGSTIN : {BUY}"
@@ -225,3 +225,135 @@ def test_a_page_is_turned_upright(turn):
         old = reads.boxes(page)
         reads.boxes = lambda img: old if turn != 180 else [(20, 700 - 40 - 30 * i, 680, 700 - 20 - 30 * i) for i in range(20)]
     assert upright(lies, reads).tobytes() == page.tobytes()
+
+
+# ---- rules of version 4, each from a mistake or a needless question on the 54 grocery bills ----
+def test_date_with_a_point_before_the_month_and_a_tag_around_it():
+    assert parse_date("29.Oct2025") == parse_date("<illegible_partial>29.Oct2025</illegible_partial>") == parse_date("29-Oct-2025") == "29-10-2025"
+    assert parse_date("29Foo2025") is None
+    x = check(reading(top=TOP.replace("04-11-2025", "04.Nov2025"), invoice_date="04.Nov2025"))["fields"]["invoice_date"]
+    assert x["value"] == "04-11-2025" and x["sure"]
+
+
+@pytest.mark.parametrize("words,taken", [("Printed On - 2025-11-04", False), ("Due Date : 04-11-2025", False), ("Bill Date : 04-11-2025", True)])
+def test_day_of_printing_is_not_the_day_of_the_bill(words, taken):
+    day = words.split()[-1]
+    assert check(reading(top=TOP.replace("Date : 04-11-2025", words), invoice_date=day))["fields"]["invoice_date"]["sure"] is taken
+
+
+def on_the_right(sup_y, buy_y, buy_x):
+    r = reading()
+    for row in r["small"]["top"]:
+        for g, x, y in ((SUP, 700, sup_y), (BUY, buy_x, buy_y)):
+            if g in row[0][0]:
+                row[0][2] = [x, y, x + 150, y + 20]
+    return check(r)["fields"]
+
+
+def test_supplier_above_the_buyer_is_the_supplier_on_the_right_too():
+    assert all(on_the_right(100, 180, x)[k]["sure"] for x in (300, 700) for k in ("supplier_gstin", "buyer_gstin"))
+    assert not any(on_the_right(100, 112, 100)[k]["sure"] for k in ("supplier_gstin", "buyer_gstin"))  # side by side: the one on the left may be the supplier
+
+
+def test_patram_in_doubt_about_a_character_of_the_bill_number():
+    r = reading()
+    at = r["asks"]["top_copy"]["reply"].index("TPD/412")
+    said = json.loads(json.dumps(r["asks"]["page_fields"]))
+    said["unsure"] = [[said["reply"].index("TPD/412"), said["reply"].index("TPD/412") + 3, 0.6]]
+    r["asks"] = {**r["asks"], "page_fields": said, "top_fields": said, "low_fields": said, "top_copy": {"reply": r["asks"]["top_copy"]["reply"], "unsure": [[at, at + 3, 0.62]]}}
+    x = check(r)["fields"]["invoice_no"]
+    assert not x["sure"] and "Patram itself is only 62% certain of one character" in x["why"]
+    r["asks"]["top_copy"]["unsure"] = [[at, at + 3, 0.93]]  # one certain reading is enough
+    assert check(r)["fields"]["invoice_no"]["sure"]
+
+
+def test_digit_that_may_be_a_letter():
+    r = reading()
+    r["closer"] = [{"kind": "letters", "value": "TPD/412", "reply": "", "alike": [["1", "I", 0.107]]}]
+    assert not check(r)["fields"]["invoice_no"]["sure"]
+    r["closer"][0]["alike"][0][2] = 0.004
+    assert check(r)["fields"]["invoice_no"]["sure"]
+
+
+def test_page_without_a_total_that_goes_on():
+    low = "Item | Qty | Rate | Amount\nSoap | 2 | 100.00 | 236.00\nTea | 1 | 200.00 | 210.00\ncontinue..."
+    b = check(reading(low=low, taxable_value="200.00", cgst="5.00", sgst="5.00", grand_total="210.00"))
+    assert all(b["fields"][k]["value"] is None and b["fields"][k]["sure"] for k in ("taxable_value", "cgst", "sgst", "igst", "grand_total"))
+    assert "more_pages" in [n["kind"] for n in b["notes"]]
+    last = check(reading(low=LOW + "\nContinue 1 of 1"))
+    assert last["fields"]["grand_total"]["value"] == "3266.00" and last["notes"] == []
+    assert check(reading(low=low.replace("continue...", ""), taxable_value="200.00", cgst="5.00", sgst="5.00", grand_total="210.00"))["fields"]["grand_total"]["value"] is not None
+
+
+def test_copy_that_broke_off_before_the_sums():
+    r = reading(low="1 / 1", taxable_value="2445.72", cgst="61.14", sgst="61.14", igst=None, grand_total="2568.00")
+    assert not check(r)["fields"]["grand_total"]["sure"]
+    r["small"]["low"] = [[["Net Amt. 2445.72 61.14 61.14", 0.9, [10, 10, 900, 30]]], [["2568.00", 0.9, [800, 40, 900, 60]]]]  # the second reader sees all of them
+    b = check(r)["fields"]
+    assert {k: b[k]["value"] for k in ("taxable_value", "cgst", "grand_total")} == {"taxable_value": "2445.72", "cgst": "61.14", "grand_total": "2568.00"} and b["grand_total"]["sure"]
+
+
+def test_printed_tax_beats_the_sum_that_is_a_paisa_off():
+    low = "Taxable | Tax\nCGST 2.5 + SGST 2.5 | 7066.35 | 353.32\nCGST 9 + SGST 9 | 2951.59 | 531.29\nTotal | 10017.94 | 884.60\nCGST | 442.30\nSGST | 442.30\nNet Payable | 10903.00"
+    b = check(reading(low=low, taxable_value="10017.94", cgst="442.30", sgst="442.30", grand_total="10903.00"))["fields"]
+    assert b["cgst"]["value"] == b["sgst"]["value"] == "442.30"
+
+
+def test_total_with_paise_is_asked_unless_the_words_say_whole_rupees():
+    low = "Taxable | 2580.01\nCGST 2.5% | 64.50\nSGST 2.5% | 64.50\nNet Amount | 2709.01"
+    a = dict(taxable_value="2580.01", cgst="64.50", sgst="64.50", grand_total="2709.01")
+    x = check(reading(low=low, **a))["fields"]["grand_total"]
+    assert not x["sure"] and "2709.00" in x["choices"]
+    x = check(reading(low=low + "\nRupees Two Thousand Seven Hundred Nine Only", **a))["fields"]["grand_total"]
+    assert x["value"] == "2709.00" and x["sure"]
+
+
+def test_words_glued_together():
+    assert spelled(1748, squash("Amount in Words:ONETHOUSAND SEVENHUNDRED FOURTYEIGHT RUPEES ONLY"))
+    assert not spelled(709, squash("Two Thousand Seven Hundred and Nine Only")) and not spelled(2700, squash("Two Thousand Seven Hundred and Nine Only")) and not spelled(8, "EIGHT")
+
+
+def test_one_more_amount_proves_nothing_without_a_tax_rate():
+    low = "Item | 2376 | 22.00\nItem | 22.00\nLess Discount | 24.52\nTotal | 2396.00\nRupees Two Thousand Three Hundred Ninety Six Only"
+    b = check(reading(low=low, taxable_value="2098.92", cgst="0.00", sgst="0.00", igst="321.96", grand_total="2396.00"))["fields"]
+    assert not b["taxable_value"]["sure"] and not b["cgst"]["sure"]
+
+
+def test_two_rates_with_one_taxable_value_printed():
+    low = "Taxable | GST | CGST | SGST\n48.50 | 5% | 1.21 | 1.21\nCGST 9% | 129.45\nSGST 9% | 129.45\nTaxable Amount | 1486.82\nNet Payable | 1748.00"
+    b = check(reading(low=low, taxable_value="1486.82", cgst="129.45", sgst="129.45", grand_total="1748.00"))["fields"]
+    assert (b["taxable_value"]["value"], b["cgst"]["value"], b["grand_total"]["value"]) == ("1486.82", "130.66", "1748.00")
+
+
+def test_several_deductions():
+    low = ("Taxable | Tax\nCGST 2.5 + SGST 2.5 | 2950.24 | 147.51\nCGST 9 + SGST 9 | 2784.37 | 501.19\nPayout code | -66.00\nPayout code | -24.00\nTotal | 5734.61\nCGST | 324.35\nSGST | 324.35\n"
+           "Net Payable | 6293.31\nRupees Six Thousand Two Hundred and Ninety Three Only")
+    b = check(reading(low=low, taxable_value="5734.61", cgst="324.35", sgst="324.35", grand_total="6293.31"))["fields"]
+    assert {k: b[k]["value"] for k in ("taxable_value", "cgst", "grand_total")} == {"taxable_value": "5734.61", "cgst": "324.35", "grand_total": "6293.00"} and b["grand_total"]["sure"]
+
+
+def test_sums_in_the_upper_half_are_looked_at_again():
+    from bahi.closer import spots
+    r = reading(top=TOP + "\nTaxable | CGST\nTotal | 3040.46", low="", taxable_value=None, cgst=None, sgst=None, grand_total=None)
+    for i, row in enumerate(r["small"]["top"]):
+        row[0][2] = [10, 700 + 20 * i, 500, 715 + 20 * i]
+    assert [(k, part) for k, part, _ in spots(r, check(r)) if k == "sums"] == [("sums", "top")] * 2
+
+
+def test_second_reader_sees_another_day():
+    r = reading()
+    r["small"]["top"][3][0][0] = "Date : 04-01-2025"
+    x = check(r)["fields"]["invoice_date"]
+    assert not x["sure"] and "04-01-2025" in x["choices"]
+
+
+def test_misread_tax_that_the_arithmetic_forgives():
+    r = reading(low=LOW.replace("112.52", "112.59"), cgst="112.59", sgst="112.59")  # still fits the total after rounding
+    r["small"]["low"] = reading()["small"]["low"]
+    assert not check(r)["fields"]["cgst"]["sure"]
+
+
+def test_printed_amount_beats_a_difference_beside_it():
+    low = "Amount | 678.00\nDiscount | 13.57\nNet Taxable Amt | 664.44\n18% | 664.44 | 59.80 | 59.80\nCGST | 59.80\nSGST | 59.80\nInvoice Amount | 784.00\nRupees Seven Hundred Eighty Four Only"
+    x = check(reading(low=low, taxable_value="664.44", cgst="59.80", sgst="59.80", grand_total="784.00"))["fields"]["taxable_value"]
+    assert x["value"] == "664.44" and x["sure"]
