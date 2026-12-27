@@ -1,10 +1,10 @@
 """Fetches the public bills from the place where they were published and lays them out as data/test and data/learn.
 
-python tools/get_bills.py        PAGES pages, no extra package needed
+python tools/get_bills.py        687 pages, no extra package needed
 
 Real bills:  huggingface.co/datasets/rajdeepsingh67/indian-pharmacy-invoices, CC BY 4.0
 New bills:   kaggle.com/datasets/dhruvasingh/medical-bills-dataset, MIT (130 of its pictures, listed in bench/new/pages.tsv and bench/last/pages.tsv)
-Groceries:   kaggle.com/datasets/surajitsadhukhan/indian-grocery-tax-invoice-image-dataset, CC BY 4.0 (54 of its photos, listed in bench/grocery/pages.tsv, 205 MB)
+Groceries:   kaggle.com/datasets/surajitsadhukhan/indian-grocery-tax-invoice-image-dataset, CC BY 4.0 (114 of its photos, listed in bench/grocery/pages.tsv and bench/grocery2/pages.tsv, 440 MB)
 GST bills:   huggingface.co/datasets/Divya52/indian-gst-invoices, CC BY 4.0
 All as we used them: the two on Hugging Face at a fixed version, the ones on Kaggle checked by fingerprint. The pictures are not part of this repository, because the real ones show phone and account numbers of the suppliers.
 """

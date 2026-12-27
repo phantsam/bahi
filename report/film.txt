@@ -38,17 +38,17 @@ The whole screen also works in Hindi.
 [results]
 We fixed the bills, the right values and the pass marks before Patram read a page.
 Our mark: at most half a percent of the values may be wrong. No version has reached it on real bills.
-On {{last.bills}} new bills of a pharmacy, version three takes {{last.taken_pct|0}} percent of the values by itself, and {{last.wrong_pct|1}} percent of them are wrong.
-In a grocery shop, a trade new to it, it takes {{grocery.taken_pct|0}} percent, and {{grocery.wrong_pct|1}} percent are wrong.
-Patram alone, asked once, gets {{last.plain_wrong|0}} and {{grocery.plain_wrong|0}} percent wrong.
+In a new trade, a grocery shop, {{grocery.versions.3.wrong_pct|1}} percent of what version three took was wrong.
+Version four learned from that. On {{grocery2.bills}} other bills of the shop it takes {{grocery2.taken_pct|0}} percent of the values, and {{grocery2.wrong_pct|1}} percent of them are wrong.
+Patram alone, asked once, gets {{grocery2.plain_wrong|0}} percent wrong.
 
 [speed]
 One page takes {{sizes.Q4_K_M.seconds.mean|0}} seconds on average, on this laptop.
 A thousand pages cost about {{sizes.Q4_K_M.rupees_1000|0}} rupees of electricity.
-Compressed to four bits, Patram fits on this card, and Bahi gets the same values as with uncompressed Patram.
+Compressed to four bits, Patram fits on this card. That changed {{same4.values_differ}} of {{same4.values}} results.
 
 [limits]
-A new trade is harder for it, and real handwriting was not tested. We say so.
+A new trade is harder for it, and it saw only three handwritten bills.
 
 [end]
 Every reply of Patram is saved, so one command prints every number without a graphics card.

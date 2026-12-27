@@ -23,6 +23,8 @@ The last cause was known: the same supplier's form had already led to two wrong 
 
 In 31 of the 72 the value that Bahi offers is the right one.
 
+Five values could not be read on the photos when the labels were made, so they are not scored. Bahi asks for four of them and takes the fifth, a supplier's GST number with a right check digit. A shopkeeper would see these questions too: 76 instead of 72, and 39 bills (65%) without a question instead of 41.
+
 ## Two splits, made after the scoring
 
 - **New suppliers.** 18 of the 60 bills come from 10 suppliers that Bahi had never met. On the 15 printed ones among them it took 126 of 134 values, 1 of them wrong.

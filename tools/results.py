@@ -100,7 +100,7 @@ def main():
         if "watt" in note:
             sec = seconds(rows)
             out["sizes"][path.stem].update(seconds=sec, **cost(note, sec))
-    out["same"] = same(ROOT / "runs/sizes")
+    out["same"], out["same4"] = same(ROOT / "runs/sizes"), same(ROOT / "runs/sizes", version="version 4")
     out["parts"] = measure([n for n in ("grocery2", "gst") if n in out["sets"]])
     out["misread"] = {f"{v[-1]} {who}": x for (v, who), x in misread().items()}
     (ROOT / "runs/results.json").write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")

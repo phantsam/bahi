@@ -18,15 +18,15 @@ Track 4: Built for Bharat
 
 **Why it works.** Patram's copy of a bill is better than its answers: on the real bills A the copy holds {{real.copies.copied_pct|0}}% of the printed values, the direct answer names {{real.copies.named_pct|0}}%. So Patram reads five times, looks closer where something is in doubt, and Bahi searches the copied numbers for the one set in which rate × value = tax, the parts add up and the rounded total is right. GST numbers have a check digit; bill numbers and dates must be read the same way several times. There is no template for any supplier.
 
-**Results on locked test sets**, fixed before Patram read a page of them. Our mark for wrong values was at most 0.5% of the taken ones. All three versions missed it on real bills. After each miss we froze a new version and gave it bills that it had never seen. Bills A to C are from a pharmacy. At the end version 3 also read the bills of a grocery shop, a trade that it had never met, and did worse there. All scores stay:
+**Results on locked test sets**, fixed before Patram read a page of them. Our mark for wrong values was at most 0.5% of the taken ones. All four versions missed it on real bills. After each miss we froze a new version and gave it bills that it had never seen. Bills A to C are from a pharmacy. Version 3 then read the bills of a grocery shop, a trade that it had never met, and did worse there. Version 4, the current one, learned from those and was tested on {{grocery2.bills}} other bills of that shop. It passes our marks for values taken and for bills without a question, and misses the one for wrong values. All scores stay:
 
 RESULTLINES
 
-**Speed.** On a laptop with an RTX 4060 (8 GB): {{sizes.Q4_K_M.seconds.mean|0}} seconds a page on average, {{sizes.Q4_K_M.seconds.pages_per_minute|1}} pages a minute, 1,000 pages for about ₹{{sizes.Q4_K_M.rupees_1000|0}} of electricity. Patram's language part is compressed to 4 bits. On 40 pages this changes {{same.values_differ}} of {{same.values}} values and decisions compared with uncompressed Patram.
+**Speed.** On a laptop with an RTX 4060 (8 GB): {{sizes.Q4_K_M.seconds.mean|0}} seconds a page on average, {{sizes.Q4_K_M.seconds.pages_per_minute|1}} pages a minute, 1,000 pages for about ₹{{sizes.Q4_K_M.rupees_1000|0}} of electricity. Patram's language part is compressed to 4 bits. On 40 pages this changes the result for {{same4.values_differ}} of {{same4.values}} values compared with uncompressed Patram.
 
-**Limits.** NEWBILLS The real bills come from two shops, a pharmacy and a grocery shop, and about 38 suppliers. Real handwriting and a real GSTR-2B file were not tested.
+**Limits.** NEWBILLS The real bills come from two shops, a pharmacy and a grocery shop, and about 48 suppliers. Only three of the real bills were written by hand. A real GSTR-2B file was not tested.
 
-**Check it yourself.** Every reply of Patram is saved in the repository. `python evaluate.py` prints every number in about a minute, without a graphics card. The demo runs in the browser.
+**Check it yourself.** Every reply of Patram is saved in the repository. `python evaluate.py` prints every number in about two minutes, without a graphics card. The demo runs in the browser.
 
 ## Instructions to run
 

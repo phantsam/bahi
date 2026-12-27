@@ -130,7 +130,9 @@ Speed, cost and compression, version 3, on 40 fixed pages
 | 8 bits | 40 | 98.1% | 93.9% | 0 of 337 | 124.3 | 0.5 | 25 | 7.8 GB | 21 of 33 |
 | 16 bits (uncompressed) | 40 | 97.8% | 93.9% | 0 of 337 | - | - | - | 14.6 GB | does not fit |
 
-4 bits and uncompressed: 360 of 360 values and decisions are the same, 104 of 200 texts are the same letter by letter
+4 bits and uncompressed, version 3: 360 of 360 values and decisions are the same, 104 of 200 texts are the same letter by letter
+
+4 bits and uncompressed, version 4: 358 of 360 values and decisions are the same, 104 of 200 texts are the same letter by letter
 asked real blind-005 invoice_no got GTI/191982 label GTI/191982
 asked real blind-010 supplier_gstin got 24ABHP6364L1ZP label 24ABHPG3634L1ZP
 asked real blind-020 invoice_no got None label T4

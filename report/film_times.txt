@@ -2,31 +2,31 @@
    5.4  why      To claim the tax back, somebody types nine values from each one. A wrong digit can cost the credit.
   12.4  why      A reader that is usually right does not help. Everything would still have to be checked.
   18.0  live     This is Bahi, on an ordinary laptop with an 8 GB graphics card. No cloud.
-  24.2  live     Drop in a photo of a bill, and Patram 1.5 starts to read. You see it in real time.
+  24.3  live     Drop in a photo of a bill, and Patram 1.5 starts to read. You see it in real time.
   30.9  live     It reads the whole page and two enlarged halves, and copies all the text.
   45.3  live     And done. Nothing is left to ask.
-  48.8  proof    Now the bill has to prove its own numbers.
+  48.9  proof    Now the bill has to prove its own numbers.
   51.8  proof    Rate times value gives the tax, the parts add up, and the total is right. No other set of numbers fits.
-  59.3  proof    So these values go into the books without a question.
-  62.8  ask      Here a punch hole goes through the supplier's GST number.
+  59.4  proof    So these values go into the books without a question.
+  62.9  ask      Here a punch hole goes through the supplier's GST number.
   66.9  ask      Bahi does not guess. It gives the reason, and offers the number from earlier bills of this supplier.
-  73.4  ask      One click, and the bill is settled.
+  73.5  ask      One click, and the bill is settled.
   76.4  other    This bill carries another firm's GST number. There would be no tax credit for it.
   82.2  other    The value itself was read correctly. So confirm it, and ask the supplier for a new bill.
-  88.5  books    The purchase register is ready for Excel, with the tax for every rate.
+  88.6  books    The purchase register is ready for Excel, with the tax for every rate.
   93.3  books    The bill that was photographed twice is counted once.
-  96.7  credit   Then load the GSTR-2B file from the tax portal.
+  96.8  credit   Then load the GSTR-2B file from the tax portal.
  101.0  credit   Bahi shows which suppliers did not report a bill, and how much credit is at risk.
  106.3  credit   And it writes the message to the supplier.
  109.1  hindi    The whole screen also works in Hindi.
  112.0  results  We fixed the bills, the right values and the pass marks before Patram read a page.
  117.3  results  Our mark: at most half a percent of the values may be wrong. No version has reached it on real bills.
- 124.0  results  On 70 new bills of a pharmacy, version three takes 89 percent of the values by itself, and 0.7 percent of them are wrong.
- 132.5  results  In a grocery shop, a trade new to it, it takes 74 percent, and 3.1 percent are wrong.
- 139.7  results  Patram alone, asked once, gets 15 and 19 percent wrong.
- 144.8  speed    One page takes 27 seconds on average, on this laptop.
- 149.6  speed    A thousand pages cost about 7 rupees of electricity.
- 153.7  speed    Compressed to four bits, Patram fits on this card, and Bahi gets the same values as with uncompressed Patram.
- 160.7  limits   A new trade is harder for it, and real handwriting was not tested. We say so.
- 166.5  end      Every reply of Patram is saved, so one command prints every number without a graphics card.
- 172.4  end      Bahi. It proves a value, or it asks.
+ 124.1  results  In a new trade, a grocery shop, 3.1 percent of what version three took was wrong.
+ 130.2  results  Version four learned from that. On 60 other bills of the shop it takes 87 percent of the values, and 1.3 percent of them are wrong.
+ 139.0  results  Patram alone, asked once, gets 21 percent wrong.
+ 143.7  speed    One page takes 27 seconds on average, on this laptop.
+ 148.5  speed    A thousand pages cost about 7 rupees of electricity.
+ 152.6  speed    Compressed to four bits, Patram fits on this card. That changed 2 of 360 results.
+ 159.7  limits   A new trade is harder for it, and it saw only three handwritten bills.
+ 164.3  end      Every reply of Patram is saved, so one command prints every number without a graphics card.
+ 170.1  end      Bahi. It proves a value, or it asks.

@@ -110,6 +110,15 @@ def parts(res):
     return rows + [[way] + [x for n in names for x in (f"{got[n]['taken_pct']:.1f}%", f"{got[n]['sure_wrong']} of {got[n]['sure']} ({got[n]['wrong_pct']:.2f}%)")] for way, got in res["parts"].items()]
 
 
+def stress(res):
+    """What happens when one digit of one amount is misread (tools/misread.py)."""
+    m = res["misread"]
+    rows = [["One digit of one amount is misread", "Version 3: a wrong amount passes", "Version 4: a wrong amount passes"]]
+    for who, title in (("patram", "by Patram alone"), ("both", "by Patram and the small OCR in the same way")):
+        rows.append([title] + [f"{m[f'{v} {who}']['bills_wrong']} of {m[f'{v} {who}']['bills']} bills" for v in "34"])
+    return rows
+
+
 def as_markdown(rows):
     return "\n".join("| " + " | ".join(r) + " |" + ("\n|" + "---|" * len(r) if i == 0 else "") for i, r in enumerate(rows))
 
@@ -165,6 +174,7 @@ def main():
     c = res["sets"]["real"]["copies"]
     text = between(text, "why", f"  On the real bills A its copy holds {c['copied_pct']:.0f}% of the printed values, its direct answer names {c['named_pct']:.0f}%. For the taxable value it is {c['by']['taxable_value']['copied_pct']:.0f}% against {c['by']['taxable_value']['named_pct']:.0f}%.")
     text = between(text, "parts", as_markdown(parts(res)))
+    text = between(text, "stress", as_markdown(stress(res)))
     if speed.exists():
         text = between(text, "speed", fill(speed.read_text(encoding="utf-8").strip(), res).replace("SIZES", as_markdown(sizes(res))))
     path.write_text(between(text, "newbills", "  " + new_bills(res)), encoding="utf-8", newline="\n")
