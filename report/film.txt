@@ -38,8 +38,7 @@ The whole screen also works in Hindi.
 [results]
 We fixed the bills, the right values and the pass marks before Patram read a page.
 Our mark: at most half a percent of the values may be wrong. No version has reached it on real bills.
-In a new trade, a grocery shop, {{grocery.versions.3.wrong_pct|1}} percent of what version three took was wrong.
-Version four learned from that. On {{grocery2.bills}} other bills of the shop it takes {{grocery2.taken_pct|0}} percent of the values, and {{grocery2.wrong_pct|1}} percent of them are wrong.
+On {{grocery2.bills}} new bills from a grocery shop, Bahi takes {{grocery2.taken_pct|0}} percent of the values, and {{grocery2.wrong_pct|1}} percent of them are wrong.
 Patram alone, asked once, gets {{grocery2.plain_wrong|0}} percent wrong.
 
 [speed]

@@ -8,6 +8,8 @@ Entry for Track 4, *Built for Bharat*, of the Patram Innovision Hackathon. **[Tr
 
 ## Results
 
+![The same 535 values of 60 new real bills: Patram alone gets 112 wrong; with Bahi 457 are right, 72 are asked and 6 are wrong](report/img/slide7.png)
+
 Locked test sets: the program, the labels and the pass marks were fixed ([PLAN.md](PLAN.md), git tag `frozen`) before Patram read a page of them. For real bills the marks are: at least 85% of the values taken without a question, at most 0.5% of the taken values wrong, at least 50% of the bills without a question.
 
 **All four versions missed the mark for wrong values on real bills.** After each miss we looked for the causes, froze a new version (tags `frozen-2` to `frozen-4`) and gave it real bills that it had never seen:

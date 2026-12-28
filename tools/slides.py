@@ -10,7 +10,7 @@ from PIL import Image
 
 ROOT = pathlib.Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from texts import as_html, fill, lead, new_bills, others, sizes  # noqa: E402
+from texts import as_html, fill, new_bills, others, sizes  # noqa: E402
 
 
 def picture(path, width=1500):
@@ -30,9 +30,12 @@ def html():
     f = ROOT / "runs/results.json"
     res = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"sets": {}, "sizes": {}}
     text = (ROOT / "report/slides.html").read_text(encoding="utf-8")
-    for key, name in (("SPEEDTITLE", "speed_title"), ("SPEED", "speed"), ("LIMITS", "limits"), ("TITLE", "title")):
+    for key, name in (("SPEEDTITLE", "speed_title"), ("SPEED", "speed"), ("LIMITS", "limits"), ("TITLE", "title"), ("RESULTS", "results")):
         text = text.replace(key, part(name))
-    text = fill(text.replace("NEWBILLS", new_bills(res)).replace("OTHERS", others(res)).replace("RESULTS", as_html(lead(res, ("real", "new", "last", "grocery", "grocery2", "gst", "scripts")))).replace("SIZES", as_html(sizes(res)) if sizes(res) else "NOT YET"), res)
+    s = res["sets"]["grocery2"]  # the three parts of the bars: right, asked, wrong
+    for key, n in (("PLAINWRONG", s["values"] - s["plain_right"]), ("SURERIGHT", s["sure"] - s["sure_wrong"]), ("ASKED", s["values"] - s["sure"])):
+        text = text.replace(key, str(n))
+    text = fill(text.replace("NEWBILLS", new_bills(res)).replace("OTHERS", others(res)).replace("SIZES", as_html(sizes(res)) if sizes(res) else "NOT YET"), res)
     text = re.sub(r"IMG\((\w+)\)", lambda m: picture(ROOT / "report/img" / f"{m[1]}.png"), text)
     return re.sub(r"BILL\(([\w-]+)\)", lambda m: picture(ROOT / "demo/bills" / f"{m[1]}.jpg"), text)
 
