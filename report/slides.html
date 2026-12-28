@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Bahi: purchase bills into the books, checked</title>
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Bahi: Reading and checking purchase bills for GST</title>
 <style>@page{size:1280px 720px;margin:0}*{box-sizing:border-box}body{margin:0;font:27px/1.42 'Segoe UI',Arial,sans-serif;color:#1d1b16}
 section{width:1280px;height:720px;padding:48px 60px 44px 84px;background:#fff;page-break-after:always;position:relative;display:flex;flex-direction:column;overflow:hidden}
 section::before{content:"";position:absolute;inset:0 auto 0 0;width:24px;background:#a31f1f}section::after{content:"";position:absolute;inset:0 auto 0 11px;border-left:3px dashed #e9c9a0}
@@ -10,34 +10,34 @@ table{border-collapse:collapse;width:100%;font-size:22px;font-variant-numeric:ta
 .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:26px}.flow div{border:1px solid #d9d4c8;border-radius:8px;padding:18px 18px 8px;font-size:22px;line-height:1.35}.flow b{display:block;font-size:25px;margin-bottom:6px}.foot{position:absolute;right:60px;bottom:16px;font-size:14px;color:#5d5850}
 ul.marks{font-size:22px;columns:1}.nums.tight{gap:30px;margin:0 0 14px}.nums.tight .big{font-size:64px}.nums.tight p{font-size:22px;line-height:1.3}.nums.tight~table td{padding:4px 9px}.many td{padding:6px 9px}</style>
 
-<section><h1 style="font-size:58px;margin-top:26px">Bahi <span style="font-weight:400">बही</span></h1><div class="two"><div><p style="font-size:33px;line-height:1.3">Purchase bills into the books, checked.</p>
-<p>Patram 1.5 reads a shop's bills on the shop's own laptop. Bahi asks only about the values it cannot prove.</p><p class="small">Patram Innovision Hackathon, Track 4: Built for Bharat</p></div><div>IMG(question)</div></div></section>
+<section><h1 style="font-size:58px;margin-top:26px">Bahi <span style="font-weight:400">बही</span></h1><div class="two"><div><p style="font-size:33px;line-height:1.3">Reading and checking purchase bills for GST</p>
+<p>Patram 1.5 reads the bills on a local laptop. Values that cannot be confirmed are flagged for manual review.</p><p class="small">Patram Innovision Hackathon, Track 4: Built for Bharat</p></div><div>IMG(question)</div></div></section>
 
-<section><h1>A chemist types nine values from every bill, and one wrong digit can cost the tax credit</h1><div class="two"><div><ul>
-<li>Two dozen suppliers, each with its own printed form</li><li>The tax office gives credit only if the supplier reported the same bill</li>
-<li>A reader that is right nine times out of ten saves no work: nobody knows which value is the tenth</li></ul><p class="small">India has about 1.65 crore firms with a GST number (Press Information Bureau, 2026).</p></div><div>BILL(04-ashwini)</div></div></section>
+<section><h1>To claim tax credit, a shop enters nine values from every purchase bill by hand</h1><div class="two"><div><ul>
+<li>Each supplier has its own bill layout; the pharmacy in the test data had about 25 suppliers</li><li>The credit depends on the supplier having reported the same bill</li>
+<li>A reader that does not show which values are uncertain saves little work, because every value still has to be checked</li></ul><p class="small">India has about 1.65 crore GST-registered firms (Press Information Bureau, 2026).</p></div><div>BILL(04-ashwini)</div></div></section>
 
-<section><h1>Patram's copy of a bill is better than its answers, so the copy decides</h1><div class="two even"><div><p><b>Printed values of the 101 real bills</b></p>
-<table><tr><th></th><th>in Patram's copy</th><th>in its direct answer</th></tr><tr><td>All values</td><td>{{real.copies.copied_pct|0}}%</td><td>{{real.copies.named_pct|0}}%</td></tr><tr><td>Taxable value</td><td>{{real.copies.by.taxable_value.copied_pct|0}}%</td><td>{{real.copies.by.taxable_value.named_pct|0}}%</td></tr><tr><td>Supplier's GST number</td><td>{{real.copies.by.supplier_gstin.copied_pct|0}}%</td><td>{{real.copies.by.supplier_gstin.named_pct|0}}%</td></tr></table>
-<p class="small" style="margin-top:14px">The model that reads is the same. Only the question differs.</p></div>
-<div><p><b>Taxable value on the bill of Rewa Health Care</b></p><div class="pair"><span>Printed</span><b>5858.80</b><span>Patram, upper half</span><b class="no">1680.04</b><span>Bahi</span><b class="ok">5858.80</b></div>
-<p class="small" style="margin-top:14px">1680.04 is one line of the bill. Only 5858.80 fits the taxes and the total.</p></div></div></section>
+<section><h1>Patram's transcriptions contain more of the printed values than its direct answers</h1><div class="two even"><div><p><b>Share of printed values found, 101 real bills</b></p>
+<table><tr><th></th><th>in the transcription</th><th>in the direct answer</th></tr><tr><td>All values</td><td>{{real.copies.copied_pct|0}}%</td><td>{{real.copies.named_pct|0}}%</td></tr><tr><td>Taxable value</td><td>{{real.copies.by.taxable_value.copied_pct|0}}%</td><td>{{real.copies.by.taxable_value.named_pct|0}}%</td></tr><tr><td>Supplier's GST number</td><td>{{real.copies.by.supplier_gstin.copied_pct|0}}%</td><td>{{real.copies.by.supplier_gstin.named_pct|0}}%</td></tr></table>
+<p class="small" style="margin-top:14px">The same model is used in both columns; only the prompt differs.</p></div>
+<div><p><b>Example: taxable value on one bill</b></p><div class="pair"><span>Printed</span><b>5858.80</b><span>Patram, upper half</span><b class="no">1680.04</b><span>Bahi</span><b class="ok">5858.80</b></div>
+<p class="small" style="margin-top:14px">1680.04 is the amount of one line. Only 5858.80 is consistent with the taxes and the total.</p></div></div></section>
 
-<section><h1>So Patram reads five times, and the bill proves its own numbers</h1><div class="flow"><div><b>1. Read</b><p>Whole page and two enlarged halves: three answers, two full copies.</p></div>
-<div><b>2. Prove</b><p>Rate × value = tax. Parts add up. The rounded total is right.</p></div><div><b>3. Compare</b><p>GST numbers, bill number, date: check digit, same reading several times, second witness.</p></div>
-<div><b>4. Look closer</b><p>Still a doubt? Patram reads that spot again, enlarged. If it stays unclear, a person decides.</p></div></div>
-<ul><li>No template for any supplier</li><li>A small classic OCR is the second witness. It fills in no amount, bill number or date</li><li>Bahi never changes a value because the tax portal says something else</li></ul></section>
+<section><h1>Method: five readings by Patram, followed by consistency checks</h1><div class="flow"><div><b>1. Reading</b><p>Full page and two enlarged halves: three sets of answers and two transcriptions.</p></div>
+<div><b>2. Amounts</b><p>Rate × value = tax, the components add up, and the rounded total matches.</p></div><div><b>3. Numbers, dates</b><p>Check digit for GST numbers. Agreement between readings and an OCR model for the rest.</p></div>
+<div><b>4. Second reading</b><p>Uncertain regions are enlarged and read again. If still unclear, they are flagged.</p></div></div>
+<ul><li>No supplier-specific templates are used</li><li>The small OCR model is used for cross-checking and does not supply amounts, bill numbers or dates</li><li>Values are not changed to match the tax portal; differences are only reported</li></ul></section>
 
-<section><h1>Only the doubtful value is asked, with the reason and the likely answer</h1><div style="flex:1;min-height:0;display:flex;justify-content:center">IMG(question)</div></section>
+<section><h1>Uncertain values are flagged with the reason and likely answers</h1><div style="flex:1;min-height:0;display:flex;justify-content:center">IMG(question)</div></section>
 
-<section><h1>Then Bahi compares with the tax portal and shows which credit is at risk</h1><div style="flex:1;min-height:0;display:flex;justify-content:center">IMG(credit)</div></section>
+<section><h1>The register is compared with GSTR-2B to find tax credit at risk</h1><div style="flex:1;min-height:0;display:flex;justify-content:center">IMG(credit)</div></section>
 
 <section id="results"><h1 style="margin-bottom:18px">TITLE</h1>RESULTS</section>
 
 <section><h1>SPEEDTITLE</h1>SPEED</section>
 
-<section><h1>Where it fails, and what we did not test</h1>LIMITS</section>
+<section><h1>Errors and limitations</h1>LIMITS</section>
 
-<section><h1>Try it</h1><div class="two"><div><p><b>Demo with made-up bills</b>, in the browser<br><a href="https://phantsam.github.io/bahi/">phantsam.github.io/bahi</a></p><p><b>Code and saved readings</b><br><a href="https://github.com/phantsam/bahi">github.com/phantsam/bahi</a></p><p><b>Your own bills</b>, NVIDIA card with 8 GB<br><code>python tools/setup_model.py</code><br><code>python -m bahi.server</code></p>
-<p><b>Every number</b>, no graphics card<br><code>python evaluate.py</code></p><p class="small">Screen in English and Hindi. Nothing leaves the computer.</p></div><div>IMG(hindi)</div></div></section>
+<section><h1>Demo and code</h1><div class="two"><div><p><b>Demo with synthetic bills</b>, in the browser<br><a href="https://phantsam.github.io/bahi/">phantsam.github.io/bahi</a></p><p><b>Code and saved outputs</b><br><a href="https://github.com/phantsam/bahi">github.com/phantsam/bahi</a></p><p><b>Reading new bills</b>, NVIDIA GPU with 8 GB<br><code>python tools/setup_model.py</code><br><code>python -m bahi.server</code></p>
+<p><b>Recomputing all results</b>, no GPU needed<br><code>python evaluate.py</code></p><p class="small">Interface in English and Hindi. Bills are not uploaded.</p></div><div>IMG(hindi)</div></div></section>
 </html>

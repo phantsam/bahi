@@ -1,6 +1,6 @@
 <div class="two even" style="align-items:start;font-size:24px"><div><p><b>The {{grocery2.sure_wrong}} wrong values, on {{grocery2.bills_wrong}} of the {{grocery2.bills}} bills</b></p>
-<p style="margin:0 0 16px"><b class="no">3 amounts.</b> Page 1 of 2 shows no totals. Bahi took the first line for the whole bill</p>
-<p style="margin:0 0 16px"><b class="no">2 bill numbers.</b> A letter I, read as 1 by Patram and by the small OCR</p>
-<p style="margin:0 0 16px"><b class="no">1 amount.</b> A discount of 6 rupees, taken off at the wrong place</p>
-<p class="small">Each one was compared with its photo. The mistakes of earlier versions are in the write-up.</p></div>
-<div><p><b>Not tested, or not enough</b></p><ul><li>All real bills come from two shops. In a trade that it had never met, the version before got {{grocery.versions.3.wrong_pct|1}}% wrong</li><li>A model that saw each picture made the labels and a script checked the sums. No person checked them again</li><li>Only three handwritten bills: 7 of 26 values taken, all right</li><li>No real GSTR-2B file of the tax portal</li><li>Where Patram and the small OCR misread a letter in the same way, nothing catches it: 9 of 345 real bills</li></ul></div></div>
+<p style="margin:0 0 16px"><b class="no">3 amounts.</b> Page 1 of 2 shows no totals, and the first line was used as the total</p>
+<p style="margin:0 0 16px"><b class="no">2 bill numbers.</b> A letter I was read as 1 by both Patram and the OCR model</p>
+<p style="margin:0 0 16px"><b class="no">1 amount.</b> A discount of 6 rupees was deducted at the wrong step</p>
+<p class="small">Each error was compared with the photo. Errors of earlier versions are described in the write-up.</p></div>
+<div><p><b>Limitations</b></p><ul><li>The real bills come from two shops. On the first bills of a new type of shop, version 3 had {{grocery.versions.3.wrong_pct|1}}% wrong</li><li>The labels were made by an AI model from the images. A script checked the sums, but no person verified them</li><li>Only three handwritten bills: 7 of 26 values accepted, all correct</li><li>Not tested with a real GSTR-2B file or with a shopkeeper</li><li>Identical misreadings by Patram and the OCR model are not detected: 9 of 345 real bills</li></ul></div></div>

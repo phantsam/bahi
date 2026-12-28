@@ -61,4 +61,4 @@ def measure(names=REAL, versions=("version 3", "version 4")):
 
 if __name__ == "__main__":
     for (v, who), s in measure().items():
-        print(f"{v}, {'both readers' if who == 'both' else 'Patram alone'} misread one digit: a wrong amount passes on {s['bills_wrong']} of {s['bills']} bills ({100 * s['bills_wrong'] / s['bills']:.1f}%); {s['taken']} amounts taken, {s['wrong']} of them wrong")
+        print(f"{v}, {'both readers' if who == 'both' else 'Patram alone'} misread one digit: a wrong amount is accepted on {s['bills_wrong']} of {s['bills']} bills ({100 * s['bills_wrong'] / s['bills']:.1f}%); {s['taken']} amounts accepted, {s['wrong']} of them wrong")

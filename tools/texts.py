@@ -14,7 +14,7 @@ from evaluate import REAL, SIZES  # noqa: E402
 SETS = {"real": "Real bills A", "new": "Real bills B", "last": "Real bills C", "grocery": "Grocery bills", "grocery2": "Grocery bills 2", "gst": "Public GST benchmark", "scripts": "Hindi and Kannada"}
 FOR = {"real": "1", "new": "2", "last": "3", "grocery": "3", "grocery2": "4", "gst": "4", "scripts": "4", "attacks": "4"}  # the version that each set was meant to test
 BOLD = "**"
-WHAT = {"taken": "values taken, at least", "wrong": "wrong among the taken, at most", "free": "bills without a question, at least"}
+WHAT = {"taken": "values accepted, at least", "wrong": "wrong among accepted, at most", "free": "bills without review, at least"}
 
 
 def tidy(x, digits=0):
@@ -23,19 +23,19 @@ def tidy(x, digits=0):
 
 def lead(res, only=(*SETS, "attacks")):
     """One row for each test set, with the version that it was meant to test. This is the table that every text shows first."""
-    rows = [["Test set", "Plain Patram: wrong", "Patram, if at least 95% certain: taken, wrong", "Version of Bahi", "Taken", "Wrong among the taken", "Bills without a question"]]
+    rows = [["Test set", "Patram alone: wrong", "Patram at ≥ 95% confidence: accepted, wrong", "Bahi version", "Bahi: accepted", "Wrong among accepted", "Bills without review"]]
     for n in only:
         if s := res["sets"].get(n):
             v = FOR[n]
             x, c = s["versions"][v], s["certain"]
             missed = any(what == "wrong" and not ok for what, _, _, ok in x.get("marks", []))
-            row = [f"{SETS.get(n, 'Trick bills')} ({s['bills']})", f"{100 - s['plain_pct']:.1f}%", f"{c['taken_pct']:.1f}%, {c['wrong_pct']:.2f}%", v + ("" if n in REAL else "+"),
+            row = [f"{SETS.get(n, 'Adversarial bills')} ({s['bills']})", f"{100 - s['plain_pct']:.1f}%", f"{c['taken_pct']:.1f}%, {c['wrong_pct']:.2f}%", v + ("" if n in REAL else "+"),
                    f"{x['taken_pct']:.1f}%", f"{x['sure_wrong']} of {x['sure']} ({x['wrong_pct']:.2f}%)" + (", missed" if missed else ""), f"{x['free_pct']:.0f}%"]
             rows.append([BOLD + c + BOLD for c in row] if n in ("last", "grocery", "grocery2") else row)
     return rows
 
 
-PLUS = "+ A repeat: version 4 was made after these pages had been scored with the versions before, but no rule comes from them."
+PLUS = "+ Repeated test: earlier versions had already been scored on these pages when version 4 was developed. No rule was derived from them."
 NAMES = {"supplier_gstin": "Supplier's GST number", "buyer_gstin": "Buyer's GST number", "invoice_no": "Bill number", "invoice_date": "Date", "taxable_value": "Taxable value", "cgst": "CGST", "sgst": "SGST", "igst": "IGST", "grand_total": "Total"}
 
 
@@ -44,27 +44,27 @@ def by_value(res, name="grocery2"):
     f = res["sets"][name]["fields"]
     share = lambda a, b: f"{100 * a / b:.0f}%" if b else "-"
     return [[f"{SETS[name]}, version 4"] + list(NAMES.values()),
-            ["Plain Patram: right"] + [share(f[k]["plain_right"], f[k]["values"]) for k in NAMES],
-            ["Bahi: taken"] + [share(f[k]["sure"], f[k]["values"]) for k in NAMES],
-            ["Bahi: wrong among the taken"] + [f"{f[k]['sure_wrong']}/{f[k]['sure']}" for k in NAMES]]
+            ["Patram alone: correct"] + [share(f[k]["plain_right"], f[k]["values"]) for k in NAMES],
+            ["Bahi: accepted"] + [share(f[k]["sure"], f[k]["values"]) for k in NAMES],
+            ["Bahi: wrong among accepted"] + [f"{f[k]['sure_wrong']}/{f[k]['sure']}" for k in NAMES]]
 
 
 def others(res):
     """How version 3 did on the clean test of version 4."""
     if s := res["sets"].get("grocery2"):
         x = s["versions"]["3"]
-        return f"On the same grocery bills 2, version 3 took {x['taken_pct']:.1f}% and got {x['sure_wrong']} of {x['sure']} wrong ({x['wrong_pct']:.2f}%)."
+        return f"On the same 60 bills (Grocery bills 2), version 3 accepted {x['taken_pct']:.1f}% of the values, {x['sure_wrong']} of {x['sure']} wrong ({x['wrong_pct']:.2f}%)."
     return ""
 
 
 def results(res, only=tuple(SETS), short=False):
     """One row for each test set, one column for each way to decide: how many values need no person, and how many of those are wrong."""
-    head = ["Test set", "Plain Patram: wrong", "Patram, at least 95% certain"] + [f"Bahi, version {v}" for v in "1234"]
+    head = ["Test set", "Patram alone: wrong", "Patram at ≥ 95% confidence"] + [f"Bahi, version {v}" for v in "1234"]
     rows = [head]
     for n in only:
         if s := res["sets"].get(n):
             def cell(x, mark=""):
-                return f"{x['taken_pct']:.1f}% taken, {x['wrong_pct']:.2f}% wrong{mark}"
+                return f"{x['taken_pct']:.1f}% accepted, {x['wrong_pct']:.2f}% wrong{mark}"
             row = [f"{SETS[n]} ({s['bills']})", f"{100 - s['plain_pct']:.1f}%", cell(s["certain"])]
             for v in "1234":
                 x = s["versions"].get(v)
@@ -74,29 +74,29 @@ def results(res, only=tuple(SETS), short=False):
     return rows
 
 
-STAR = "* No test: this version was changed after its makers had seen the results of these bills. + A repeat: this version was made after these pages had been scored with the versions before, but no rule comes from them."
+STAR = "* Not a valid test: this version was developed after the results on these bills were known. + Repeated test: earlier versions had already been scored on these pages. No rule was derived from them."
 
 
 def marks(res):
     """Every pass mark for every version, except where that version has learned from the bills."""
-    out, say = [], lambda ok: "passed" if ok else "MISSED"
+    out, say = [], lambda ok: "met" if ok else "NOT MET"
     for n in (*REAL, "gst"):
         if s := res["sets"].get(n):
             for v, x in s["versions"].items():
                 if x["test"]:
                     got = {what: (ok, limit, f"{y:.{2 if what == 'wrong' else 1}f}%") for what, limit, y, ok in x["marks"]}
-                    out.append(f"{SETS[n]}, version {v}: {got['taken'][2]} taken ({say(got['taken'][0])}), {x['sure_wrong']} of {x['sure']} wrong = {got['wrong'][2]} ({say(got['wrong'][0])}), {got['free'][2]} of the bills without a question ({say(got['free'][0])})")
+                    out.append(f"{SETS[n]}, version {v}: {got['taken'][2]} accepted ({say(got['taken'][0])}), {x['sure_wrong']} of {x['sure']} wrong = {got['wrong'][2]} ({say(got['wrong'][0])}), {got['free'][2]} of the bills without review ({say(got['free'][0])})")
     if s := res["sets"].get("scripts"):
-        out.append("Hindi and Kannada, at most 1% wrong: " + ", ".join(f"version {v} {x['wrong_pct']:.2f}% ({say(x['wrong_pct'] <= 1)})" for v, x in s["versions"].items()))
+        out.append("Hindi and Kannada, target of at most 1% wrong: " + ", ".join(f"version {v} {x['wrong_pct']:.2f}% ({say(x['wrong_pct'] <= 1)})" for v, x in s["versions"].items()))
     if s := res["sets"].get("attacks"):
-        out.append(f"Attacks that got a wrong value past Bahi, none of {s['bills']} allowed: " + ", ".join(f"version {v} {x['fooled']} ({say(not x['fooled'])})" for v, x in s["versions"].items()) + f"; plain Patram {s['plain_fooled']}")
+        out.append(f"Adversarial bills on which a wrong value was accepted, target 0 of {s['bills']}: " + ", ".join(f"version {v} {x['fooled']} ({say(not x['fooled'])})" for v, x in s["versions"].items()) + f"; Patram alone {s['plain_fooled']}")
     if s := res["sets"].get("real"):
-        out.append(f"Half of the real bills A in 35 seconds or less: {s['seconds']['middle']:.0f} seconds ({say(s['seconds']['middle'] <= 35)})")
+        out.append(f"Real bills A, median time per page of at most 35 seconds: {s['seconds']['middle']:.0f} seconds ({say(s['seconds']['middle'] <= 35)})")
     return out
 
 
 def sizes(res):
-    rows = [["Patram's language part", "Values right", "Taken", "Wrong among the taken", "Seconds a page", "File", "Layers on the card"]]
+    rows = [["Language model", "Correct values", "Accepted", "Wrong among accepted", "Seconds per page", "File size", "Layers on the GPU"]]
     for n, title in SIZES.items():
         if s := res["sizes"].get(n):
             rows.append([title, f"{s['right_pct']:.1f}%", f"{s['taken_pct']:.1f}%", f"{s['sure_wrong']} of {s['sure']}", f"{s['seconds']['mean']:.0f}" if "seconds" in s else "-", f"{s['file_gb']:.1f} GB", str(s.get("layers_on_card", "does not fit"))])
@@ -104,17 +104,19 @@ def sizes(res):
 
 
 def parts(res):
-    """What is lost when one part is taken away."""
+    """Results with one component removed."""
+    title = {"All parts (version 4)": "Full system (version 4)", "Without the closer look": "Without the second reading of uncertain regions", "Without the small OCR as second witness": "Without the OCR cross-check",
+             "Without Patram's copies, only its answers": "Without Patram's transcriptions (direct answers only)", "Without Patram, the small OCR alone": "OCR model only (without Patram)"}
     names = [n for n in ("grocery2", "gst") if n in res["parts"].get("All parts (version 4)", {})]
-    rows = [[""] + [x for n in names for x in (f"{SETS[n]}: taken", "wrong among the taken")]]
-    return rows + [[way] + [x for n in names for x in (f"{got[n]['taken_pct']:.1f}%", f"{got[n]['sure_wrong']} of {got[n]['sure']} ({got[n]['wrong_pct']:.2f}%)")] for way, got in res["parts"].items()]
+    rows = [[""] + [x for n in names for x in (f"{SETS[n]}: accepted", "wrong among accepted")]]
+    return rows + [[title[way]] + [x for n in names for x in (f"{got[n]['taken_pct']:.1f}%", f"{got[n]['sure_wrong']} of {got[n]['sure']} ({got[n]['wrong_pct']:.2f}%)")] for way, got in res["parts"].items()]
 
 
 def stress(res):
     """What happens when one digit of one amount is misread (tools/misread.py)."""
     m = res["misread"]
-    rows = [["One digit of one amount is misread", "Version 3: a wrong amount passes", "Version 4: a wrong amount passes"]]
-    for who, title in (("patram", "by Patram alone"), ("both", "by Patram and the small OCR in the same way")):
+    rows = [["Simulated error", "Version 3: wrong amount accepted", "Version 4: wrong amount accepted"]]
+    for who, title in (("patram", "One digit misread by Patram only"), ("both", "The same digit misread by Patram and the OCR model")):
         rows.append([title] + [f"{m[f'{v} {who}']['bills_wrong']} of {m[f'{v} {who}']['bills']} bills" for v in "34"])
     return rows
 
@@ -146,8 +148,8 @@ def new_bills(res):
     """The one sentence about real bills that every text has to say."""
     if s := res["sets"].get("grocery2"):
         c, g = (res["sets"][n]["versions"]["3"] for n in ("last", "grocery"))
-        return (f"Version 4 has one clean test on real bills: {s['bills']} more bills of the grocery shop, labelled before Patram read them. It got {s['wrong_pct']:.2f}% of the taken values wrong; our mark is 0.5%. "
-                f"Version 3 had two, and missed the mark on both: {c['wrong_pct']:.2f}% on {c['bills']} bills of the pharmacy (C), {g['wrong_pct']:.2f}% on its first {g['bills']} grocery bills.")
+        return (f"Version 4 has been tested on only one held-out set of real bills: {s['bills']} bills of the grocery shop, labelled before Patram read them. Of the accepted values, {s['wrong_pct']:.2f}% were wrong; the target was 0.5%. "
+                f"Version 3 was tested on two sets and missed the target on both: {c['wrong_pct']:.2f}% on {c['bills']} pharmacy bills (C) and {g['wrong_pct']:.2f}% on {g['bills']} grocery bills.")
     return "Version 4 has no clean test on real bills: it learned from all that we have."
 
 
@@ -160,7 +162,7 @@ def main():
     text = between(text, "values", as_markdown(by_value(res)))
     text = between(text, "versions", re.sub(r"wrong\*(?!\*)", r"wrong\\*", as_markdown(results(res))) + "\n\n\\" + STAR + "\n\n" + "\n".join("- " + m for m in marks(res)))
     c = res["sets"]["real"]["copies"]
-    text = between(text, "why", f"  On the real bills A its copy holds {c['copied_pct']:.0f}% of the printed values, its direct answer names {c['named_pct']:.0f}%. For the taxable value it is {c['by']['taxable_value']['copied_pct']:.0f}% against {c['by']['taxable_value']['named_pct']:.0f}%.")
+    text = between(text, "why", f"  On real bills A, the transcriptions contain {c['copied_pct']:.0f}% of the printed values and the direct answers {c['named_pct']:.0f}%. For the taxable value the figures are {c['by']['taxable_value']['copied_pct']:.0f}% and {c['by']['taxable_value']['named_pct']:.0f}%.")
     text = between(text, "parts", as_markdown(parts(res)))
     text = between(text, "stress", as_markdown(stress(res)))
     if speed.exists():

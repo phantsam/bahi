@@ -1,54 +1,48 @@
-<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Bahi: purchase bills into the books, checked</title>
-<style>@page{size:A4;margin:11mm 15mm}body{font:9.5pt/1.36 'Segoe UI',Arial,sans-serif;color:#1d1b16;margin:0}h1{font-size:19pt;margin:0 0 1mm}h2{font-size:11.5pt;margin:2.5mm 0 .8mm;color:#a31f1f}
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Bahi: Reading and checking purchase bills for GST</title>
+<style>@page{size:A4;margin:10mm 15mm}body{font:9.5pt/1.34 'Segoe UI',Arial,sans-serif;color:#1d1b16;margin:0}h1{font-size:19pt;margin:0 0 1mm}h2{font-size:11.5pt;margin:2.5mm 0 .8mm;color:#a31f1f}
 p{margin:0 0 1.4mm}ol,ul{margin:0 0 1.4mm;padding-left:5mm}li{margin:0 0 .4mm}table{border-collapse:collapse;width:100%;margin:1mm 0 2mm;font-size:8.7pt;font-variant-numeric:tabular-nums}
 td{white-space:nowrap}th,td{padding:.62mm 1.1mm;border-bottom:.3pt solid #cfc9bb;text-align:right}th:first-child,td:first-child{text-align:left}th{font-weight:600;color:#5d5850}.sub{color:#5d5850}a{color:#a31f1f}</style>
-<h1>Bahi (बही): purchase bills into the books, checked</h1>
-<p class="sub">Patram Innovision Hackathon, Track 4 (Built for Bharat). <i>Bahi</i> is the red account book of Indian shops.<br>Code, saved readings and scores: <a href="https://github.com/phantsam/bahi">github.com/phantsam/bahi</a>. Demo in the browser: <a href="https://phantsam.github.io/bahi/">phantsam.github.io/bahi</a>.</p>
+<h1>Bahi (बही): Reading and checking purchase bills for GST</h1>
+<p class="sub">Patram Innovision Hackathon, Track 4 (Built for Bharat). A <i>bahi</i> is the traditional account book of Indian shops.<br>Code, saved outputs and scores: <a href="https://github.com/phantsam/bahi">github.com/phantsam/bahi</a>. Demo in the browser: <a href="https://phantsam.github.io/bahi/">phantsam.github.io/bahi</a>.</p>
 
-<h2>The problem</h2>
-<p>India has about <a href="https://pib.gov.in/PressReleasePage.aspx?PRID=2279318">1.65 crore firms with a GST number</a>. A small chemist gets paper bills from two dozen suppliers, each with its own form. To claim back the tax on them,
-somebody types nine values from every bill, and the tax office only accepts them if the supplier reported the same ones. A wrong digit costs the credit or brings a notice. A tool that is right nine times out of ten does not help: nobody knows which value is the tenth.</p>
+<h2>Problem</h2>
+<p>India has about <a href="https://pib.gov.in/PressReleasePage.aspx?PRID=2279318">1.65 crore GST-registered firms</a>. A small shop receives paper bills from many suppliers, each with its own layout (about 25 for the pharmacy in the test data). To claim input tax credit, nine values are entered by hand from every bill, and the credit depends on the supplier having reported the same bill. A document reader that does not show which values are uncertain saves little work, because every value still has to be checked.</p>
 
-<h2>What Bahi does</h2>
-<p>The shopkeeper drops photos, scans or PDF files. Patram 1.5 reads them on the shop's own laptop. Bahi writes the values that the bill itself proves into the purchase register and asks about the others, with the spot on the bill,
-the reason and the likely values. Then it compares the register with the GSTR-2B file of the tax portal, shows which credit is at risk, and writes the message to the supplier. It finds bills that were photographed twice,
-bills with another firm's GST number, and old tax rates. The result is an Excel file, the screen is in English and Hindi, and nothing leaves the computer.</p>
+<h2>System</h2>
+<p>Patram 1.5 reads photos, scans and PDF files of the bills on a local laptop; the bills are not uploaded. Values that pass the checks are written to the purchase register. The others are flagged for review, with the position on the bill, the reason and the likely values. The register can be compared with the GSTR-2B statement of the GST portal to find tax credit at risk, and a message to the supplier is drafted. Duplicate photos, bills with another firm's GST number and outdated tax rates are also reported. The register is exported to Excel, and the interface is in English and Hindi.</p>
 
-<h2>How it works</h2>
+<h2>Method</h2>
 <ol>
-<li><b>Patram reads five times.</b> The page is turned upright first. Then Patram answers the question for the nine values on the whole page and on each enlarged half, and copies both halves as text, one line for each table row. It may abstain: null for a value that it cannot read.</li>
-<li><b>The arithmetic decides about amounts.</b> Patram's copy of a bill is better than its answers. On the real bills A the copy holds {{real.copies.copied_pct|0}}% of the printed values, the direct answer names {{real.copies.named_pct|0}}%; for the taxable value it is {{real.copies.by.taxable_value.copied_pct|0}}% against {{real.copies.by.taxable_value.named_pct|0}}%, because an answer often picks one line, one tax rate or an old balance.
-Bahi searches the copied numbers for the one set in which rate × taxable value = tax, all parts add up, and the rounded total is right. If a second set fits nearly as well, it asks.</li>
-<li><b>Numbers without arithmetic need witnesses.</b> GST numbers have a check digit. Bill numbers and dates must be read the same way several times, and a small classic OCR must see the same characters. It fills in no amount, bill number or date. If Patram itself is unsure of a character, Bahi asks.</li>
-<li><b>In doubt, Patram looks closer.</b> The spot is cut out, enlarged and read once more, as one more witness. Only then does Bahi ask the person.</li>
-<li><b>Fast on a small card.</b> We found no ready-made small version of Patram, so we converted its language part to 4 bits for the unchanged llama.cpp. The picture part stays in PyTorch. The small OCR's text is offered as a guess; Patram accepts or refuses every piece, so one step can write many.</li>
+<li><b>Reading.</b> The page is rotated upright. Patram is asked for the nine values as JSON on the full page and on each enlarged half, and transcribes both halves as text, one line per table row. It may return null for unreadable values.</li>
+<li><b>Amounts.</b> Patram's transcriptions contain more of the printed values than its direct answers: {{real.copies.copied_pct|0}}% against {{real.copies.named_pct|0}}% on real bills A, and {{real.copies.by.taxable_value.copied_pct|0}}% against {{real.copies.by.taxable_value.named_pct|0}}% for the taxable value. A direct answer often refers to one line, one tax rate or a previous balance. Bahi therefore searches the transcribed numbers for a combination in which rate × taxable value = tax, the components add up and the rounded total matches. If a second combination fits almost as well, the amounts are flagged.</li>
+<li><b>GST numbers, bill numbers and dates.</b> GST numbers contain a check digit. Bill numbers and dates must agree across several readings, and a small conventional OCR model must detect the same characters. The OCR model does not supply amounts, bill numbers or dates. A value is also flagged if Patram's confidence in a character is low.</li>
+<li><b>Second reading.</b> Uncertain regions are cropped, enlarged and read again before a value is flagged.</li>
+<li><b>Running on an 8 GB GPU.</b> No published quantised version of Patram 1.5 was found. The language model was therefore converted to 4 bits for the unmodified llama.cpp, and the vision encoder runs in PyTorch at 16 bits. The OCR text is used as a draft for speculative decoding, in which Patram accepts or rejects each draft token.</li>
 </ol>
 
-<h2>Results on locked test sets</h2>
-<p>Program, labels and pass marks stood in the git history before Patram read a test page. After each missed mark we froze a new version and gave it new real bills: A, B and C, from one pharmacy, for versions 1, 2 and 3. Version 3 then read bills of a grocery shop, a new trade. Version 4 learned from those and was tested on {{grocery2.bills}} others of that shop. <i>Taken</i>: written into the register without a question. <i>Plain Patram</i>: the same model asked once, everything believed.</p>
+<h2>Results on held-out test sets</h2>
+<p>For each set, the program version, the labels and the targets were committed to the git history before Patram read any page. After each missed target, a revised version was frozen and tested on new real bills. Sets A, B and C come from one pharmacy and were used to test versions 1, 2 and 3. Version 3 was then tested on bills of a grocery shop. Version 4 was developed with all of these bills and tested on {{grocery2.bills}} others of the same grocery shop. <i>Accepted</i> means written to the register without review. <i>Patram alone</i> is the same model asked once, with every answer used.</p>
 RESULTS
-<p>Pass marks for real bills, fixed before the first page was read: at least 85% taken, at most 0.5% of them wrong, at least 50% of the bills without a question. For the benchmark: 90%, 0.5%, 70%. The <a href="https://huggingface.co/datasets/Divya52/indian-gst-invoices">benchmark is public</a>: made-up GST invoices with our nine values and its own labels. SROIE and CORD label no GST numbers and no tax split, so they cannot test our checks. Baselines: Patram asked once, Patram at 95% certainty, the small OCR alone.</p>
+<p>Targets for real bills: at least 85% of the values accepted, at most 0.5% of them wrong, and at least 50% of the bills without review. Targets for the benchmark: 90%, 0.5% and 70%. The <a href="https://huggingface.co/datasets/Divya52/indian-gst-invoices">benchmark</a> is a public set of synthetic GST invoices with labels for the same nine values. SROIE and CORD have no labels for GST numbers or the tax split and were not used. The baselines are Patram asked once, Patram restricted to at least 95% confidence, and the OCR model alone (last row of the component table).</p>
 BYVALUE
-<p><b>What the misses taught.</b> Version 1, bills A: mostly the shop's own GST number taken for the supplier's, one line taken for the whole bill, and last digits that the arithmetic cannot see (18% of 651.12 and of 651.14 is the same tax).
-Bills B: a photo on its side, bill numbers cut short. Bills C: a pale tax amount one paisa too high (two values), a letter under a table line, a month under a pen stroke.</p>
-<p><b>A new trade is harder.</b> On its first grocery bills version 3 missed all three marks: four bill numbers (two touching J read as one, a letter I read as 1), three amounts one paisa off, a worn print where a wrong set of numbers fitted by chance (three values), and a printing date taken for the torn-off bill date. Version 4 has a rule for each cause. On {{grocery2.bills}} other bills it passes two marks and misses the third, with {{grocery2.sure_wrong}} of {{grocery2.sure}} wrong: one line taken for the whole bill on a page without totals (three values), a letter I read as 1 by both readers (two), a discount taken off at the wrong place (one).</p>
+<p><b>Errors on pharmacy bills.</b> Set A: mainly the shop's own GST number reported as the supplier's, one line reported as the total of the bill, and last digits that the arithmetic cannot distinguish (9% of 651.12 and of 651.14 both round to 58.60). Set B: a rotated photo and truncated bill numbers. Set C: a faint tax amount read one paisa too high (two values), a letter covered by a table line, and a month covered by a pen stroke.</p>
+<p><b>Errors on grocery bills.</b> Version 3 missed all three targets. Its 11 errors were four bill numbers (two with adjacent letters J read as one, two with a letter I read as 1), three amounts wrong by one paisa, three values from a faint print on which an incorrect combination satisfied the arithmetic, and a printing date used in place of a torn-off bill date. Version 4 added a rule for each cause. On {{grocery2.bills}} other bills it met two targets and missed the error target, with {{grocery2.sure_wrong}} of {{grocery2.sure}} values wrong: one line used as the total on a page without totals (three values), a letter I read as 1 by both models (two), and a discount deducted at the wrong step (one). The new rule for I and 1 did not cover these two cases.</p>
 
-<p><b>What each part adds.</b> The same checker with one reader taken away:</p>
+<p><b>Contribution of each component.</b> Version 4 with one component removed:</p>
 PARTS
 
-<h2>Speed, cost and compression</h2>
-<p>Laptop with an RTX 4060 (8 GB), one page after the other: {{sizes.Q4_K_M.seconds.mean|0}} s a page on average, {{sizes.Q4_K_M.seconds.pages_per_minute|1}} pages a minute, {{sizes.Q4_K_M.memory_gb|1}} GB of card memory. A page means everything: five answers, second witness, closer look (timed with version 3; version 4 looks closer less often). 1,000 pages take {{sizes.Q4_K_M.hours_1000|1}} hours and about {{sizes.Q4_K_M.kwh_1000|1}} kWh, ₹{{sizes.Q4_K_M.rupees_1000|0}} of electricity
-(card measured; {{assumed.rest_watt}} W for the rest of the laptop and ₹{{assumed.rupees_per_kwh}} per kWh assumed). Google's Invoice Parser costs <a href="https://cloud.google.com/document-ai/pricing">10 US dollars per 1,000 pages</a>, and the bills leave the shop. {{sizes.Q4_K_M.pages}} fixed pages with other compressions of the language part (version 3; a comparison, not a test):</p>
+<h2>Speed, cost and quantisation</h2>
+<p>On a laptop with an RTX 4060 (8 GB), a page takes {{sizes.Q4_K_M.seconds.mean|0}} s on average ({{sizes.Q4_K_M.seconds.pages_per_minute|1}} pages per minute) and uses {{sizes.Q4_K_M.memory_gb|1}} GB of GPU memory. This includes all readings and checks and was measured with version 3. 1,000 pages take {{sizes.Q4_K_M.hours_1000|1}} hours and about {{sizes.Q4_K_M.kwh_1000|1}} kWh, or ₹{{sizes.Q4_K_M.rupees_1000|0}} of electricity (GPU power measured; {{assumed.rest_watt}} W for the rest of the laptop and ₹{{assumed.rupees_per_kwh}} per kWh assumed). Google's Invoice Parser is listed at <a href="https://cloud.google.com/document-ai/pricing">10 US dollars per 1,000 pages</a>; its accuracy on these bills was not measured. The table compares precisions of the language model on {{sizes.Q4_K_M.pages}} fixed pages (version 3):</p>
 SIZES
-<p>Uncompressed Patram is too big for this laptop, so we ran its original layers one at a time (<code>tools/uncompressed.py</code>). 4 bits change something in {{same.texts_differ}} of {{same.texts}} texts, but after the checks {{same.values_same}} of {{same.values}} values are the same (with version 4: {{same4.values_same}}).</p>
+<p>The original model does not fit on this laptop, so its layers were run one at a time (<code>tools/uncompressed.py</code>). The 4-bit model gave a different text in {{same.texts_differ}} of {{same.texts}} cases, but after the checks {{same.values_same}} of {{same.values}} values were identical ({{same4.values_same}} with version 4).</p>
 
-<h2>Honest limits</h2>
-<ul><li>NEWBILLS</li>
-<li>The real bills come from two shops and about 48 suppliers. A new trade means more questions and more errors.</li>
-<li>A model labelled the real bills from the pictures and a script checked the sums. No person checked them.</li>
-<li>If Patram and the small OCR misread a bill number or date in the same way, nothing catches it: 9 of 345 real bills.</li>
-<li>Only three real bills were handwritten: 7 of 26 values taken, all right. A real GSTR-2B file was not tested (the comparison follows the published format).</li></ul>
+<h2>Limitations</h2>
+<ul><li>Version 4 has been tested on only one held-out set of real bills, {{grocery2.bills}} bills of the grocery shop, and missed the error target there.</li>
+<li>The real bills come from two shops and about 48 suppliers. More errors should be expected in other types of shops.</li>
+<li>The real bills were labelled by an AI model, and a script checked the sums. The labels were not verified by a person.</li>
+<li>Identical misreadings of a bill number or date by Patram and the OCR model are not detected (9 of 345 real bills).</li>
+<li>Only three real bills are handwritten (7 of 26 values accepted, all correct). No real GSTR-2B file was available for testing, and no shopkeeper has tried the prototype yet.</li></ul>
 
 <h2>Next steps</h2>
-<p>Put the pages of a long bill together: half of the 6 wrong values came from one first page without totals. Ask about a letter that can be a digit in every bill number, not only when the small OCR hesitates. Then let shopkeepers use Bahi for a month, with a real GSTR-2B file, labels checked by a person, and real bills of a third trade as the next locked test.</p>
+<p>The pages of multi-page bills should be combined, since three of the six wrong values came from one first page without totals. Every bill number with a letter that resembles a digit should be flagged. A trial with shopkeepers, a real GSTR-2B file, labels verified by a person, and a held-out test on a third type of shop are also needed.</p>
 </html>

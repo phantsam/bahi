@@ -50,4 +50,4 @@ if __name__ == "__main__":
     for way, got in measure(names).items():
         print(way)
         for n, s in got.items():
-            print(f"    {SETS[n]}: {s['taken_pct']:.1f}% taken, {s['sure_wrong']} of {s['sure']} wrong ({s['wrong_pct']:.2f}%), {s['free_pct']:.0f}% of the bills without a question")
+            print(f"    {SETS[n]}: {s['taken_pct']:.1f}% accepted, {s['sure_wrong']} of {s['sure']} wrong ({s['wrong_pct']:.2f}%), {s['free_pct']:.0f}% of the bills without review")
