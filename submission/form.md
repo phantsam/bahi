@@ -33,7 +33,7 @@ Track 4: Built for Bharat
 
 **Limits.** Version 4 has one clean test on real bills: 60 more bills of the grocery shop, labelled before Patram read them. It got 1.30% of the taken values wrong; our mark is 0.5%. Version 3 had two, and missed the mark on both: 0.71% on 70 bills of the pharmacy (C), 3.09% on its first 54 grocery bills. The real bills come from two shops, a pharmacy and a grocery shop, and about 48 suppliers. Only three of the real bills were written by hand. A real GSTR-2B file was not tested.
 
-**Check it yourself.** Every reply of Patram is saved in the repository. `python evaluate.py` prints every number in about two minutes, without a graphics card. The demo runs in the browser.
+**Check it yourself.** Every reply of Patram is saved in the repository, https://github.com/phantsam/bahi. `python evaluate.py` prints every number in about two minutes, without a graphics card. The demo runs in the browser: https://phantsam.github.io/bahi/
 
 ## Instructions to run
 
@@ -59,7 +59,7 @@ Your own bills, NVIDIA card with 8 GB, Windows (accept the terms of Patram 1.5 o
 |---|---|
 | Presentation | `report/slides.pdf` |
 | Video URL | upload `media/bahi.mp4` first, then paste its link |
-| Demo link | the online demo in `docs/`, once the repository is public |
-| Repository URL | the public repository, once it exists |
+| Demo link | https://phantsam.github.io/bahi/ |
+| Repository URL | https://github.com/phantsam/bahi |
 | Additional file | `report/writeup.pdf` |
 | Snapshots | `report/img/question.png`, `report/img/credit.png`, `report/img/hindi.png` |

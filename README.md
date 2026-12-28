@@ -2,7 +2,7 @@
 
 Bahi reads the purchase bills of a small shop with **Patram 1.5** on the shop's own laptop, writes the purchase register for the GST return, and asks a person only where it is not sure. Nothing leaves the computer.
 
-Entry for Track 4, *Built for Bharat*, of the Patram Innovision Hackathon.
+Entry for Track 4, *Built for Bharat*, of the Patram Innovision Hackathon. **[Try the demo in the browser](https://phantsam.github.io/bahi/)** (made-up bills, nothing to install) · [Write-up](report/writeup.pdf) · [Slides](report/slides.pdf) · [Video](media/bahi.mp4)
 
 ![The screen of Bahi: the list of bills, the bill, and the one value that needs a look](docs/shot.jpg)
 
@@ -83,12 +83,12 @@ Version 4 was not changed after that. Every wrong value on the grocery bills sta
 | What you want to see | How | Needs |
 |---|---|---|
 | Every number above, from the saved replies of Patram | `python evaluate.py` | Python 3.11 or newer, about two minutes |
-| The program with made-up bills | `python -m bahi.server --demo` | the same |
+| The program with made-up bills | [in the browser](https://phantsam.github.io/bahi/), or `python -m bahi.server --demo` | nothing, or the same |
 | **Your own bills** | `python tools/setup_model.py --home models`, then `python -m bahi.server` | NVIDIA card with 8 GB, 40 GB of disk while it sets up, a Hugging Face sign-in that has accepted the terms of Patram 1.5 |
 | The locked sets read again by Patram | `python tools/get_bills.py`, then `python evaluate.py --read all --runs again` | the same card, about five hours |
 
 ```
-git clone <this repository> bahi && cd bahi
+git clone https://github.com/phantsam/bahi bahi && cd bahi
 pip install -r requirements.txt            # scoring, demo, tests
 pip install -r requirements-gpu.txt        # only to read new bills
 python -m pytest -q
@@ -200,6 +200,7 @@ From 4 bits up, every size takes the same number of values, and none of them is 
 - The labels of the real bills were made by a model that looked at each picture, with a script checking the sums. No person has checked them a second time (`bench/real/README.md`, `bench/grocery/README.md`, `bench/grocery2/README.md`).
 - Only three of the real bills were written by hand. Bahi took 7 of their 26 values, all right, and asked for the rest. The benchmark has a bill book layout, but in a handwriting font.
 - The GSTR-2B comparison was built from the published file format and tested with made-up files, not with a real file of the portal.
+- New bills were read on Windows only. The setup for Linux is written, but it was never run there. Scoring and the demo need no graphics card.
 - Bahi does not decide whether a purchase may be claimed at all, for example for own use.
 
 ## Data and licences
