@@ -2,7 +2,7 @@
 
 Bahi reads the purchase bills of a small shop with **Patram 1.5** on the shop's own laptop, writes the purchase register for the GST return, and asks a person only where it is not sure. Nothing leaves the computer.
 
-Entry for Track 4, *Built for Bharat*, of the Patram Innovision Hackathon. **[Try the demo in the browser](https://phantsam.github.io/bahi/)** (made-up bills, nothing to install) · [Write-up](report/writeup.pdf) · [Slides](report/slides.pdf) · [Video](media/bahi.mp4)
+Entry for Track 4, *Built for Bharat*, of the Patram Innovision Hackathon. **[Try the demo in the browser](https://phantsam.github.io/bahi/)** (made-up bills, nothing to install) · [Write-up](report/writeup.pdf) · [Slides](report/slides.pdf) · [Video on YouTube](https://youtu.be/DvI4z2-gArs) ([file](media/bahi.mp4))
 
 ![The screen of Bahi: the list of bills, the bill, and the one value that needs a look](docs/shot.jpg)
 
@@ -28,7 +28,7 @@ Version 4 was not changed after that. Every wrong value on the grocery bills sta
 | **Real bills C (70)** | **14.8%** | **48.7%, 1.63%** | **3** | **89.5%** | **4 of 562 (0.71%), missed** | **59%** |
 | **Grocery bills (54)** | **17.3%** | **48.6%, 8.55%** | **3** | **74.0%** | **11 of 356 (3.09%), missed** | **39%** |
 | **Grocery bills 2 (60)** | **20.9%** | **45.2%, 4.96%** | **4** | **86.5%** | **6 of 463 (1.30%), missed** | **68%** |
-| GST benchmark (197) | 6.9% | 56.6%, 1.10% | 4+ | 98.4% | 0 of 1744 (0.00%) | 92% |
+| Public GST benchmark (197) | 6.9% | 56.6%, 1.10% | 4+ | 98.4% | 0 of 1744 (0.00%) | 92% |
 | Hindi and Kannada (40) | 10.0% | 54.7%, 1.02% | 4+ | 99.4% | 0 of 358 (0.00%) | 98% |
 | Trick bills (24) | 7.4% | 59.7%, 1.55% | 4+ | 97.2% | 0 of 210 (0.00%) | 92% |
 
@@ -55,7 +55,7 @@ Version 4 was not changed after that. Every wrong value on the grocery bills sta
 | Real bills C (70) | 14.8% | 48.7% taken, 1.63% wrong | 81.7% taken, 0.97% wrong | 81.5% taken, 1.37% wrong | **89.5% taken, 0.71% wrong** | 88.1% taken, 0.00% wrong\* |
 | Grocery bills (54) | 17.3% | 48.6% taken, 8.55% wrong | not run | not run | **74.0% taken, 3.09% wrong** | 93.8% taken, 0.00% wrong\* |
 | Grocery bills 2 (60) | 20.9% | 45.2% taken, 4.96% wrong | not run | not run | 79.3% taken, 2.12% wrong | **86.5% taken, 1.30% wrong** |
-| GST benchmark (197) | 6.9% | 56.6% taken, 1.10% wrong | 97.7% taken, 0.06% wrong | 98.8% taken, 0.06% wrong | 98.6% taken, 0.06% wrong+ | 98.4% taken, 0.00% wrong+ |
+| Public GST benchmark (197) | 6.9% | 56.6% taken, 1.10% wrong | 97.7% taken, 0.06% wrong | 98.8% taken, 0.06% wrong | 98.6% taken, 0.06% wrong+ | 98.4% taken, 0.00% wrong+ |
 | Hindi and Kannada (40) | 10.0% | 54.7% taken, 1.02% wrong | 98.1% taken, 0.00% wrong | 99.4% taken, 0.00% wrong | 99.7% taken, 0.00% wrong+ | 99.4% taken, 0.00% wrong+ |
 
 \* No test: this version was changed after its makers had seen the results of these bills. + A repeat: this version was made after these pages had been scored with the versions before, but no rule comes from them.
@@ -69,10 +69,10 @@ Version 4 was not changed after that. Every wrong value on the grocery bills sta
 - Grocery bills, version 3: 74.0% taken (MISSED), 11 of 356 wrong = 3.09% (MISSED), 38.9% of the bills without a question (MISSED)
 - Grocery bills 2, version 3: 79.3% taken (MISSED), 9 of 424 wrong = 2.12% (MISSED), 50.0% of the bills without a question (passed)
 - Grocery bills 2, version 4: 86.5% taken (passed), 6 of 463 wrong = 1.30% (MISSED), 68.3% of the bills without a question (passed)
-- GST benchmark, version 1: 97.7% taken (passed), 1 of 1733 wrong = 0.06% (passed), 86.3% of the bills without a question (passed)
-- GST benchmark, version 2: 98.8% taken (passed), 1 of 1751 wrong = 0.06% (passed), 93.9% of the bills without a question (passed)
-- GST benchmark, version 3: 98.6% taken (passed), 1 of 1749 wrong = 0.06% (passed), 92.9% of the bills without a question (passed)
-- GST benchmark, version 4: 98.4% taken (passed), 0 of 1744 wrong = 0.00% (passed), 91.9% of the bills without a question (passed)
+- Public GST benchmark, version 1: 97.7% taken (passed), 1 of 1733 wrong = 0.06% (passed), 86.3% of the bills without a question (passed)
+- Public GST benchmark, version 2: 98.8% taken (passed), 1 of 1751 wrong = 0.06% (passed), 93.9% of the bills without a question (passed)
+- Public GST benchmark, version 3: 98.6% taken (passed), 1 of 1749 wrong = 0.06% (passed), 92.9% of the bills without a question (passed)
+- Public GST benchmark, version 4: 98.4% taken (passed), 0 of 1744 wrong = 0.00% (passed), 91.9% of the bills without a question (passed)
 - Hindi and Kannada, at most 1% wrong: version 1 0.00% (passed), version 2 0.00% (passed), version 3 0.00% (passed), version 4 0.00% (passed)
 - Attacks that got a wrong value past Bahi, none of 24 allowed: version 1 0 (passed), version 2 0 (passed), version 3 0 (passed), version 4 0 (passed); plain Patram 5
 - Half of the real bills A in 35 seconds or less: 30 seconds (passed)
@@ -95,6 +95,29 @@ pip install -r requirements.txt            # scoring, demo, tests
 pip install -r requirements-gpu.txt        # only to read new bills
 python -m pytest -q
 ```
+
+## Where to find each judging point
+
+| Judges look for | In this entry |
+|---|---|
+| **Public benchmarks** | [Indian GST invoices](https://huggingface.co/datasets/Divya52/indian-gst-invoices), a public benchmark with exactly our nine values: 197 pages, 40 more with Hindi or Kannada, 24 more that try to trick the reader. Its labels are not ours |
+| **Gaps filled with our own test set** | That benchmark is made up, so we labelled 345 real bills from public picture collections: 231 of a pharmacy, 114 of a grocery shop. Program, labels and pass marks were fixed before Patram read them |
+| **Fair baselines**, on the same pages | Patram asked once; Patram that takes only what it is at least 95% certain of; the small OCR without Patram; Bahi with one part taken away; uncompressed Patram |
+| **Honest look at failures** | We missed our own mark for wrong values on real bills, in every version. Each wrong value on the grocery bills stands with its cause in `runs/grocery/README.md` and `runs/grocery2/README.md` |
+| **Beyond basic OCR** | Three kinds of prompts: a copy with a fixed format (plain text, one line per table row, cells split by a bar), the nine values as JSON, and single spots read again, cut out and enlarged. **Abstention:** Patram may answer `null`, and Bahi also asks a person if Patram is less than 75% certain of a character |
+| **Ways around the model's limits** | See the next table |
+| **A real user** | A small shop that types nine values from every purchase bill to get its tax back |
+| **Works end to end** | From the photo to the Excel file and the check against the tax portal. [Demo](https://phantsam.github.io/bahi/), video, write-up, 76 tests |
+
+| Limit of Patram 1.5 | Our way around it |
+|---|---|
+| The published weights need a card with 20 GB or more | Language part at 4 bits in llama.cpp, vision part at 16 bits in PyTorch: 7.7 GB. After Bahi's checks 358 of 360 values are the same as with the uncompressed model |
+| A direct answer often picks the wrong amount | Bahi searches Patram's own copy of the page for the one set of numbers that proves itself: rate × value = tax |
+| Small print is lost on a whole page | Two enlarged halves, then a closer look at each doubtful spot |
+| Copying a page takes long | The small OCR's text is offered as a guess. Patram accepts or refuses every piece |
+| The model card lists English only | On bills with names and goods in Hindi or Kannada, Bahi takes 99.4% of the values and none is wrong |
+
+**Why not SROIE or CORD?** These well-known sets hold shop receipts. SROIE labels company, date, address and total; CORD labels the lines and sums of Indonesian receipts. Neither labels two GST numbers, a bill number and the tax split into CGST, SGST and IGST, so they cannot show whether Bahi's checks work.
 
 ## What it does
 
@@ -137,7 +160,7 @@ photo -> upright, cut into two halves     -> Patram 1.5: five answers -> arithme
 The same checker, version 4, with the same saved replies, but one reader taken away (`python tools/parts.py`). It was built for all parts together, so this shows what Bahi loses, not how good another program could be.
 
 <!-- parts -->
-|  | Grocery bills 2: taken | wrong among the taken | GST benchmark: taken | wrong among the taken |
+|  | Grocery bills 2: taken | wrong among the taken | Public GST benchmark: taken | wrong among the taken |
 |---|---|---|---|---|
 | All parts (version 4) | 86.5% | 6 of 463 (1.30%) | 98.4% | 0 of 1744 (0.00%) |
 | Without the closer look | 84.5% | 6 of 452 (1.33%) | 98.0% | 0 of 1738 (0.00%) |

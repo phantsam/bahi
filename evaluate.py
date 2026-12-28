@@ -20,7 +20,7 @@ from bench.score import public_labels, readings, right, score_all, side_by_side,
 HERE = pathlib.Path(__file__).parent
 VERSIONS = {"version 1": first.check, "version 2": second.check, "version 3": third.check, "version 4": check}
 NOW = "version 4"
-SETS = {"real": "Real bills A", "new": "Real bills B", "last": "Real bills C", "grocery": "Grocery bills", "grocery2": "Grocery bills 2", "gst": "GST benchmark", "scripts": "Indian scripts", "attacks": "Attacks"}
+SETS = {"real": "Real bills A", "new": "Real bills B", "last": "Real bills C", "grocery": "Grocery bills", "grocery2": "Grocery bills 2", "gst": "Public GST benchmark", "scripts": "Indian scripts", "attacks": "Attacks"}
 MARKS = {"real": (85, 0.5, 50), "new": (85, 0.5, 50), "last": (85, 0.5, 50), "grocery": (85, 0.5, 50), "grocery2": (85, 0.5, 50), "gst": (90, 0.5, 70)}
 OWN = "24AACFH2247J1ZL"  # printed on some of the pharmacy's bills
 OWNS = dict.fromkeys(("grocery", "grocery2"), "19CPQPS9464F1ZX")  # the shop that bought the groceries
@@ -146,7 +146,7 @@ def main():
           "\"A repeat\" means that the pages had been scored with the versions before, but no rule comes from them.")
     print(f"\nThe tables below are for {NOW}.")
     if "gst" in scored:
-        print("\nGST benchmark by kind of page\n\n" + HEAD)
+        print("\nPublic GST benchmark by kind of page\n\n" + HEAD)
         kinds, labels = defaultdict(dict), labels_of("gst")
         for i, s in scored["gst"].items():
             for k in labels[i]["kind"].split():

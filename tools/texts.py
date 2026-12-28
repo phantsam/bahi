@@ -11,7 +11,7 @@ ROOT = pathlib.Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT))
 from evaluate import REAL, SIZES  # noqa: E402
 
-SETS = {"real": "Real bills A", "new": "Real bills B", "last": "Real bills C", "grocery": "Grocery bills", "grocery2": "Grocery bills 2", "gst": "GST benchmark", "scripts": "Hindi and Kannada"}
+SETS = {"real": "Real bills A", "new": "Real bills B", "last": "Real bills C", "grocery": "Grocery bills", "grocery2": "Grocery bills 2", "gst": "Public GST benchmark", "scripts": "Hindi and Kannada"}
 FOR = {"real": "1", "new": "2", "last": "3", "grocery": "3", "grocery2": "4", "gst": "4", "scripts": "4", "attacks": "4"}  # the version that each set was meant to test
 BOLD = "**"
 WHAT = {"taken": "values taken, at least", "wrong": "wrong among the taken, at most", "free": "bills without a question, at least"}
@@ -151,18 +151,6 @@ def new_bills(res):
     return "Version 4 has no clean test on real bills: it learned from all that we have."
 
 
-def lines(res):
-    out = []
-    for n in SETS:
-        if s := res["sets"].get(n):
-            v = max(v for v, x in s["versions"].items() if x["test"])
-            x = s["versions"][v]
-            out.append(f"- {SETS[n]} ({s['bills']}), version {v}{' (a repeat)' if n in ('gst', 'scripts') else ''}: {x['taken_pct']:.1f}% of the values taken without a question, {x['sure_wrong']} of {x['sure']} wrong ({x['wrong_pct']:.2f}%). Plain Patram, asked once: {100 - s['plain_pct']:.1f}% wrong.")
-    if s := res["sets"].get("attacks"):
-        out.append(f"- {s['bills']} bills that try to trick the reader: {s['versions']['4']['fooled']} got a wrong value past Bahi, {s['plain_fooled']} past plain Patram.")
-    return "\n".join(out)
-
-
 def main():
     res = json.loads((ROOT / "runs/results.json").read_text(encoding="utf-8"))
     speed = ROOT / "report/speed.md"
@@ -178,7 +166,8 @@ def main():
     if speed.exists():
         text = between(text, "speed", fill(speed.read_text(encoding="utf-8").strip(), res).replace("SIZES", as_markdown(sizes(res))))
     path.write_text(between(text, "newbills", "  " + new_bills(res)), encoding="utf-8", newline="\n")
-    form = (ROOT / "submission/form.template.md").read_text(encoding="utf-8").replace("RESULTLINES", lines(res)).replace("NEWBILLS", new_bills(res))
+    g = res["sets"]["grocery2"]
+    form = (ROOT / "submission/form.template.md").read_text(encoding="utf-8").replace("PLAINWRONG", str(g["values"] - g["plain_right"])).replace("ASKED", str(g["values"] - g["sure"]))
     (ROOT / "submission/form.md").write_text(fill(form, res), encoding="utf-8", newline="\n")
     page = (ROOT / "report/writeup.html").read_text(encoding="utf-8")
     page = page.replace("NEWBILLS", new_bills(res)).replace("RESULTS", as_html(lead(res)) + f"<p class=sub>{PLUS} {others(res)}</p>").replace("BYVALUE", as_html(by_value(res))).replace("SIZES", as_html(sizes(res))).replace("PARTS", as_html(parts(res)))
