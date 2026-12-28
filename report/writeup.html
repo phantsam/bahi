@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Bahi: purchase bills into the books, checked</title>
-<style>@page{size:A4;margin:12mm 15mm}body{font:9.5pt/1.36 'Segoe UI',Arial,sans-serif;color:#1d1b16;margin:0}h1{font-size:19pt;margin:0 0 1mm}h2{font-size:11.5pt;margin:3.2mm 0 1mm;color:#a31f1f}
-p{margin:0 0 1.7mm}ol,ul{margin:0 0 1.7mm;padding-left:5mm}li{margin:0 0 .6mm}table{border-collapse:collapse;width:100%;margin:1mm 0 2mm;font-size:8.7pt;font-variant-numeric:tabular-nums}
-td{white-space:nowrap}th,td{padding:.75mm 1.1mm;border-bottom:.3pt solid #cfc9bb;text-align:right}th:first-child,td:first-child{text-align:left}th{font-weight:600;color:#5d5850}.sub{color:#5d5850}a{color:#a31f1f}</style>
+<style>@page{size:A4;margin:11mm 15mm}body{font:9.5pt/1.36 'Segoe UI',Arial,sans-serif;color:#1d1b16;margin:0}h1{font-size:19pt;margin:0 0 1mm}h2{font-size:11.5pt;margin:2.5mm 0 .8mm;color:#a31f1f}
+p{margin:0 0 1.4mm}ol,ul{margin:0 0 1.4mm;padding-left:5mm}li{margin:0 0 .4mm}table{border-collapse:collapse;width:100%;margin:1mm 0 2mm;font-size:8.7pt;font-variant-numeric:tabular-nums}
+td{white-space:nowrap}th,td{padding:.62mm 1.1mm;border-bottom:.3pt solid #cfc9bb;text-align:right}th:first-child,td:first-child{text-align:left}th{font-weight:600;color:#5d5850}.sub{color:#5d5850}a{color:#a31f1f}</style>
 <h1>Bahi (बही): purchase bills into the books, checked</h1>
 <p class="sub">Patram Innovision Hackathon, Track 4 (Built for Bharat). <i>Bahi</i> is the red account book of Indian shops.</p>
 
@@ -41,7 +41,7 @@ PARTS
 <p>Laptop with an RTX 4060 (8 GB), one page after the other: {{sizes.Q4_K_M.seconds.mean|0}} s a page on average, {{sizes.Q4_K_M.seconds.pages_per_minute|1}} pages a minute, {{sizes.Q4_K_M.memory_gb|1}} GB of card memory. A page means everything: five answers, second witness, closer look (timed with version 3; version 4 looks closer less often). 1,000 pages take {{sizes.Q4_K_M.hours_1000|1}} hours and about {{sizes.Q4_K_M.kwh_1000|1}} kWh, ₹{{sizes.Q4_K_M.rupees_1000|0}} of electricity
 (card measured; {{assumed.rest_watt}} W for the rest of the laptop and ₹{{assumed.rupees_per_kwh}} per kWh assumed). Google's Invoice Parser costs <a href="https://cloud.google.com/document-ai/pricing">10 US dollars per 1,000 pages</a>, and the bills leave the shop. {{sizes.Q4_K_M.pages}} fixed pages with other compressions of the language part (version 3; a comparison, not a test):</p>
 SIZES
-<p>Uncompressed Patram is too big for this laptop, so we ran its original layers one at a time (<code>tools/uncompressed.py</code>). 4 bits change something in {{same.texts_differ}} of {{same.texts}} texts, but after the checks {{same.values_same}} of {{same.values}} values are the same (with version 4: {{same4.values_same}}). Larger sizes do not fit on the card.</p>
+<p>Uncompressed Patram is too big for this laptop, so we ran its original layers one at a time (<code>tools/uncompressed.py</code>). 4 bits change something in {{same.texts_differ}} of {{same.texts}} texts, but after the checks {{same.values_same}} of {{same.values}} values are the same (with version 4: {{same4.values_same}}).</p>
 
 <h2>Honest limits</h2>
 <ul><li>NEWBILLS</li>
@@ -49,4 +49,7 @@ SIZES
 <li>A model labelled the real bills from the pictures and a script checked the sums. No person checked them.</li>
 <li>If Patram and the small OCR misread a bill number or date in the same way, nothing catches it: 9 of 345 real bills.</li>
 <li>Only three real bills were handwritten: 7 of 26 values taken, all right. A real GSTR-2B file was not tested (the comparison follows the published format).</li></ul>
+
+<h2>Next steps</h2>
+<p>Put the pages of a long bill together: half of the 6 wrong values came from one first page without totals. Ask about a letter that can be a digit in every bill number, not only when the small OCR hesitates. Then let shopkeepers use Bahi for a month, with a real GSTR-2B file, labels checked by a person, and real bills of a third trade as the next locked test.</p>
 </html>
